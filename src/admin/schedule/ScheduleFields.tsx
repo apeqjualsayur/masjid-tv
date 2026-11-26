@@ -31,12 +31,15 @@ export function ScheduleFields({
   errors = {},
   screens,
   rules = {},
+  recurring = false,
 }: {
   value: Schedule;
   onChange: (s: Schedule) => void;
   errors?: ScheduleErrors;
   screens: { id: string; name: string; layout: string }[];
   rules?: ScheduleRules;
+  /** Kuliah berulang: the series decides its days and end (80-PRD §4.1), so those controls are hidden. */
+  recurring?: boolean;
 }) {
   const { t } = useT();
   const id = useId();
@@ -57,7 +60,9 @@ export function ScheduleFields({
         {errors.start && <p className={err}>{t(errors.start)}</p>}
       </fieldset>
 
-      <div className="flex flex-col gap-2">
+      {recurring && <p className="rounded-xl bg-adm-ground px-3.5 py-3 text-[13px] leading-[1.5] text-[#3A4E45]">{t("schedule.recurringNote")}</p>}
+
+      <div className={recurring ? "hidden" : "flex flex-col gap-2"}>
         <div className="flex items-center justify-between gap-3">
           <span id={`${id}-end`} className="text-[15px] font-semibold">{t("schedule.hasEnd")}</span>
           {!rules.endRequired && <Switch on={value.hasEnd} onChange={(v) => set({ hasEnd: v })} labelledBy={`${id}-end`} />}
@@ -85,7 +90,7 @@ export function ScheduleFields({
       </div>
       {errors.duration && <p className={err}>{t(errors.duration)}</p>}
 
-      <div className="flex flex-col gap-2">
+      <div className={recurring ? "hidden" : "flex flex-col gap-2"}>
         <span id={`${id}-days`} className={label}>{t("schedule.days")}</span>
         <div role="group" aria-labelledby={`${id}-days`} className="grid grid-cols-7 gap-1.5">
           {WEEKDAYS.map((d) => {

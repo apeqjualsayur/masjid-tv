@@ -22,10 +22,13 @@ interface Base {
   placeholder?: L;
   /** Shown (and validated) only while another field has this value (Penangguhan: new date for Tangguh). */
   when?: { key: string; is: string };
+  /** Hidden (and not validated) while this other field is set (kuliah date/time while `recurrence` exists). */
+  unless?: string;
 }
 
-/** False when a field's `when` condition does not hold for these values. */
-export const fieldShown = (d: { when?: { key: string; is: string } }, f: Record<string, unknown>): boolean => !d.when || getPath(f, d.when.key) === d.when.is;
+/** False when a field's `when` condition does not hold, or its `unless` field is set. */
+export const fieldShown = (d: { when?: { key: string; is: string }; unless?: string }, f: Record<string, unknown>): boolean =>
+  (!d.when || getPath(f, d.when.key) === d.when.is) && (!d.unless || getPath(f, d.unless) == null);
 export interface TextField extends Base { type: "text" | "longtext"; max: number }
 /** Stored as a display string at `key` and the ISO date(s) at `${key}Iso` (to edit and to shift weeks). */
 export interface DateField extends Base { type: "date"; range?: boolean }
@@ -125,8 +128,8 @@ export const TEMPLATES: Record<TemplateKey, TemplateMeta> = {
       { key: "series", type: "select", label: T("Siri", "Series"), required: true, options: ["Kuliah Maghrib", "Kuliah Subuh", "Kuliah Dhuha", "Kuliah Jumaat", "Tazkirah", "Ceramah Khas"].map((v) => ({ value: v, label: T(v, v) })) },
       { key: "topic", type: "text", label: T("Tajuk", "Topic"), required: true, max: 90 },
       { key: "speaker", type: "text", label: T("Penceramah", "Speaker"), required: true, max: 60 },
-      { key: "date", type: "date", label: T("Tarikh", "Date"), required: true },
-      { key: "time", type: "time-choice", label: T("Masa", "Time"), required: true },
+      { key: "date", type: "date", label: T("Tarikh", "Date"), required: true, unless: "recurrence" },
+      { key: "time", type: "time-choice", label: T("Masa", "Time"), required: true, unless: "recurrence" },
       { key: "venue", type: "text", label: T("Tempat", "Venue"), required: true, max: 60, placeholder: T("cth. Dewan Solat Utama", "e.g. Main prayer hall") },
       { key: "speakerPhoto", type: "image", label: T("Foto penceramah (pilihan)", "Speaker photo (optional)"), imageKind: "photo", maxPx: 512 },
     ],

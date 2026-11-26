@@ -640,7 +640,8 @@
     },
     "screenOption": "{name} · {layout}",
     "noSlidesWarning": "These screens do not show announcements.",
-    "noSlidesHint": "The Full layout shows prayer times only. Choose another screen, or change its layout on the Screens page."
+    "noSlidesHint": "The Full layout shows prayer times only. Choose another screen, or change its layout on the Screens page.",
+    "recurringNote": "Recurring lecture: the display days and end date follow the recurring details above."
   },
   "picker": {
     "title": "New content",
@@ -720,7 +721,8 @@
       "durationHint": "How long \"Sedang berlangsung\" (in progress) shows after the start. Default 90 minutes ({min}–{max}).",
       "previewAt": "Preview at…",
       "previewBefore": "59 minutes before the start",
-      "previewNow": "Back to now"
+      "previewNow": "Back to now",
+      "hintRecurring": "For each session: \"Lagi 3 hari\", \"Esok · selepas Maghrib\", \"Bermula dalam 42:15\"."
     },
     "kebesaran": {
       "events": "Events to show",
@@ -822,7 +824,10 @@
       "cancelled": "Moving {title} cancelled.",
       "instructions": "To reorder, press Space on a drag button, use the up/down arrows, then Space to drop."
     },
-    "untitled": "(untitled)"
+    "untitled": "(untitled)",
+    "recurring": "Recurring",
+    "nextSession": "Next: {date}",
+    "noNextSession": "No more sessions"
   },
   "members": {
     "title": "Members",
@@ -1181,8 +1186,19 @@
       },
       "load": "The slide could not be loaded: {message}",
       "save": "The notice could not be saved: {message}",
-      "db": "The notice was rejected. Check the reason (100 characters at most) and try again."
-    }
+      "db": "The notice was rejected. Check the reason (100 characters at most) and try again.",
+      "session": "Choose the session this is about."
+    },
+    "scopeQ": "Which sessions?",
+    "scopeOne": "This session only",
+    "scopeAll": "All sessions",
+    "scopeOneHintTangguh": "One session is moved or postponed. The others stay.",
+    "scopeOneHintBatal": "One session is cancelled. The TV shows the next session.",
+    "scopeAllHintTangguh": "The lecture series is postponed until further notice.",
+    "scopeAllHintBatal": "The lecture series is cancelled. The slide ends after the next session.",
+    "scopeChange": "Change",
+    "pickSession": "Choose the session",
+    "seriesTangguhNote": "The TV shows \"Ditangguhkan · Sehingga diberitahu kelak\" with no new date. Withdraw the notice to resume."
   },
   "petugas": {
     "title": "Duty roster",
@@ -1281,5 +1297,97 @@
       "network": "No internet connection. Try again.",
       "generic": "Did not work: {message}"
     }
+  },
+  "recurrence": {
+    "mode": "How often",
+    "once": "Once",
+    "recurring": "Recurring",
+    "legend": "Recurring lecture",
+    "freq": "Frequency",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "days": "Days",
+    "interval": "Interval",
+    "everyWeek": "Every week",
+    "everyOtherWeek": "Every other week",
+    "monthlyMode": "Monthly by",
+    "nthWeekday": "Day of week …",
+    "dayOfMonth": "Date",
+    "weekday": "Day",
+    "week": "Week",
+    "nth": {
+      "1": "First",
+      "2": "Second",
+      "3": "Third",
+      "4": "Fourth",
+      "-1": "Last"
+    },
+    "dayOfMonthLabel": "Date (1–28)",
+    "dayOfMonthHint": "Up to the 28th only, so every month has a session, February too.",
+    "time": "Time",
+    "fixed": "Fixed time",
+    "afterPrayer": "After prayer",
+    "waktu": "After prayer",
+    "after": {
+      "subuh": "After Subuh",
+      "zohor": "After Zohor",
+      "asar": "After Asar",
+      "maghrib": "After Maghrib",
+      "isyak": "After Isyak"
+    },
+    "offset": "Extra minutes after the prayer",
+    "afterPrayerHint": "The TV works out the time each day: the end of the prayer (azan + iqamah + solat) from the masjid's settings. On Fridays, Zohor means after Friday prayer.",
+    "startDate": "Starts on",
+    "endDate": "Ends on (optional)",
+    "endHint": "With no end date the lecture repeats until changed. The slide ends at 11:59 pm on the end date.",
+    "skipDates": "Breaks",
+    "addSkip": "Add",
+    "removeSkip": "Remove {date}",
+    "skipHint": "No session on these dates (school holidays, Ramadan …). Up to 30 dates.",
+    "show": "Show",
+    "showAlways": "Always",
+    "showBefore": "Before a session only",
+    "showBeforeA": "Show",
+    "showBeforeB": "days before a session",
+    "showBeforeHint": "0 = on the day only.",
+    "incomplete": "Complete the recurring details.",
+    "nextFive": "Next 5 sessions",
+    "noSessions": "No upcoming sessions. Check the start, end and break dates.",
+    "noTimes": "(prayer times not available yet)",
+    "confirmTitle": "Switch to Recurring?",
+    "confirmBody": "The date, time and display days you entered will be cleared. The recurring details decide the sessions.",
+    "confirmNo": "Cancel",
+    "confirmYes": "Switch",
+    "err": {
+      "days": {
+        "required": "Choose at least one day."
+      },
+      "dayOfMonth": {
+        "range": "Choose a date from 1 to 28."
+      },
+      "at": {
+        "required": "Choose a time.",
+        "invalid": "Invalid time."
+      },
+      "offsetMin": {
+        "range": "Extra minutes from 0 to {max}."
+      },
+      "startDate": {
+        "required": "Choose a start date.",
+        "invalid": "Invalid start date."
+      },
+      "endDate": {
+        "invalid": "Invalid end date.",
+        "beforeStart": "The end date must be after the start date."
+      },
+      "skipDates": {
+        "tooMany": "Up to {max} break dates.",
+        "invalid": "A break date is not valid."
+      },
+      "showDaysBefore": {
+        "range": "Choose 0 to {max} days."
+      }
+    },
+    "minutesAfter": "minutes after the prayer (optional)"
   }
 }

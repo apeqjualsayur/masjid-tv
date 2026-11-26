@@ -15,16 +15,18 @@ export function toLocalInput(ms: number): string {
   return `${p.year}-${pad2(p.month)}-${pad2(p.day)}T${pad2(p.hour)}:${pad2(p.minute)}`;
 }
 
-export function ActivityExtrasFields({ fields, onChange, errors, previewAt, onPreviewAt }: {
+export function ActivityExtrasFields({ fields, onChange, errors, previewAt, onPreviewAt, recurring = false }: {
   fields: Fields;
   onChange: (f: Fields) => void;
   errors: FieldErrors;
   previewAt: number | null;
   onPreviewAt: (ms: number | null) => void;
+  /** Kuliah berulang: the countdown applies to every session (80-PRD §4.1). */
+  recurring?: boolean;
 }) {
   const { t } = useT();
   const on = fields.showCountdown !== false;
-  const event = activityEventAt(fields);
+  const event = recurring ? null : activityEventAt(fields);
   const err = errors.durationMin;
   const dur = fields.durationMin;
   const set = (k: string, v: unknown) => {
@@ -40,7 +42,7 @@ export function ActivityExtrasFields({ fields, onChange, errors, previewAt, onPr
       <div className="flex items-center justify-between gap-3">
         <span className="flex flex-col gap-0.5">
           <span id="cd-show" className="text-[15px] font-bold">{t("editor.countdown.show")}</span>
-          <span className="text-[12px] leading-[1.4] text-adm-muted">{event ? t("editor.countdown.hint") : t("editor.countdown.needsDate")}</span>
+          <span className="text-[12px] leading-[1.4] text-adm-muted">{recurring ? t("editor.countdown.hintRecurring") : event ? t("editor.countdown.hint") : t("editor.countdown.needsDate")}</span>
         </span>
         <button
           type="button"
@@ -75,7 +77,7 @@ export function ActivityExtrasFields({ fields, onChange, errors, previewAt, onPr
         </div>
       )}
 
-      {on && event && (
+      {on && (event || recurring) && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor="f-previewAt" className={label}>{t("editor.countdown.previewAt")}</label>
           <input
@@ -86,7 +88,7 @@ export function ActivityExtrasFields({ fields, onChange, errors, previewAt, onPr
             className={`${box} h-12 border-adm-line`}
           />
           <div className="flex flex-wrap gap-2">
-            {event.atMs !== null && (
+            {event && event.atMs !== null && (
               <button type="button" onClick={() => onPreviewAt(event.atMs! - 59 * 60_000)} className="h-10 rounded-[10px] border border-adm-line bg-white px-3 text-[13px] font-bold">
                 {t("editor.countdown.previewBefore")}
               </button>

@@ -8,7 +8,9 @@ import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { noticeOf, supportsNotice, type NoticeKind } from "@/templates";
+import { DEFAULT_DURATIONS, nextSession, type ModeConfig } from "@/core";
+import { isRecurring, noticeOf, supportsNotice, withoutExpiredNotice, type NoticeKind } from "@/templates";
+import { sessionDateLabel } from "../editor/RecurrenceFields";
 import { IMAGE_FIELD_KEYS, TEMPLATES } from "@/templates/schema";
 import { supabaseTemplateBackend } from "../editor/save";
 import { NoticeSheet, useWithdrawNotice } from "../notice/NoticeSheet";
@@ -28,6 +30,8 @@ const POSTER_STYLE = { code: "IMG", bg: "#E6EEF8", fg: "#1F4E8A" };
 const GRIP = "M9 6h.01 M15 6h.01 M9 12h.01 M15 12h.01 M9 18h.01 M15 18h.01";
 const DOTS = "M12 6h.01 M12 12h.01 M12 18h.01";
 const COLS = "grid-cols-[44px_120px_minmax(0,1fr)_150px_64px_130px_150px_72px_52px]";
+/** "Seterusnya" in the list needs the date only, not the time: no prayer data, default durations. */
+const LIST_MODE: ModeConfig = { durations: DEFAULT_DURATIONS, iqamahMin: { subuh: 10, zohor: 10, asar: 10, maghrib: 10, isyak: 10 } };
 
 interface Screen { id: string; name: string }
 
@@ -44,7 +48,15 @@ function useContent(orgId: string) {
     if (s.error) setError(s.error.message);
     else {
       setError(null);
-      setRows(s.data as unknown as ContentRow[]);
+      // An expired "Sesi ini sahaja" notice is removed with a normal update (80-PRD §4.5 stale cleanup;
+      // cosmetic: the TV already ignores it).
+      const list = (s.data as unknown as ContentRow[]).map((r) => {
+        const cleaned = r.template_key === "kuliah" ? withoutExpiredNotice(r.fields, Date.now()) : null;
+        if (!cleaned) return r;
+        void sb.from("slides").update({ fields: cleaned }).eq("id", r.id).eq("org_id", orgId);
+        return { ...r, fields: cleaned };
+      });
+      setRows(list);
     }
     setScreens((sc.data ?? []) as Screen[]);
   }, [orgId]);
@@ -169,9 +181,15 @@ export function ContentView() {
     }
   };
 
+  /** Kuliah berulang: "Seterusnya: Isn, 30 Nov" (80-PRD §4.6); "" when no session is left. */
+  const nextLabel = (r: ContentRow) => {
+    const s = nextSession(r.fields, now, () => null, LIST_MODE);
+    return s ? t("content.nextSession", { date: sessionDateLabel(s.date, lang, (x) => t(`schedule.day.${x}`)) }) : t("content.noNextSession");
+  };
   const meta = (r: ContentRow) => {
     const d = dateLabel(r, now, false, lang);
     const parts = [
+      r.template_key === "kuliah" && isRecurring(r.fields) && tab !== "tamat" ? nextLabel(r) : "",
       r.template_key === "kematian" && r.ends_at && tab !== "tamat" ? t("content.autoEnd", { n: daysLeft(r.ends_at, now) ?? "" }) : t(`content.date.${d.kind}`, d as unknown as Record<string, string>),
       tab !== "tamat" ? t("content.seconds", { n: r.duration_s }) : "",
       daysLabel(r.days_of_week, (x) => t(`schedule.day.${x}`)) ?? "",
@@ -183,6 +201,11 @@ export function ContentView() {
 
   const badges = (r: ContentRow) => (
     <>
+      {r.template_key === "kuliah" && isRecurring(r.fields) && (
+        <span title={t("content.recurring")} className="flex-none rounded-md bg-adm-soft px-1.5 py-0.5 text-[11px] font-extrabold text-adm-green-dark">
+          <span aria-hidden>↻ </span>{t("content.recurring")}
+        </span>
+      )}
       {noticeOf(r.fields)?.kind === "tangguh" && <span className="flex-none rounded-md bg-[#FFF1D6] px-1.5 py-0.5 text-[11px] font-extrabold text-[#8A3F06]">{t("notice.badgeTangguh")}</span>}
       {noticeOf(r.fields)?.kind === "batal" && <span className="flex-none rounded-md bg-[#FDE7E7] px-1.5 py-0.5 text-[11px] font-extrabold text-[#991B1B]">{t("notice.badgeBatal")}</span>}
       {r.priority && <span className="flex-none rounded-md bg-[#FDE7E2] px-1.5 py-0.5 text-[11px] font-extrabold text-[#9B2C14]">{t("content.priority")}</span>}
@@ -272,7 +295,7 @@ export function ContentView() {
                           </span>
                           <span role="cell" className="text-[#3A4E45]">{r.template_key === "kematian" && tab !== "tamat" && r.ends_at ? t("content.autoEnd", { n: daysLeft(r.ends_at, now) ?? "" }) : t(`content.date.${d.kind}`, d as unknown as Record<string, string>)}</span>
                           <span role="cell" className="text-[#3A4E45]">{t("content.seconds", { n: r.duration_s })}</span>
-                          <span role="cell" className="truncate text-[#3A4E45]">{daysLabel(r.days_of_week, (x) => t(`schedule.day.${x}`)) ?? t("content.everyDay")}</span>
+                          <span role="cell" className="truncate text-[#3A4E45]">{r.template_key === "kuliah" && isRecurring(r.fields) && tab !== "tamat" ? nextLabel(r) : daysLabel(r.days_of_week, (x) => t(`schedule.day.${x}`)) ?? t("content.everyDay")}</span>
                           <span role="cell" className="truncate text-[#3A4E45]">{screensLabel(r.screen_ids, screens) ?? t("content.allScreens")}</span>
                           <span role="cell">{sw(r)}</span>
                           <span role="cell">{moreBtn(r)}</span>

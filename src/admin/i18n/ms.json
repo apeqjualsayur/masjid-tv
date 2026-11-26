@@ -640,7 +640,8 @@
     },
     "screenOption": "{name} · {layout}",
     "noSlidesWarning": "Skrin ini tidak memaparkan pengumuman.",
-    "noSlidesHint": "Susun atur Penuh hanya memaparkan waktu solat. Pilih skrin lain, atau tukar susun aturnya di halaman Skrin."
+    "noSlidesHint": "Susun atur Penuh hanya memaparkan waktu solat. Pilih skrin lain, atau tukar susun aturnya di halaman Skrin.",
+    "recurringNote": "Kuliah berulang: hari dan tarikh tamat paparan ikut butiran berulang di atas."
   },
   "picker": {
     "title": "Kandungan baru",
@@ -720,7 +721,8 @@
       "durationHint": "Berapa lama \"Sedang berlangsung\" dipaparkan selepas mula. Lalai 90 minit ({min}–{max}).",
       "previewAt": "Pratonton pada…",
       "previewBefore": "59 minit sebelum mula",
-      "previewNow": "Kembali ke masa sekarang"
+      "previewNow": "Kembali ke masa sekarang",
+      "hintRecurring": "Untuk setiap sesi: \"Lagi 3 hari\", \"Esok · selepas Maghrib\", \"Bermula dalam 42:15\"."
     },
     "kebesaran": {
       "events": "Acara yang dipaparkan",
@@ -822,7 +824,10 @@
       "cancelled": "Alihan {title} dibatalkan.",
       "instructions": "Untuk menyusun, tekan Space pada butang seret, guna anak panah atas/bawah, kemudian Space untuk lepas."
     },
-    "untitled": "(tanpa tajuk)"
+    "untitled": "(tanpa tajuk)",
+    "recurring": "Berulang",
+    "nextSession": "Seterusnya: {date}",
+    "noNextSession": "Tiada sesi lagi"
   },
   "members": {
     "title": "Ahli",
@@ -1181,8 +1186,19 @@
       },
       "load": "Slaid tidak dapat dimuatkan: {message}",
       "save": "Notis tidak dapat disimpan: {message}",
-      "db": "Notis ditolak. Semak sebab (maksimum 100 aksara) dan cuba lagi."
-    }
+      "db": "Notis ditolak. Semak sebab (maksimum 100 aksara) dan cuba lagi.",
+      "session": "Pilih sesi yang terlibat."
+    },
+    "scopeQ": "Untuk sesi yang mana?",
+    "scopeOne": "Sesi ini sahaja",
+    "scopeAll": "Semua sesi",
+    "scopeOneHintTangguh": "Satu sesi dipindahkan atau ditangguhkan. Sesi lain kekal.",
+    "scopeOneHintBatal": "Satu sesi dibatalkan. TV memaparkan sesi seterusnya.",
+    "scopeAllHintTangguh": "Siri kuliah ditangguhkan sehingga diberitahu kelak.",
+    "scopeAllHintBatal": "Siri kuliah dibatalkan. Slaid tamat selepas sesi seterusnya.",
+    "scopeChange": "Tukar",
+    "pickSession": "Pilih sesi",
+    "seriesTangguhNote": "TV memaparkan \"Ditangguhkan · Sehingga diberitahu kelak\" tanpa tarikh baru. Tarik balik notis untuk menyambung semula."
   },
   "petugas": {
     "title": "Petugas",
@@ -1281,5 +1297,97 @@
       "network": "Tiada sambungan internet. Cuba lagi.",
       "generic": "Tidak berjaya: {message}"
     }
+  },
+  "recurrence": {
+    "mode": "Kekerapan kuliah",
+    "once": "Sekali",
+    "recurring": "Berulang",
+    "legend": "Kuliah berulang",
+    "freq": "Kekerapan",
+    "weekly": "Mingguan",
+    "monthly": "Bulanan",
+    "days": "Hari",
+    "interval": "Selang",
+    "everyWeek": "Setiap minggu",
+    "everyOtherWeek": "Selang seminggu",
+    "monthlyMode": "Jenis bulanan",
+    "nthWeekday": "Hari … minggu ke-…",
+    "dayOfMonth": "Haribulan",
+    "weekday": "Hari",
+    "week": "Minggu",
+    "nth": {
+      "1": "Pertama",
+      "2": "Kedua",
+      "3": "Ketiga",
+      "4": "Keempat",
+      "-1": "Terakhir"
+    },
+    "dayOfMonthLabel": "Haribulan (1–28)",
+    "dayOfMonthHint": "Hingga 28 sahaja supaya ada sesi setiap bulan, termasuk Februari.",
+    "time": "Masa",
+    "fixed": "Waktu tetap",
+    "afterPrayer": "Selepas solat",
+    "waktu": "Selepas solat",
+    "after": {
+      "subuh": "Selepas Subuh",
+      "zohor": "Selepas Zohor",
+      "asar": "Selepas Asar",
+      "maghrib": "Selepas Maghrib",
+      "isyak": "Selepas Isyak"
+    },
+    "offset": "Tambah minit selepas solat",
+    "afterPrayerHint": "Masa dikira oleh TV setiap hari: tamat solat (azan + iqamah + solat) mengikut tetapan masjid. Pada hari Jumaat, Zohor ialah selepas Solat Jumaat.",
+    "startDate": "Mula pada",
+    "endDate": "Tamat pada (pilihan)",
+    "endHint": "Tanpa tarikh tamat, kuliah berulang sehingga diubah. Slaid tamat pada 11:59 malam tarikh tamat.",
+    "skipDates": "Tarikh cuti",
+    "addSkip": "Tambah",
+    "removeSkip": "Buang {date}",
+    "skipHint": "Tiada sesi pada tarikh ini (cuti sekolah, Ramadan …). Maksimum 30 tarikh.",
+    "show": "Paparan",
+    "showAlways": "Sentiasa papar",
+    "showBefore": "Sebelum sesi sahaja",
+    "showBeforeA": "Papar",
+    "showBeforeB": "hari sebelum sesi",
+    "showBeforeHint": "0 = pada hari sesi sahaja.",
+    "incomplete": "Lengkapkan butiran berulang.",
+    "nextFive": "5 sesi seterusnya",
+    "noSessions": "Tiada sesi akan datang. Semak tarikh mula, tamat dan cuti.",
+    "noTimes": "(waktu solat belum ada)",
+    "confirmTitle": "Tukar kepada Berulang?",
+    "confirmBody": "Tarikh, masa dan hari paparan yang diisi akan dikosongkan. Sesi ditentukan oleh butiran berulang.",
+    "confirmNo": "Batal",
+    "confirmYes": "Tukar",
+    "err": {
+      "days": {
+        "required": "Pilih sekurang-kurangnya satu hari."
+      },
+      "dayOfMonth": {
+        "range": "Pilih haribulan 1 hingga 28."
+      },
+      "at": {
+        "required": "Pilih masa.",
+        "invalid": "Masa tidak sah."
+      },
+      "offsetMin": {
+        "range": "Minit tambahan 0 hingga {max}."
+      },
+      "startDate": {
+        "required": "Pilih tarikh mula.",
+        "invalid": "Tarikh mula tidak sah."
+      },
+      "endDate": {
+        "invalid": "Tarikh tamat tidak sah.",
+        "beforeStart": "Tarikh tamat mesti selepas tarikh mula."
+      },
+      "skipDates": {
+        "tooMany": "Maksimum {max} tarikh cuti.",
+        "invalid": "Ada tarikh cuti yang tidak sah."
+      },
+      "showDaysBefore": {
+        "range": "Pilih 0 hingga {max} hari."
+      }
+    },
+    "minutesAfter": "minit selepas solat (pilihan)"
   }
 }

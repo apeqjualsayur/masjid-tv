@@ -4,8 +4,14 @@
 // the real theme, shared schedule, Simpan draf / Terbit, "Duplikasi untuk minggu depan".
 import Link from "next/link";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { recurringKuliahEnabled } from "@/config/features";
 import { getSupabase } from "@/lib/supabase";
-import { cleanPenangguhan, penangguhanEndsAt, resolveTemplateKey, supportsNotice, validateActivityExtras, type NoticeKind, type SlideView, type TemplateKey } from "@/templates";
+import { localDateKey } from "@/core";
+import {
+  cleanPenangguhan, defaultRecurrenceForm, formFromFields, oneOffHasValues, penangguhanEndsAt, recurrenceJson, recurringEndsAt, resolveTemplateKey,
+  supportsNotice, toOneOff, toRecurring, validateActivityExtras, validateRecurrenceForm, withoutExpiredNotice,
+  type NoticeKind, type RecurrenceErrors, type RecurrenceForm, type SlideView, type TemplateKey,
+} from "@/templates";
 import { AYAT_VERIFIED, IMAGE_FIELD_KEYS, TEMPLATES, defaultFields, getPath, setPath, shiftWeek, validateFields, type FieldErrors, type Fields, type ImageField } from "@/templates/schema";
 import { useClock } from "../home/useHomeData";
 import { usePrayerToday } from "../home/usePrayerToday";
@@ -32,7 +38,9 @@ import { rowsToRoster } from "../petugas/logic";
 import { usePetugasData } from "../petugas/usePetugasData";
 import { saveTemplateSlide, supabaseTemplateBackend } from "./save";
 import { PreviewStage } from "./PreviewStage";
+import { RecurrenceFields, Segmented } from "./RecurrenceFields";
 import { TemplateForm, type ImageState } from "./TemplateForm";
+import { usePrayerLookup } from "./usePrayerLookup";
 import { usePreviewSetup } from "./usePreviewSetup";
 
 const card = "rounded-[18px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)]";
@@ -147,18 +155,39 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
   const petugas = usePetugasData(org.orgId);
   const roster = useMemo(() => (petugas.list && petugas.slots ? rowsToRoster(petugas.list, petugas.slots) : null), [petugas.list, petugas.slots]);
   const templateData = useMemo(() => ({ islamicEvents: rowsToEvents(takwim.rows ?? []), roster: roster ?? undefined }), [takwim.rows, roster]);
+  // Kuliah berulang (80-PRD §4.6): the Berulang form, its errors, the "Tukar ke Berulang?" confirm.
+  const [recForm, setRecForm] = useState<RecurrenceForm>(() => defaultRecurrenceForm(localDateKey(Date.now())));
+  const [recErrors, setRecErrors] = useState<RecurrenceErrors>({});
+  const [confirmRecurring, setConfirmRecurring] = useState(false);
+  // The Sekali | Berulang control is behind a switch until the TV side ships (features.ts). A slide
+  // that already recurs always shows its section, so it stays editable.
+  const [recurringOn, setRecurringOn] = useState(false);
+  useEffect(() => setRecurringOn(recurringKuliahEnabled()), []);
+  const recurring = key === "kuliah" && fields.recurrence != null;
+  const prayerLookup = usePrayerLookup(key === "kuliah" ? org.zone : null);
+  const modeSettings = useMemo(() => (ctx ? { iqamahMin: ctx.iqamahMin, durations: ctx.durations } : null), [ctx]);
 
   // (edit) the slide.
   useEffect(() => {
     const id = openedId;
     if (!id) return;
-    getSupabase().from("slides").select("id, type, template_key, fields, status, starts_at, ends_at, duration_s, days_of_week, priority, screen_ids").eq("id", id).eq("org_id", org.orgId).maybeSingle().then(({ data, error }) => {
+    const sb = getSupabase();
+    sb.from("slides").select("id, type, template_key, fields, status, starts_at, ends_at, duration_s, days_of_week, priority, screen_ids").eq("id", id).eq("org_id", org.orgId).maybeSingle().then(({ data, error }) => {
       if (error) return setLoadError(error.message);
       const k = data?.type === "template" ? resolveTemplateKey(data.template_key) : null;
       if (!data || !k) return setLoadError(t("editor.notFound"));
+      let f = (data.fields as Fields) ?? {};
+      // An expired "Sesi ini sahaja" notice is removed (§4.5 stale cleanup; the TV already ignores it).
+      const cleaned = withoutExpiredNotice(f, Date.now());
+      if (cleaned) {
+        f = cleaned as Fields;
+        void sb.from("slides").update({ fields: cleaned }).eq("id", id).eq("org_id", org.orgId);
+      }
+      const rf = formFromFields(f, localDateKey(Date.now()));
+      if (rf) setRecForm(rf);
       setKey(k);
-      setFields((data.fields as Fields) ?? {});
-      setOriginal((data.fields as Fields) ?? {});
+      setFields(f);
+      setOriginal(f);
       setSchedule(scheduleFromRow(data as unknown as SlideScheduleRow, Date.now()));
       setStatus(data.status === "published" ? "published" : "draft");
       setSlideStatus(String(data.status));
@@ -252,9 +281,11 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
       ...(key === "hari_kebesaran" ? validateKebesaranEvents(fields) : {}),
     };
     const se = validateSchedule(schedule, meta.schedule);
+    const re = recurring ? validateRecurrenceForm(recForm) : {};
     setFieldErrors(fe);
     setSchedErrors(se);
-    if (Object.keys(fe).length || Object.keys(se).length) {
+    setRecErrors(re);
+    if (Object.keys(fe).length || Object.keys(se).length || Object.keys(re).length) {
       toast("error", t("editor.fixErrors"));
       document.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
@@ -263,7 +294,7 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
     try {
       const r = await saveTemplateSlide(
         supabaseTemplateBackend(getSupabase(), a.session!.user.id, org.orgId),
-        { orgId: org.orgId, templateKey: key, fields: key === "penangguhan" ? cleanPenangguhan(fields) : fields, pending: Object.fromEntries(Object.entries(pending).map(([k, v]) => [k, { encoded: v.encoded, kind: v.kind }])), original, imageKeys: IMAGE_FIELD_KEYS, schedule: scheduleToRow(schedule), status: next, slideId },
+        { orgId: org.orgId, templateKey: key, fields: key === "penangguhan" ? cleanPenangguhan(fields) : fields, pending: Object.fromEntries(Object.entries(pending).map(([k, v]) => [k, { encoded: v.encoded, kind: v.kind }])), original, imageKeys: IMAGE_FIELD_KEYS, schedule: recurring ? { ...scheduleToRow(schedule), days_of_week: null } : scheduleToRow(schedule), status: next, slideId },
         () => crypto.randomUUID(),
       );
       // Fields as saved: new image paths come back through a reload of the row.
@@ -316,6 +347,31 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
     document.querySelector("[data-admin-scroll]")?.scrollTo?.(0, 0);
   };
 
+  // Berulang: every change goes into fields.recurrence; the end date sets ends_at (23:59 KL) (§4.1).
+  const changeRec = (f: RecurrenceForm) => {
+    const endChanged = f.endDate !== recForm.endDate;
+    setRecForm(f);
+    setFields((x) => ({ ...x, recurrence: recurrenceJson(f) }));
+    if (endChanged) setSchedule((s) => ({ ...s, ...endFromEpoch(recurringEndsAt(f.endDate)) }));
+    setRecErrors((prev) => (Object.keys(prev).length ? validateRecurrenceForm(f) : prev));
+  };
+  const goRecurring = () => {
+    setConfirmRecurring(false);
+    setFields((f) => toRecurring(f, recForm));
+    setSchedule((s) => ({ ...s, days: [], ...endFromEpoch(recurringEndsAt(recForm.endDate)) }));
+    setPreviewAt(null);
+  };
+  const setTimingMode = (m: "sekali" | "berulang") => {
+    if (m === (recurring ? "berulang" : "sekali")) return;
+    if (m === "sekali") {
+      setFields((f) => toOneOff(f));
+      setRecErrors({});
+      return;
+    }
+    if (oneOffHasValues(fields, schedule.days)) setConfirmRecurring(true);
+    else goRecurring();
+  };
+
   if (loadError) return <p role="alert" className="rounded-xl bg-[#FDECE8] px-4 py-3 text-[14px] text-adm-danger">{t("editor.loadError", { message: loadError })}</p>;
   if (!loaded) return <p className={`${card} p-5 text-[14px] text-adm-muted`}>{t("app.loading")}</p>;
   if (!key || !meta) return <UnknownTemplate />;
@@ -337,7 +393,7 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
   );
   // Tangguhkan… / Batalkan… (or Kemas kini / Tarik balik): only on a saved kuliah / program / mesyuarat.
   const noticeButtons = supportsNotice(key) && slideId && <NoticeButtons fields={fields} onOpen={setNoticeKind} onWithdraw={() => withdraw(slideId)} />;
-  const dupButton = meta.weekly && slideId && (
+  const dupButton = meta.weekly && slideId && !recurring && (
     <button type="button" onClick={duplicate} className="flex h-11 items-center gap-1.5 rounded-xl px-3 text-[14px] font-bold text-adm-green hover:bg-adm-soft">
       <Icon d="M8 8h11v11H8z M5 16V5h11" size={18} />
       {t("editor.duplicate")}
@@ -366,15 +422,27 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
       <section aria-labelledby="ed-details" className="flex flex-col gap-4">
         <h2 id="ed-details" className={sectionTitle}>{t("editor.details")}</h2>
         {notes}
+        {key === "kuliah" && (recurringOn || recurring) && (
+          <div className="flex flex-col gap-2">
+            <span id="ed-timing" className="text-[13px] font-bold text-[#3A4E45]">{t("recurrence.mode")}</span>
+            <Segmented labelledBy="ed-timing" value={recurring ? "berulang" : "sekali"} onChange={setTimingMode} options={[{ value: "sekali", label: t("recurrence.once") }, { value: "berulang", label: t("recurrence.recurring") }]} />
+          </div>
+        )}
         <TemplateForm templateKey={key} fields={fields} onChange={setFields} errors={fieldErrors} images={images} onPickImage={pickImage} onRemoveImage={removeImage} />
-        {supportsNotice(key) && <ActivityExtrasFields fields={fields} onChange={setFields} errors={fieldErrors} previewAt={previewAt} onPreviewAt={setPreviewAt} />}
+        {recurring && (
+          <fieldset className="flex flex-col gap-3 rounded-[14px] border border-adm-hair p-3.5">
+            <legend className="px-1 text-[15px] font-extrabold">{t("recurrence.legend")}</legend>
+            <RecurrenceFields form={recForm} onChange={changeRec} errors={recErrors} fields={fields} now={now} prayerForDate={prayerLookup} settings={modeSettings} clock24h={Boolean(ctx?.clock24h)} />
+          </fieldset>
+        )}
+        {supportsNotice(key) && <ActivityExtrasFields fields={fields} onChange={setFields} errors={fieldErrors} previewAt={previewAt} onPreviewAt={setPreviewAt} recurring={recurring} />}
         {key === "jadual_petugas" && <PetugasFields fields={fields} roster={roster} error={petugas.error} />}
         {key === "hari_kebesaran" && <KebesaranFields fields={fields} onChange={setFields} errors={fieldErrors} takwim={takwim.rows} takwimError={takwim.error} />}
       </section>
       <div className="h-px bg-adm-hair" />
       <section aria-labelledby="ed-sched" className="flex flex-col gap-4">
         <h2 id="ed-sched" className={sectionTitle}>{t("schedule.title")}</h2>
-        <ScheduleFields value={schedule} onChange={setSchedule} errors={schedErrors} screens={screens} rules={meta.schedule} />
+        <ScheduleFields value={schedule} onChange={setSchedule} errors={schedErrors} screens={screens} rules={meta.schedule} recurring={recurring} />
       </section>
     </>
   );
@@ -449,6 +517,15 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
               {x.label}
             </button>
           ))}
+        </div>
+      </Dialog>
+      <Dialog open={confirmRecurring} onClose={() => setConfirmRecurring(false)} title={t("recurrence.confirmTitle")}>
+        <div className="flex flex-col gap-4">
+          <p className="text-[14px] leading-[1.5]">{t("recurrence.confirmBody")}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setConfirmRecurring(false)} className={btnSecondary}>{t("recurrence.confirmNo")}</button>
+            <button type="button" onClick={goRecurring} className={btnPrimary}>{t("recurrence.confirmYes")}</button>
+          </div>
         </div>
       </Dialog>
       {slideId && noticeKind && (

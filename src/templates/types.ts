@@ -1,6 +1,6 @@
 // Announcement template field schemas (PRD section 7). Templates render as HTML on the TV,
 // never as images. Dates and times are display strings entered by the AJK.
-import type { PrayerKey, TemplateLive } from "@/core";
+import type { PrayerKey, Recurrence, TemplateLive } from "@/core";
 
 export type { TemplateLive };
 
@@ -57,6 +57,8 @@ export interface KuliahFields {
   time: string;
   venue: string;
   speakerPhoto?: string;
+  /** Kuliah berulang (80-PRD §4.1): when set, date/time/dateIso are unused and days_of_week is null. */
+  recurrence?: Recurrence;
 }
 
 /** Sober styling, no decoration, in every theme. */
@@ -151,6 +153,10 @@ export interface ActivityNoticeFields {
   reason?: string | null;
   setAt?: string;
   prevPriority?: boolean;
+  /** Recurring kuliah only (80-PRD §4.5). Missing = "series". */
+  scope?: "series" | "occurrence";
+  /** scope "occurrence": the session date "YYYY-MM-DD" the notice is about. */
+  occurrenceDate?: string;
 }
 
 /** Event time fields shared by kuliah / program / mesyuarat (PRD enhancements §4.1). */

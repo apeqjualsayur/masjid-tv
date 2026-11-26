@@ -18,3 +18,4 @@ export * from "./roster";
 export * from "./slide-empty";
 export * from "./template-live";
 export * from "./monogram";
+export * from "./recurrence";

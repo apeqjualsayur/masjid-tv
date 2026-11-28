@@ -63,6 +63,8 @@ export interface TemplateMeta {
   schedule?: { endRequired: true; maxDays: number };
   /** "Duplikasi untuk minggu depan" (+7 days). */
   weekly?: boolean;
+  /** Seconds on screen for a new slide (default 15). */
+  durationS?: number;
 }
 
 // ------------------------------------------------------------------ BM display formats (TV text)
@@ -249,6 +251,15 @@ export const TEMPLATES: Record<TemplateKey, TemplateMeta> = {
       { key: "title", type: "text", label: T("Tajuk", "Title"), max: 40, placeholder: T("Jadual Imam & Bilal", "Jadual Imam & Bilal") },
     ],
   },
+  // 80-PRD §3. The member rows, the "Papar di TV" switches and the PDPA consent are drawn by the editor
+  // (admin/editor/AjkFields) and checked by validateAjk (= the DB check valid_ajk).
+  senarai_ajk: {
+    key: "senarai_ajk", code: "AJK", name: T("Senarai AJK", "Committee list"), desc: T("Ahli jawatankuasa masjid", "The masjid committee"), bg: "#E4EEF6", fg: "#1D4F7A", durationS: 20,
+    fields: [
+      { key: "title", type: "text", label: T("Tajuk", "Title"), required: true, max: 60, placeholder: T("cth. Ahli Jawatankuasa Masjid Al-Falah", "e.g. Ahli Jawatankuasa Masjid Al-Falah") },
+      { key: "sesi", type: "text", label: T("Sesi (pilihan)", "Term (optional)"), max: 40, placeholder: T("cth. Sesi 2025–2027", "e.g. Sesi 2025–2027") },
+    ],
+  },
 };
 
 /** Row label of a fixed table row (Imam & Bilal: the prayer name, BM as on the TV). */
@@ -283,7 +294,16 @@ export function defaultFields(key: TemplateKey): Fields {
     else if (d.type === "select" && d.required && key !== "ayat") f = setPath(f, d.key, d.options[0]?.value);
     else if (d.type === "text" || d.type === "longtext" || d.type === "time-choice") f = setPath(f, d.key, "");
   }
+  // Senarai AJK: one empty member row, the first entry highlighted (80-PRD §3.1).
+  if (key === "senarai_ajk") f = { ...f, members: [{ name: "", position: "" }], highlightFirst: true };
   return f;
+}
+
+/** "Ahli Jawatankuasa Masjid Al-Hidayah" (≤ 60): the default title of a new Senarai AJK (80-PRD §3.1). */
+export function defaultAjkTitle(shortName: string, kind: "masjid" | "surau" | string = "masjid"): string {
+  const name = shortName.trim();
+  const place = /^(masjid|surau)\b/i.test(name) || !name ? name : `${kind === "surau" ? "Surau" : "Masjid"} ${name}`;
+  return [...`Ahli Jawatankuasa ${place}`.trim()].slice(0, 60).join("");
 }
 
 /** Ayat: the chosen entry fills the fields the TV shows; no free-text translation. */

@@ -1,6 +1,7 @@
 // `live` data for templates (_specs/01-theme-contract.md rule 21): computed here from the slide fields
 // and the clock, rendered as given by the themes. Pure; BM text.
 import { activityCountdown, activityNotice, formatClockBm, isDateKey, parseClockBm, slideActivityCountdown, type ActivityCountdown } from "./activity";
+import { ajkLive, type AjkLive } from "./ajk";
 import { formatTime } from "./format";
 import { islamicEventsView, type IslamicEvent, type IslamicEventView, type IslamicView } from "./islamic-events";
 import type { ModeConfig } from "./modes";
@@ -32,6 +33,8 @@ export interface TemplateLive {
   notice?: { kind: "tangguh" | "batal"; originalText: string; newText: string | null; reason: string | null; lead?: string; next?: string; tba?: string };
   /** Recurring kuliah (80-PRD §4.4, contract rule 26). */
   recurrence?: RecurrenceLive;
+  /** senarai_ajk (80-PRD §3.3, contract rule 27). */
+  ajk?: AjkLive;
   /** hari_kebesaran (PRD enhancements §5.4, contract rule 24). */
   islamicEvents?: IslamicLive;
   /** jadual_petugas (PRD enhancements §6.4, contract rule 25). */
@@ -305,6 +308,7 @@ export function templateLive(templateKey: string, fields: Record<string, unknown
   }
   if (templateKey === "kuliah" || templateKey === "program" || templateKey === "mesyuarat") return activityLive(fields, now, clock24h);
   if (templateKey === "penangguhan") return penangguhanLive(fields, clock24h);
+  if (templateKey === "senarai_ajk") return { ajk: ajkLive(fields) };
   if (templateKey === "hari_kebesaran") {
     const ev = islamicLive(islamicEventsView(ctx.islamicEvents ?? [], fields, now, ctx.maghribTodayMs ?? null));
     return ev ? { islamicEvents: ev } : undefined;

@@ -15,6 +15,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
+import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
 import type { TemplateComponents, TemplateLive } from "../types";
 import { Amiri, Caps, GoldRule, numStyle, useArea } from "./parts";
 import { C, F, archRadius } from "./tokens";
@@ -401,6 +402,10 @@ function JadualPetugas({ live }: P<"jadual_petugas">) {
   return <RosterBody live={live?.roster} area={useArea()} eyebrow={<Tag>{ROSTER_EYEBROW}</Tag>} s={{ ink: C.white, muted: C.soft, accent: C.gold, line: C.divider, todayFill: C.goldFill }} />;
 }
 
+function SenaraiAjk({ live }: P<"senarai_ajk">) {
+  return <AjkBody live={live?.ajk} area={useArea()} eyebrow={<Tag>{AJK_EYEBROW}</Tag>} s={{ ink: C.white, muted: C.soft, line: C.divider, accentFill: C.gold, accentInk: C.goldOn, accentMuted: "#4A3810", radius: 16 }} />;
+}
+
 export const serambiTemplates: TemplateComponents = {
   pengumuman: Pengumuman,
   kuliah: Kuliah,
@@ -415,4 +420,5 @@ export const serambiTemplates: TemplateComponents = {
   penangguhan: Penangguhan,
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
+  senarai_ajk: SenaraiAjk,
 };

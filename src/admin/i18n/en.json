@@ -117,7 +117,8 @@
     "ucapan": "Greeting",
     "poster": "Poster",
     "penangguhan": "Postponement",
-    "hari_kebesaran": "Islamic occasions"
+    "hari_kebesaran": "Islamic occasions",
+    "senarai_ajk": "Committee list"
   },
   "placeholder": {
     "soon": "This page is being built.",
@@ -747,7 +748,66 @@
       "loadError": "Could not load petugas: {message}"
     },
     "legacyImamBilal": "Old template — use Jadual Imam & Bilal for a roster by day",
-    "legacyImamBilalCta": "Create Jadual Imam & Bilal"
+    "legacyImamBilalCta": "Create Jadual Imam & Bilal",
+    "ajk": {
+      "highlightFirst": "Highlight the first member (usually the Chairman)",
+      "members": "Committee members",
+      "count": "{n}/{max}",
+      "newMember": "New member",
+      "drag": "Drag to reorder",
+      "up": "Move member {n} up",
+      "down": "Move member {n} down",
+      "remove": "Remove member {n}",
+      "title": "Title",
+      "noTitle": "None",
+      "name": "Name",
+      "position": "Position",
+      "positionPlaceholder": "e.g. Pengerusi",
+      "addContact": "+ Contact details",
+      "contact": "Contact details",
+      "phone": "Phone (optional)",
+      "email": "Email (optional)",
+      "showOnTv": "Show on TV",
+      "add": "Add member",
+      "full": "Up to {max} members.",
+      "overflow": "Text too long for the bottom area — names will be shortened.",
+      "overflowContacts": "Too many contact details for the bottom area — phones and emails may be shortened. Show contacts for the main positions only.",
+      "pdpa": "Show a phone number or email only with the member's consent (PDPA).",
+      "consent": "The members concerned have agreed to their contact details being shown.",
+      "consentNeeded": "Tick this consent before saving, or remove the phone and email.",
+      "err": {
+        "members": {
+          "count": "Enter 1 to {max} members."
+        },
+        "title": {
+          "tooLong": "Title is too long."
+        },
+        "sesi": {
+          "tooLong": "Term is too long."
+        },
+        "name": {
+          "required": "Enter a name.",
+          "length": "Name must be 2 to 60 characters."
+        },
+        "position": {
+          "required": "Enter a position.",
+          "tooLong": "Position can be at most 40 characters."
+        },
+        "memberTitle": {
+          "tooLong": "Title can be at most 20 characters."
+        },
+        "phone": {
+          "format": "Invalid phone number. Example: 012-345 6789."
+        },
+        "email": {
+          "format": "Invalid email.",
+          "tooLong": "Email can be at most 120 characters."
+        },
+        "consent": {
+          "required": "The member's consent is needed before saving a phone or email."
+        }
+      }
+    }
   },
   "content": {
     "title": "Content",

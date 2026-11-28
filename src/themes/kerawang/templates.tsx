@@ -8,6 +8,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
+import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
 import type { TemplateArea, TemplateComponents, TemplateLive } from "../types";
 import { Arabic, serif, useArea } from "./parts";
 import { K } from "./tokens";
@@ -337,6 +338,10 @@ function JadualPetugas({ live }: P<"jadual_petugas">) {
   return <RosterBody live={live?.roster} area={useArea()} eyebrow={<Label>{ROSTER_EYEBROW}</Label>} s={{ ink: K.cardInk, muted: K.cardLabel, accent: K.cardInk, line: K.cardLine, todayFill: "rgba(46,27,15,0.08)", titleFont: serif.fontFamily }} />;
 }
 
+function SenaraiAjk({ live }: P<"senarai_ajk">) {
+  return <AjkBody live={live?.ajk} area={useArea()} eyebrow={<Label>{AJK_EYEBROW}</Label>} s={{ ink: K.cardInk, muted: K.cardLabel, line: K.cardLine, accentFill: K.cardInk, accentInk: K.card, accentMuted: K.gold, titleFont: serif.fontFamily, radius: 18 }} />;
+}
+
 export const kerawangTemplates: TemplateComponents = {
   pengumuman: Pengumuman,
   kuliah: Kuliah,
@@ -351,4 +356,5 @@ export const kerawangTemplates: TemplateComponents = {
   penangguhan: Penangguhan,
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
+  senarai_ajk: SenaraiAjk,
 };

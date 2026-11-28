@@ -260,6 +260,25 @@ export const TEMPLATE_PAGES: Record<PickerKey, TemplatePage> = {
     relatedArticles: [SENARAI_SEMAK, CARA_PASANG],
     render: "real",
   },
+  senarai_ajk: {
+    key: "senarai_ajk",
+    slug: "senarai-ajk",
+    title: "Templat senarai AJK masjid untuk skrin TV · Masjid View",
+    description: "Paparkan ahli jawatankuasa masjid di TV: nama, jawatan dan sesi semasa, dengan nombor telefon hanya bagi AJK yang bersetuju. Sehingga sepuluh orang ahli.",
+    h1: "Templat Senarai AJK untuk skrin masjid",
+    intro: "Templat Senarai AJK memaparkan ahli jawatankuasa masjid atau surau di TV, daripada pengerusi hingga ahli biasa, bersama jawatan masing-masing dan sesi semasa. Jemaah tahu siapa yang boleh dihubungi untuk sesuatu urusan, dan maklumat hubungan hanya dipaparkan bagi ahli yang telah bersetuju. Senarai diisi sekali dan kekal sepanjang sesi.",
+    when: "Terbitkan slaid ini selepas mesyuarat agung atau apabila jawatankuasa baharu dilantik, kemudian biarkan ia berjalan sepanjang sesi kerana tarikh tamat tidak diperlukan. Ia membantu jemaah baharu dan pelawat yang ingin tahu siapa setiausaha atau bendahari, terutamanya bagi urusan tempahan dewan, sumbangan dan kebajikan.",
+    display: "Ahli disusun mengikut urutan yang anda tetapkan. Lima ahli atau kurang dipaparkan dalam satu lajur, manakala enam hingga sepuluh ahli dalam dua lajur yang dibaca dari atas ke bawah. Ahli pertama, biasanya pengerusi, boleh diserlahkan di atas lajur dengan nama yang lebih besar. Nama yang terlalu panjang dikecilkan dahulu sebelum dipendekkan, jadi tiada teks yang terpotong.",
+    fieldsNote: "Telefon dan emel adalah pilihan dan memerlukan persetujuan ahli sebelum disimpan.",
+    tips: [
+      "Tulis gelaran seperti Hj. atau Ustaz dalam medan Gelaran supaya senarai nama tersusun kemas.",
+      "Paparkan nombor telefon hanya bagi jawatan yang menerima panggilan jemaah, contohnya setiausaha.",
+      "Apabila sesi bertukar, kemas kini slaid yang sama dan tukar teks Sesi tanpa membuat slaid baharu.",
+    ],
+    relatedTemplates: ["mesyuarat", "jadual_petugas"],
+    relatedArticles: [SENARAI_SEMAK],
+    render: "real",
+  },
 };
 
 export const templatePath = (slug: string) => `/templat/${slug}/`;

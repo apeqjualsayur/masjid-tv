@@ -25,7 +25,7 @@ async function home(lang: Lang) {
 describe.each(["ms", "en"] as const)("%s home page", (lang) => {
   it("the template count and list come from src/templates (the picker's templates)", async () => {
     expect(TEMPLATE_COUNT).toBe(PICKER_KEYS.length);
-    expect(TEMPLATE_COUNT).toBe(12);
+    expect(TEMPLATE_COUNT).toBe(13);
     const html = await home(lang);
     const t = text(html);
     expect(t).toContain(`${TEMPLATE_COUNT} ${lang === "ms" ? "templat siap" : "ready-made templates"}`);

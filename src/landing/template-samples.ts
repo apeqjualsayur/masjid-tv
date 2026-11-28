@@ -33,7 +33,17 @@ export const MOCK_TEXT = {
   hariLagi: "hari lagi",
   kebesaranEvent: "Awal Ramadan",
   jangkaan: "jangkaan",
+  ajk: "Ahli Jawatankuasa",
 } as const;
+
+/** Senarai AJK mockup: the chairman highlighted, then four members. Generic names, no contacts. */
+export const LANDING_AJK = [
+  { jawatan: "Pengerusi", nama: "Hj. Ahmad" },
+  { jawatan: "Setiausaha", nama: "Hafiz" },
+  { jawatan: "Bendahari", nama: "Kamarul" },
+  { jawatan: "Nazir", nama: "Khairul" },
+  { jawatan: "AJK", nama: "Syafiq" },
+] as const;
 
 /** Jadual Imam & Bilal mockup: a few days of the week, today (Rabu) highlighted. Generic names. */
 export const LANDING_ROSTER = [
@@ -44,7 +54,7 @@ export const LANDING_ROSTER = [
   { hari: "Jumaat", imam: "Imam B", bilal: "Bilal B", today: false },
 ] as const;
 
-export const LANDING_SAMPLES: Omit<TemplateFields, "kematian" | "ayat" | "imam_bilal" | "penangguhan" | "hari_kebesaran" | "jadual_petugas"> = {
+export const LANDING_SAMPLES: Omit<TemplateFields, "kematian" | "ayat" | "imam_bilal" | "penangguhan" | "hari_kebesaran" | "jadual_petugas" | "senarai_ajk"> = {
   pengumuman: {
     title: "Gotong-royong perdana",
     body: "Semua ahli kariah dijemput membersihkan kawasan masjid. Sarapan disediakan untuk peserta.",

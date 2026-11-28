@@ -11,7 +11,7 @@ import {
   PICKER_KEYS,
   type PickerKey,
 } from "@/templates";
-import { LANDING_ROSTER, LANDING_SAMPLES as S, MOCK_TEXT as M } from "./template-samples";
+import { LANDING_AJK, LANDING_ROSTER, LANDING_SAMPLES as S, MOCK_TEXT as M } from "./template-samples";
 
 const INK = "#14303D";
 // Darker than the Tenang muted tone so small text keeps >= 4.5:1 on every tint (Lighthouse, PRD 70 §6).
@@ -380,6 +380,27 @@ function JadualPetugas() {
   );
 }
 
+/** The committee list: the chairman on the accent surface (fill and weight), the rest in two columns. */
+function SenaraiAjk() {
+  return (
+    <Box tint="#E4EEF6" className="gap-1">
+      <Label color="#1D4F7A">{M.ajk}</Label>
+      <span className="flex flex-col rounded-[7px] bg-[#1D4F7A] px-2 py-1 text-white">
+        <span className="text-[8.5px] font-bold tracking-[0.08em] uppercase opacity-90">{LANDING_AJK[0].jawatan}</span>
+        <span className="text-[12px] font-extrabold">{LANDING_AJK[0].nama}</span>
+      </span>
+      <div className="grid grid-flow-col grid-cols-2 grid-rows-2 gap-x-2">
+        {LANDING_AJK.slice(1).map((m) => (
+          <span key={m.jawatan} className="flex flex-col border-t border-[#C9D8E5] py-0.5">
+            <span className="text-[8.5px] font-bold tracking-[0.08em] uppercase" style={{ color: MUTED }}>{m.jawatan}</span>
+            <span className="text-[11px] font-semibold">{m.nama}</span>
+          </span>
+        ))}
+      </div>
+    </Box>
+  );
+}
+
 function Kewangan() {
   const f = S.kewangan;
   const t = kewanganTotals(f);
@@ -484,6 +505,7 @@ const MOCKUPS: Record<PickerKey, () => ReactNode> = {
   penangguhan: Penangguhan,
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
+  senarai_ajk: SenaraiAjk,
 };
 
 export function TemplateMockup({ k }: { k: LandingTemplateKey }) {

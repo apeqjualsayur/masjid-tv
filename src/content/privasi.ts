@@ -2,7 +2,7 @@
 // files so the whole notice can be reviewed (and replaced) in one place. DRAFT until reviewed.
 
 export const CONTACT_EMAIL = "hubungi@masjidview.my";
-export const UPDATED = "2026-10-23";
+export const UPDATED = "2026-11-28";
 
 export interface PrivacySection {
   heading: string;
@@ -31,6 +31,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
           "Pentadbir masjid (AJK): nama, alamat e-mel (daripada akaun Google atau pautan log masuk e-mel) dan pilihan bahasa.",
           "Maklumat masjid atau surau: nama, alamat, nombor telefon untuk dihubungi, negeri, daerah, zon waktu solat dan logo.",
           "Kandungan yang dimasukkan oleh AJK: pengumuman, kuliah, program, poster dan notis kematian, termasuk nama si mati dan butiran jenazah.",
+          "Senarai AJK: nama, gelaran dan jawatan ahli jawatankuasa. Nombor telefon dan e-mel ahli adalah pilihan, hanya boleh disimpan selepas AJK mengesahkan bahawa ahli berkenaan telah bersetuju, dan dipaparkan di TV hanya bagi ahli yang dipilih.",
           "Skrin TV: nama skrin, tema, masa skrin terakhir dihubungi, dan kod pasangan sementara. Kod rahsia peranti disimpan dalam bentuk cincang (hash) sahaja.",
           "Keselamatan: rekod cubaan memasukkan kod pasangan yang salah.",
         ],
@@ -95,6 +96,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
           "Masjid administrators (AJK): name, e-mail address (from the Google account or e-mail sign-in link) and language preference.",
           "Masjid or surau details: name, address, contact phone number, state, district, prayer-time zone and logo.",
           "Content entered by the AJK: announcements, talks, programmes, posters and death notices, including the name of the deceased and funeral details.",
+          "Committee list: the names, titles and positions of committee members. A member’s phone number and e-mail are optional, can only be saved after the AJK confirms that the member has agreed, and are shown on the TV only for the members chosen.",
           "TV screens: screen name, theme, when the screen last connected, and temporary pairing codes. Device secrets are stored only as a hash.",
           "Security: a record of wrong pairing-code attempts.",
         ],

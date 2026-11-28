@@ -180,7 +180,8 @@ create table public.slides (
   type         public.slide_type not null,
   template_key text constraint slides_template_key_check check (template_key in (
                  'pengumuman','kuliah','kematian','program','infaq','mesyuarat','imam_bilal','kewangan',
-                 'ayat','ucapan','penangguhan','hari_kebesaran','jadual_petugas')),   -- last 3: 0012
+                 'ayat','ucapan','penangguhan','hari_kebesaran','jadual_petugas',     -- these 3: 0012
+                 'senarai_ajk','jadual_kuliah')),                                       -- last 2: 0013
   fields       jsonb not null default '{}',
   media_id     uuid references public.media on delete restrict,
   status       public.slide_status not null default 'draft',

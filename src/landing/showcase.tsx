@@ -88,7 +88,7 @@ export function TemplatesSection({ lang }: { lang: Lang }) {
             </a>
           </div>
         </div>
-        {/* 12 templates: min 260 px gives 4 / 3 / 2 / 1 columns, so every row is full. */}
+        {/* One card per picker template (13; 14 after jadual_kuliah): min 260 px gives 4 / 3 / 2 / 1 columns. */}
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-3.5">
           {LANDING_TEMPLATE_KEYS.map((key) => (
             <li key={key} className="overflow-hidden rounded-2xl border border-lb-line bg-white">

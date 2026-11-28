@@ -62,4 +62,19 @@ export const GALLERY_FIELDS: Record<Exclude<PickerKey, "ayat">, object> = {
   },
   hari_kebesaran: { leadDays: 60, showMore: 2 },
   jadual_petugas: { view: "minggu", title: "Jadual Imam & Bilal" },
+  // Generic names, no contacts (a real number or address must never appear on the public page).
+  senarai_ajk: {
+    title: "Ahli Jawatankuasa Masjid",
+    sesi: "Sesi 2025–2027",
+    highlightFirst: true,
+    members: [
+      { title: "Hj.", name: "Ahmad bin Ismail", position: "Pengerusi" },
+      { name: "Faizal bin Hassan", position: "Timbalan Pengerusi" },
+      { title: "Ustaz", name: "Hafiz bin Rahman", position: "Setiausaha" },
+      { title: "Hj.", name: "Kamarul bin Yusof", position: "Bendahari" },
+      { name: "Khairul bin Anuar", position: "Nazir" },
+      { name: "Syafiq bin Zulkifli", position: "AJK" },
+      { name: "Nordin bin Ahmad", position: "AJK" },
+    ],
+  },
 };

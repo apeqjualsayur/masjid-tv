@@ -8,6 +8,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
+import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
 import type { TemplateArea, TemplateComponents, TemplateLive } from "../types";
 import { Arabic, serif, useArea } from "./parts";
 import { F } from "./tokens";
@@ -335,6 +336,10 @@ function JadualPetugas({ live }: P<"jadual_petugas">) {
   return <RosterBody live={live?.roster} area={useArea()} eyebrow={<Label>{ROSTER_EYEBROW}</Label>} s={{ ink: F.cardInk, muted: F.cardMuted, accent: F.cardAccent, line: F.cardLine, todayFill: "rgba(27,29,34,0.07)", titleFont: serif.fontFamily }} />;
 }
 
+function SenaraiAjk({ live }: P<"senarai_ajk">) {
+  return <AjkBody live={live?.ajk} area={useArea()} eyebrow={<Label>{AJK_EYEBROW}</Label>} s={{ ink: F.cardInk, muted: F.cardMuted, line: F.cardLine, accentFill: F.cardInk, accentInk: F.card, accentMuted: F.gold, titleFont: serif.fontFamily, radius: 27 }} />;
+}
+
 export const falakTemplates: TemplateComponents = {
   pengumuman: Pengumuman,
   kuliah: Kuliah,
@@ -349,4 +354,5 @@ export const falakTemplates: TemplateComponents = {
   penangguhan: Penangguhan,
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
+  senarai_ajk: SenaraiAjk,
 };

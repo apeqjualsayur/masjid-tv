@@ -1,6 +1,6 @@
 // Announcement template field schemas (PRD section 7). Templates render as HTML on the TV,
 // never as images. Dates and times are display strings entered by the AJK.
-import type { PrayerKey, Recurrence, TemplateLive } from "@/core";
+import type { AjkMember, PrayerKey, Recurrence, TemplateLive } from "@/core";
 
 export type { TemplateLive };
 
@@ -17,12 +17,13 @@ export type TemplateKey =
   | "ucapan"
   | "penangguhan"
   | "hari_kebesaran"
-  | "jadual_petugas";
+  | "jadual_petugas"
+  | "senarai_ajk";
 
 export const TEMPLATE_KEYS: readonly TemplateKey[] = [
   "pengumuman", "kuliah", "kematian", "program", "infaq",
   "mesyuarat", "imam_bilal", "kewangan", "ayat", "ucapan",
-  "penangguhan", "hari_kebesaran", "jadual_petugas",
+  "penangguhan", "hari_kebesaran", "jadual_petugas", "senarai_ajk",
 ];
 
 /**
@@ -209,6 +210,20 @@ export interface JadualPetugasFields {
   title?: string;
 }
 
+/** Senarai AJK slide (80-PRD §3.1). Shape checked by the DB (valid_ajk) and validateAjk. */
+export interface SenaraiAjkFields {
+  /** ≤ 60, default "Ahli Jawatankuasa {shortName}" */
+  title: string;
+  /** optional ≤ 40, e.g. "Sesi 2025–2027" */
+  sesi?: string;
+  /** 1–10, in display order */
+  members: AjkMember[];
+  /** default true */
+  highlightFirst?: boolean;
+  /** required when any phone/email is present (D2) */
+  contactConsent?: { at: string };
+}
+
 export interface TemplateFields {
   pengumuman: PengumumanFields;
   kuliah: KuliahFields & ActivityExtras;
@@ -223,6 +238,7 @@ export interface TemplateFields {
   penangguhan: PenangguhanFields;
   hari_kebesaran: HariKebesaranFields;
   jadual_petugas: JadualPetugasFields;
+  senarai_ajk: SenaraiAjkFields;
 }
 
 /**

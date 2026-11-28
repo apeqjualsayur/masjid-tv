@@ -117,7 +117,8 @@
     "ucapan": "Ucapan",
     "poster": "Poster",
     "penangguhan": "Penangguhan",
-    "hari_kebesaran": "Hari Kebesaran"
+    "hari_kebesaran": "Hari Kebesaran",
+    "senarai_ajk": "Senarai AJK"
   },
   "placeholder": {
     "soon": "Halaman ini sedang dibina.",
@@ -747,7 +748,66 @@
       "loadError": "Petugas tidak dapat dimuatkan: {message}"
     },
     "legacyImamBilal": "Templat lama — gunakan Jadual Imam & Bilal untuk jadual ikut hari",
-    "legacyImamBilalCta": "Buat Jadual Imam & Bilal"
+    "legacyImamBilalCta": "Buat Jadual Imam & Bilal",
+    "ajk": {
+      "highlightFirst": "Serlahkan ahli pertama (biasanya Pengerusi)",
+      "members": "Ahli jawatankuasa",
+      "count": "{n}/{max}",
+      "newMember": "Ahli baharu",
+      "drag": "Seret untuk menyusun",
+      "up": "Alih ahli {n} ke atas",
+      "down": "Alih ahli {n} ke bawah",
+      "remove": "Buang ahli {n}",
+      "title": "Gelaran",
+      "noTitle": "Tiada",
+      "name": "Nama",
+      "position": "Jawatan",
+      "positionPlaceholder": "cth. Pengerusi",
+      "addContact": "+ Maklumat hubungan",
+      "contact": "Maklumat hubungan",
+      "phone": "Telefon (pilihan)",
+      "email": "Emel (pilihan)",
+      "showOnTv": "Papar di TV",
+      "add": "Tambah ahli",
+      "full": "Maksimum {max} ahli.",
+      "overflow": "Teks terlalu panjang untuk paparan bawah — nama akan dipendekkan.",
+      "overflowContacts": "Terlalu banyak maklumat hubungan untuk paparan bawah — telefon dan emel mungkin dipendekkan. Paparkan hubungan bagi jawatan utama sahaja.",
+      "pdpa": "Paparkan nombor telefon/emel hanya dengan persetujuan ahli (PDPA).",
+      "consent": "Ahli berkenaan telah bersetuju maklumat hubungan dipaparkan.",
+      "consentNeeded": "Tandakan persetujuan ini sebelum menyimpan, atau buang telefon dan emel.",
+      "err": {
+        "members": {
+          "count": "Masukkan 1 hingga {max} ahli."
+        },
+        "title": {
+          "tooLong": "Tajuk terlalu panjang."
+        },
+        "sesi": {
+          "tooLong": "Sesi terlalu panjang."
+        },
+        "name": {
+          "required": "Masukkan nama.",
+          "length": "Nama 2 hingga 60 aksara."
+        },
+        "position": {
+          "required": "Masukkan jawatan.",
+          "tooLong": "Jawatan maksimum 40 aksara."
+        },
+        "memberTitle": {
+          "tooLong": "Gelaran maksimum 20 aksara."
+        },
+        "phone": {
+          "format": "Nombor telefon tidak sah. Contoh: 012-345 6789."
+        },
+        "email": {
+          "format": "Emel tidak sah.",
+          "tooLong": "Emel maksimum 120 aksara."
+        },
+        "consent": {
+          "required": "Persetujuan ahli diperlukan sebelum menyimpan telefon atau emel."
+        }
+      }
+    }
   },
   "content": {
     "title": "Kandungan",

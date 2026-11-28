@@ -19,12 +19,13 @@ const DAY_ONLY: Roster = { petugas: [{ id: "a", name: "Ali", title: null, roles:
 const WITH_WAKTU: Roster = { ...DAY_ONLY, slots: [...DAY_ONLY.slots, { day: 5, waktu: "zohor", role: "imam", petugasId: "a" }] };
 
 describe("template picker", () => {
-  it("shows 12 templates: Jadual Imam & Bilal in, the old Imam & Bilal out", () => {
+  it("shows 13 templates: Jadual Imam & Bilal and Senarai AJK in, the old Imam & Bilal out", () => {
     expect(PICKER_HIDDEN).toEqual(["imam_bilal"]);
     const html = wrap(<PickerView />);
     const cards = [...html.matchAll(/href="\/admin\/templat\/?\?key=([a-z_]+)"/g)].map((m) => m[1]);
-    expect(cards).toHaveLength(12);
+    expect(cards).toHaveLength(13);
     expect(cards).toContain("jadual_petugas");
+    expect(cards).toContain("senarai_ajk");
     expect(cards).not.toContain("imam_bilal");
     expect(TEMPLATE_KEYS).toContain("imam_bilal"); // still renders and stays editable
   });

@@ -254,6 +254,75 @@
     "status": "active"
   },
   {
+    "id": "senarai-ajk-1",
+    "type": "template",
+    "template_key": "senarai_ajk",
+    "fields": {
+      "title": "Ahli Jawatankuasa Masjid Al-Hidayah",
+      "sesi": "Sesi 2025–2027",
+      "highlightFirst": true,
+      "contactConsent": {
+        "at": "2026-11-28T10:00:00+08:00"
+      },
+      "members": [
+        {
+          "title": "Hj.",
+          "name": "Ahmad Zaki bin Ismail",
+          "position": "Pengerusi",
+          "phone": "0123456789",
+          "showContact": true
+        },
+        {
+          "name": "Mohd Faizal bin Hassan",
+          "position": "Timbalan Pengerusi"
+        },
+        {
+          "title": "Ustaz",
+          "name": "Hafiz bin Rahman",
+          "position": "Setiausaha",
+          "phone": "0198765432",
+          "email": "setiausaha@contoh.my",
+          "showContact": true
+        },
+        {
+          "name": "Rahim bin Osman",
+          "position": "Penolong Setiausaha"
+        },
+        {
+          "title": "Hj.",
+          "name": "Kamarul Ariffin bin Yusof",
+          "position": "Bendahari",
+          "email": "bendahari@contoh.my",
+          "showContact": true
+        },
+        {
+          "name": "Azman bin Salleh",
+          "position": "Penolong Bendahari"
+        },
+        {
+          "title": "Tuan Hj.",
+          "name": "Mohd Khairul Anuar bin Abdul Rahman",
+          "position": "Nazir"
+        },
+        {
+          "name": "Syafiq bin Zulkifli",
+          "position": "AJK"
+        },
+        {
+          "name": "Nordin bin Ahmad",
+          "position": "AJK"
+        },
+        {
+          "name": "Zulkifli bin Mansor",
+          "position": "Pemeriksa Kira-kira"
+        }
+      ]
+    },
+    "sort_order": 160,
+    "status": "active",
+    "duration_s": 20
+  },
+  {
     "id": "pengumuman-lama",
     "type": "template",
     "template_key": "pengumuman",

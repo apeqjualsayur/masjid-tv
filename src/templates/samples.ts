@@ -96,6 +96,25 @@ export const SAMPLE_FIELDS: TemplateFields = {
   },
   hari_kebesaran: { leadDays: 60, showMore: 2 },
   jadual_petugas: { view: "minggu", title: "Jadual Imam & Bilal" },
+  senarai_ajk: {
+    title: "Ahli Jawatankuasa Masjid Al-Hidayah",
+    sesi: "Sesi 2025–2027",
+    highlightFirst: true,
+    contactConsent: { at: "2026-11-28T10:00:00+08:00" },
+    // SAMPLE names and numbers only (not a real committee); one long name checks shrink-to-fit + ellipsis.
+    members: [
+      { title: "Hj.", name: "Ahmad Zaki bin Ismail", position: "Pengerusi", phone: "0123456789", showContact: true },
+      { name: "Mohd Faizal bin Hassan", position: "Timbalan Pengerusi" },
+      { title: "Ustaz", name: "Hafiz bin Rahman", position: "Setiausaha", phone: "0198765432", email: "setiausaha@contoh.my", showContact: true },
+      { name: "Rahim bin Osman", position: "Penolong Setiausaha" },
+      { title: "Hj.", name: "Kamarul Ariffin bin Yusof", position: "Bendahari", email: "bendahari@contoh.my", showContact: true },
+      { name: "Azman bin Salleh", position: "Penolong Bendahari" },
+      { title: "Tuan Hj.", name: "Mohd Khairul Anuar bin Abdul Rahman", position: "Nazir" },
+      { name: "Syafiq bin Zulkifli", position: "AJK" },
+      { name: "Nordin bin Ahmad", position: "AJK" },
+      { name: "Zulkifli bin Mansor", position: "Pemeriksa Kira-kira" },
+    ],
+  },
 };
 
 /**
@@ -182,12 +201,23 @@ export const RECURRING_PREVIEWS = {
   // Fixed time, outside the prayer screens, for the mm:ss countdown ("selepas Maghrib" is covered by the solat screen until it starts).
   "kuliah-berulang-tetap": { ...RECURRING_KULIAH, series: "Kuliah Isyak", recurrence: { ...RECURRING_KULIAH.recurrence, days: [1, 4], time: { kind: "fixed", at: "21:30" } } },
 } as const;
-export type RecurringPreviewKey = keyof typeof RECURRING_PREVIEWS;
-export const RECURRING_PREVIEW_KEYS = Object.keys(RECURRING_PREVIEWS) as RecurringPreviewKey[];
 
-/** ?slide= preview: a template's sample, or one of the recurring kuliah previews. */
+/** Senarai AJK with 1, 5 and 6 members (?slide=senarai_ajk is the full 10, 3 with contacts). */
+const ajkWith = (n: number) => ({ ...SAMPLE_FIELDS.senarai_ajk, members: SAMPLE_FIELDS.senarai_ajk.members.slice(0, n) });
+/** Stress case: all 10 with a phone and an e-mail on the TV (the tightest list there can be). */
+const ajkAllContacts = {
+  ...SAMPLE_FIELDS.senarai_ajk,
+  members: SAMPLE_FIELDS.senarai_ajk.members.map((m, i) => ({ ...m, phone: `01${i}-555 01${i}${i}`, email: `ahli${i + 1}@contoh.my`, showContact: true })),
+};
+const AJK_PREVIEWS = { "senarai_ajk-1": ajkWith(1), "senarai_ajk-5": ajkWith(5), "senarai_ajk-6": ajkWith(6), "senarai_ajk-hubungan": ajkAllContacts };
+
+export type RecurringPreviewKey = keyof typeof RECURRING_PREVIEWS | keyof typeof AJK_PREVIEWS;
+export const RECURRING_PREVIEW_KEYS = [...Object.keys(RECURRING_PREVIEWS), ...Object.keys(AJK_PREVIEWS)] as RecurringPreviewKey[];
+
+/** ?slide= preview: a template's sample, a recurring kuliah or an AJK list with N members. */
 export function previewSlide(key: TemplateKey | RecurringPreviewKey): SlideView {
-  if (key in RECURRING_PREVIEWS) return { kind: "template", template: "kuliah", fields: RECURRING_PREVIEWS[key as RecurringPreviewKey] } as unknown as SlideView;
+  if (key in RECURRING_PREVIEWS) return { kind: "template", template: "kuliah", fields: RECURRING_PREVIEWS[key as keyof typeof RECURRING_PREVIEWS] } as unknown as SlideView;
+  if (key in AJK_PREVIEWS) return { kind: "template", template: "senarai_ajk", fields: AJK_PREVIEWS[key as keyof typeof AJK_PREVIEWS] } as SlideView;
   return sampleSlide(key as TemplateKey);
 }
 

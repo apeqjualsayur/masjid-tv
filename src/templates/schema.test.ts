@@ -27,6 +27,7 @@ const FILLED: Record<TemplateKey, Fields> = {
   },
   hari_kebesaran: { leadDays: 60, showMore: 2 },
   jadual_petugas: { view: "minggu", title: "Jadual Imam & Bilal" },
+  senarai_ajk: { title: "Ahli Jawatankuasa Masjid", sesi: "Sesi 2025–2027", members: [{ name: "Ahmad Zaki", position: "Pengerusi" }] },
 };
 
 describe("template schemas", () => {

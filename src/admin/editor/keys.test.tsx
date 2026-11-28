@@ -9,7 +9,7 @@ import en from "../i18n/en.json";
 import ms from "../i18n/ms.json";
 import { UnknownTemplate } from "./EditorView";
 
-/** The 13 keys from the single source of truth: the template_key check in _specs/11-schema.sql. */
+/** The 15 keys from the single source of truth: the template_key check in _specs/11-schema.sql. */
 function schemaKeys(): string[] {
   const sql = readFileSync(join(process.cwd(), "_specs", "11-schema.sql"), "utf8");
   const m = /template_key\s+text\s+(?:constraint\s+\w+\s+)?check\s*\(template_key\s+in\s*\(([^)]*)\)/i.exec(sql);
@@ -17,17 +17,17 @@ function schemaKeys(): string[] {
   return [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]);
 }
 
-/** Allowed by migration 0012 but not built yet (E3, _specs/61). Remove each key as its template lands. */
-const NOT_BUILT_YET: string[] = [];
+/** Allowed by the DB but not built yet (jadual_kuliah: R7, _specs/81). Remove each key as its template lands. */
+const NOT_BUILT_YET: string[] = ["jadual_kuliah"];
 
 describe("template editor keys (/admin/templat/?key=)", () => {
   const keys = schemaKeys();
   const built = keys.filter((k) => !NOT_BUILT_YET.includes(k));
 
-  it("the schema lists exactly the 13 keys, and the registry uses the same ids", () => {
+  it("the schema lists exactly the 15 keys, and the registry uses the same ids", () => {
     expect(keys).toEqual([
       "pengumuman", "kuliah", "kematian", "program", "infaq", "mesyuarat", "imam_bilal", "kewangan", "ayat", "ucapan",
-      "penangguhan", "hari_kebesaran", "jadual_petugas",
+      "penangguhan", "hari_kebesaran", "jadual_petugas", "senarai_ajk", "jadual_kuliah",
     ]);
     expect([...TEMPLATE_KEYS]).toEqual(built);
     expect(Object.keys(TEMPLATES).sort()).toEqual([...built].sort());

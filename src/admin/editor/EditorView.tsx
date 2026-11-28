@@ -6,13 +6,13 @@ import Link from "next/link";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { recurringKuliahEnabled } from "@/config/features";
 import { getSupabase } from "@/lib/supabase";
-import { localDateKey } from "@/core";
+import { localDateKey, validateAjk, type AjkErrorCode } from "@/core";
 import {
   cleanPenangguhan, defaultRecurrenceForm, formFromFields, oneOffHasValues, penangguhanEndsAt, recurrenceJson, recurringEndsAt, resolveTemplateKey,
   supportsNotice, toOneOff, toRecurring, validateActivityExtras, validateRecurrenceForm, withoutExpiredNotice,
   type NoticeKind, type RecurrenceErrors, type RecurrenceForm, type SlideView, type TemplateKey,
 } from "@/templates";
-import { AYAT_VERIFIED, IMAGE_FIELD_KEYS, TEMPLATES, defaultFields, getPath, setPath, shiftWeek, validateFields, type FieldErrors, type Fields, type ImageField } from "@/templates/schema";
+import { AYAT_VERIFIED, IMAGE_FIELD_KEYS, TEMPLATES, defaultAjkTitle, defaultFields, getPath, setPath, shiftWeek, validateFields, type FieldErrors, type Fields, type ImageField } from "@/templates/schema";
 import { useClock } from "../home/useHomeData";
 import { usePrayerToday } from "../home/usePrayerToday";
 import { useT } from "../i18n";
@@ -32,6 +32,7 @@ import { useToasts } from "../shell/Toast";
 import { rowsToEvents, validateKebesaranEvents } from "../platform/takwim";
 import { useTakwim } from "../platform/useTakwim";
 import { ActivityExtrasFields } from "./ActivityExtras";
+import { AjkFields } from "./AjkFields";
 import { KebesaranFields } from "./KebesaranFields";
 import { PetugasFields } from "./PetugasFields";
 import { rowsToRoster } from "../petugas/logic";
@@ -131,12 +132,21 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
   const [key, setKey] = useState<TemplateKey | null>(() => resolveTemplateKey(templateKey));
   const [slideId, setSlideId] = useState<string | null>(openedId);
   const [status, setStatus] = useState<Status>("new");
-  const [fields, setFields] = useState<Fields>(() => (key ? defaultFields(key) : {}));
+  const [fields, setFields] = useState<Fields>(() => {
+    if (!key) return {};
+    const f = defaultFields(key);
+    return key === "senarai_ajk" ? { ...f, title: defaultAjkTitle(org.shortName, org.kind) } : f;
+  });
   const [original, setOriginal] = useState<Fields | null>(null);
   const [pending, setPending] = useState<Record<string, { encoded: Encoded; kind: ImageField["imageKind"]; url: string }>>({});
   const [busyImage, setBusyImage] = useState<string | null>(null);
-  const [schedule, setSchedule] = useState<Schedule>(() => defaultSchedule(Date.now(), key ? TEMPLATES[key].schedule : undefined));
+  const [schedule, setSchedule] = useState<Schedule>(() => {
+    const s = defaultSchedule(Date.now(), key ? TEMPLATES[key].schedule : undefined);
+    return key && TEMPLATES[key].durationS ? { ...s, durationS: TEMPLATES[key].durationS! } : s;
+  });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  /** Senarai AJK: member rows and the PDPA consent (validateAjk = the DB check valid_ajk). */
+  const [ajkErrors, setAjkErrors] = useState<Record<string, AjkErrorCode>>({});
   const [schedErrors, setSchedErrors] = useState<ScheduleErrors>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(!openedId);
@@ -282,10 +292,12 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
     };
     const se = validateSchedule(schedule, meta.schedule);
     const re = recurring ? validateRecurrenceForm(recForm) : {};
+    const ae = key === "senarai_ajk" ? validateAjk(fields) : {};
     setFieldErrors(fe);
     setSchedErrors(se);
     setRecErrors(re);
-    if (Object.keys(fe).length || Object.keys(se).length || Object.keys(re).length) {
+    setAjkErrors(ae);
+    if (Object.keys(fe).length || Object.keys(se).length || Object.keys(re).length || Object.keys(ae).length) {
       toast("error", t("editor.fixErrors"));
       document.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
@@ -323,6 +335,14 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
     setFieldErrors((prev) => {
       if (!Object.keys(prev).length) return prev;
       const now = validateFields(key, fields);
+      return Object.fromEntries(Object.entries(now).filter(([k]) => k in prev));
+    });
+  }, [fields, key]);
+  useEffect(() => {
+    if (key !== "senarai_ajk") return;
+    setAjkErrors((prev) => {
+      if (!Object.keys(prev).length) return prev;
+      const now = validateAjk(fields);
       return Object.fromEntries(Object.entries(now).filter(([k]) => k in prev));
     });
   }, [fields, key]);
@@ -437,6 +457,7 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
         )}
         {supportsNotice(key) && <ActivityExtrasFields fields={fields} onChange={setFields} errors={fieldErrors} previewAt={previewAt} onPreviewAt={setPreviewAt} recurring={recurring} />}
         {key === "jadual_petugas" && <PetugasFields fields={fields} roster={roster} error={petugas.error} />}
+        {key === "senarai_ajk" && <AjkFields fields={fields} onChange={setFields} errors={ajkErrors} />}
         {key === "hari_kebesaran" && <KebesaranFields fields={fields} onChange={setFields} errors={fieldErrors} takwim={takwim.rows} takwimError={takwim.error} />}
       </section>
       <div className="h-px bg-adm-hair" />

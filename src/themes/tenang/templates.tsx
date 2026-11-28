@@ -14,6 +14,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
+import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
 import type { TemplateComponents, TemplateLive } from "../types";
 import { Arabic, Eyebrow, tokensOf, useArea } from "./parts";
 import type { TenangTokens } from "./tokens";
@@ -344,6 +345,11 @@ function JadualPetugas({ s, live }: P<"jadual_petugas">) {
   return <RosterBody live={live?.roster} area={useArea()} eyebrow={<Eyebrow t={t}>{ROSTER_EYEBROW}</Eyebrow>} s={{ ink: t.fg, muted: t.muted, accent: t.accent, line: t.rule, todayFill: t.bg }} />;
 }
 
+function SenaraiAjk({ s, live }: P<"senarai_ajk">) {
+  const t = tokensOf(s);
+  return <AjkBody live={live?.ajk} area={useArea()} eyebrow={<Eyebrow t={t}>{AJK_EYEBROW}</Eyebrow>} s={{ ink: t.fg, muted: t.muted, line: t.rule, accentFill: t.fg, accentInk: t.card, accentMuted: t.card, radius: 20 }} />;
+}
+
 export const tenangTemplates: TemplateComponents = {
   pengumuman: Pengumuman,
   kuliah: Kuliah,
@@ -358,4 +364,5 @@ export const tenangTemplates: TemplateComponents = {
   penangguhan: Penangguhan,
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
+  senarai_ajk: SenaraiAjk,
 };

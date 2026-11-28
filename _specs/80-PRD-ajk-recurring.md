@@ -74,6 +74,7 @@ Not in scope: recurrence for `program` / `mesyuarat` (engine is generic, UI is k
 - Each entry has the position (small, caps or muted per theme) above "gelaran + nama" (primary), and optionally a third line with the contact: "012-345 6789 · zaki@example.com".
 - `highlightFirst`: the first entry spans the full width above the columns, with a larger name and a theme accent surface.
 - Text shrinks to fit down to **18 px**, then ends with an ellipsis. No clipping in 7 themes × 3 areas (`bottom` 12:5, `side` 5:4, `poster` 16:9). `lite`: no shadow or blur.
+- (R6) When the stacked list does not fit at 18 px (mostly `bottom` 12:5 with 5+ members), the position moves **beside** the name in a narrow column (one line per member, contact below the name). If even that does not fit (many contacts in the tightest themes), the contact goes on the name's line and is shortened first, never the name. Title and sesi share one line when they fit. The admin warns when 6+ members show more than 5 contacts.
 - Never empty: the DB requires ≥ 1 member.
 
 ## 4. R-B — Kuliah berulang

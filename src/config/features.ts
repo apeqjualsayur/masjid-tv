@@ -11,12 +11,12 @@
 export const THEMES_ROUND2_VISIBLE: boolean = true;
 
 /**
- * Kuliah berulang (80-PRD §4): the Sekali | Berulang control in the kuliah editor. Off in production
- * until the TV renders recurring kuliah (R5) and the R-B rollout bumps minTvBuild (D13); before that an
- * old TV would show a recurring kuliah without its date and time. On with NEXT_PUBLIC_RECURRING_KULIAH=1
- * at build time, or per browser for testing: open the admin once with ?beta=berulang (?beta=off clears).
+ * Kuliah berulang (80-PRD §4): the Sekali | Berulang control in the kuliah editor. Switched on for
+ * production with the R-B rollout (R8, 2026-11-28), together with RELEASE.minTvBuild (D13). Rollback: set
+ * back to `process.env.NEXT_PUBLIC_RECURRING_KULIAH === "1"` (then on only with that build variable or a
+ * browser's ?beta=berulang; ?beta=off clears). Slides that already recur stay editable either way.
  */
-export const RECURRING_KULIAH_BUILD: boolean = process.env.NEXT_PUBLIC_RECURRING_KULIAH === "1";
+export const RECURRING_KULIAH_BUILD: boolean = true;
 const BETA_KEY = "mv:beta-berulang";
 
 /** Client only: the build switch, or this browser's ?beta=berulang (remembered). */

@@ -1172,7 +1172,7 @@
   },
   "update": {
     "title": "Update available",
-    "whatsNew": "New: Postpone / Cancel notices for kuliah, programmes and meetings (Content → ⋯), and a countdown on those slides. Update every TV so notices show correctly.",
+    "whatsNew": "New: recurring lectures (choose Recurring in the Lecture editor), and the Committee list and Weekly lecture schedule templates. Update every TV so sessions and \"This session only\" notices show correctly.",
     "adminOutdated": "This page is an older version.",
     "reload": "Reload",
     "screensBehind": "{n} screen(s) not updated yet:",

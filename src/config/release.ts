@@ -4,13 +4,14 @@
 // notice shows again), and update `update.whatsNew` in the admin i18n files.
 
 export const RELEASE = {
-  id: "2026-11-20-notices",
+  id: "2026-11-28-ajk-berulang",
   /**
-   * TVs built before this need an update: activity notices (Tangguh / Batal stamp), countdowns and the
-   * Penangguhan template (PRD enhancements D12: an old app would show a cancelled kuliah as a normal
-   * priority slide). Previous: 2026-11-08 17:21, sound cues.
+   * TVs built before this need an update: recurring kuliah ("Sesi seterusnya", per-session countdown,
+   * "Sesi ini sahaja" notices), Senarai AJK and Jadual Kuliah with the bundle key kuliahSchedule
+   * (80-PRD D13: an old app would show an occurrence notice as a series-wide stamp, and a recurring
+   * kuliah without its date and time). = the R7 deploy. Previous: 2026-11-20 10:00, activity notices.
    */
-  minTvBuild: "2026-11-20 10:00",
+  minTvBuild: "2026-11-28 14:54",
 } as const;
 
 /**

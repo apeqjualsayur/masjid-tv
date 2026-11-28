@@ -18,7 +18,7 @@ export const RELEASE = {
  * A one-time "what's new" card for every admin (also masjids whose TVs are up to date or switched
  * off), until dismissed. A new `id` shows it again; texts `update.news*` in the admin i18n files.
  */
-export const NEWS = { id: "2026-11-08-bunyi" } as const;
+export const NEWS = { id: "2026-11-28-ajk-berulang" } as const;
 
 /** "0.1.0 (2026-10-30 14:15)" → "2026-10-30 14:15"; null when the string has no build time. */
 export function buildTimeOf(appVersion: string | null | undefined): string | null {

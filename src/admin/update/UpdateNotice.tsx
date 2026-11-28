@@ -113,22 +113,30 @@ export function UpdateNotice() {
   );
 }
 
-/** "Baharu: bunyi pada TV" (NEWS): what's new, where to switch it on, the guide. Dismissed per browser. */
+/**
+ * "Baharu: kuliah berulang, Senarai AJK dan Jadual Kuliah" (NEWS, 80-PRD rollout): the three features,
+ * a way into the template picker and the public template gallery. Dismissed per browser.
+ */
 function NewsCard({ onDismiss }: { onDismiss: () => void }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   return (
-    <section aria-labelledby="news-title" className="flex gap-3 rounded-[16px] border border-[#BFDCCB] bg-adm-soft px-4 py-3.5 text-[14px] leading-[1.5] text-[#1E4A37]">
-      <Icon d="M11 5 6 9H2v6h4l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14" size={22} className="mt-0.5 flex-none text-adm-green" />
+    <section aria-labelledby="news-title" data-news={NEWS.id} className="flex gap-3 rounded-[16px] border border-[#BFDCCB] bg-adm-soft px-4 py-3.5 text-[14px] leading-[1.5] text-[#1E4A37]">
+      <Icon d="M17 2l4 4-4 4 M3 11V9a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v2a4 4 0 0 1-4 4H3" size={22} className="mt-0.5 flex-none text-adm-green" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <h2 id="news-title" className="text-[15px] font-extrabold">
           {t("update.newsTitle")}
         </h2>
         <p>{t("update.newsBody")}</p>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          <li>{t("update.newsItemRecurring")}</li>
+          <li>{t("update.newsItemAjk")}</li>
+          <li>{t("update.newsItemSchedule")}</li>
+        </ul>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Link href={ROUTES.screens} className="flex min-h-11 items-center rounded-xl bg-adm-green px-4 text-[14px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-green">
+          <Link href={ROUTES.picker} className="flex min-h-11 items-center rounded-xl bg-adm-green px-4 text-[14px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-green">
             {t("update.newsOpen")}
           </Link>
-          <a href={guideHref(lang, "bunyi")} target="_blank" rel="noopener" className="flex min-h-11 items-center font-bold text-adm-green underline underline-offset-2">
+          <a href="/templat/" target="_blank" rel="noopener" className="flex min-h-11 items-center font-bold text-adm-green underline underline-offset-2">
             {t("update.newsGuide")}
           </a>
         </div>

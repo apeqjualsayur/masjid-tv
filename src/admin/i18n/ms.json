@@ -1183,11 +1183,14 @@
     },
     "guide": "Cara kemas kini TV",
     "dismiss": "Tutup notis kemas kini",
-    "newsTitle": "Baharu: bunyi pada TV",
-    "newsBody": "TV boleh memainkan bunyi apabila azan bermula dan apabila kiraan iqamah tamat. Bunyi dimatikan pada mulanya: hidupkan untuk skrin yang anda mahu di Skrin → Urus skrin → Bunyi, kemudian tekan OK pada alat kawalan TV sekali.",
-    "newsOpen": "Buka Skrin",
-    "newsGuide": "Panduan bunyi",
-    "newsDismiss": "Tutup notis bunyi"
+    "newsTitle": "Baharu: kuliah berulang, Senarai AJK dan Jadual Kuliah",
+    "newsBody": "Tiga ciri baharu untuk memudahkan pengumuman kuliah dan AJK di TV masjid:",
+    "newsOpen": "Cipta slaid baharu",
+    "newsGuide": "Lihat contoh templat",
+    "newsDismiss": "Tutup notis ciri baharu",
+    "newsItemRecurring": "Kuliah berulang: isi sekali (contoh setiap Isnin selepas Maghrib) dan TV memaparkan sesi seterusnya serta kiraan detik dengan sendirinya. Tangguh atau batal satu sesi sahaja tanpa menyentuh sesi lain.",
+    "newsItemAjk": "Senarai AJK: paparkan ahli jawatankuasa dan jawatan mereka; telefon dan emel hanya dengan persetujuan ahli.",
+    "newsItemSchedule": "Jadual Kuliah Mingguan: semua kuliah tujuh hari akan datang dalam satu slaid, dibina daripada slaid kuliah anda."
   },
   "feedback": {
     "title": "Maklum balas",

@@ -1183,11 +1183,14 @@
     },
     "guide": "How to update a TV",
     "dismiss": "Dismiss update notice",
-    "newsTitle": "New: sound on the TV",
-    "newsBody": "TVs can play a sound when the azan starts and when the iqamah countdown ends. Sound is off at first: switch it on for the screens you want in Screens → Manage screen → Sound, then press OK on the TV remote once.",
-    "newsOpen": "Open Screens",
-    "newsGuide": "Sound guide",
-    "newsDismiss": "Dismiss sound notice"
+    "newsTitle": "New: recurring lectures, Committee list and Lecture schedule",
+    "newsBody": "Three new features to make lecture and committee announcements easier on your masjid TV:",
+    "newsOpen": "Create a new slide",
+    "newsGuide": "See template examples",
+    "newsDismiss": "Dismiss the new-features notice",
+    "newsItemRecurring": "Recurring lectures: enter once (e.g. every Monday after Maghrib) and the TV shows the next session and its countdown by itself. Postpone or cancel just one session without touching the others.",
+    "newsItemAjk": "Committee list: show the committee members and their positions; phone and email only with the member's consent.",
+    "newsItemSchedule": "Weekly lecture schedule: every lecture of the next seven days on one slide, built from your lecture slides."
   },
   "feedback": {
     "title": "Feedback",

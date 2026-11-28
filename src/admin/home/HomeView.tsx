@@ -154,6 +154,7 @@ const CHIP: Partial<Record<TemplateKey | "poster", { code: string; bg: string; f
   imam_bilal: { code: "IMB", bg: "#E3F1EA", fg: "#146C4A" },
   jadual_petugas: { code: "J&B", bg: "#EEE8F7", fg: "#5B3D8F" },
   senarai_ajk: { code: "AJK", bg: "#E4EEF6", fg: "#1D4F7A" },
+  jadual_kuliah: { code: "JKL", bg: "#E3F1EA", fg: "#146C4A" },
   kewangan: { code: "KEW", bg: "#FFF1D6", fg: "#8A5300" },
   ayat: { code: "AYT", bg: "#E3F1EA", fg: "#146C4A" },
   ucapan: { code: "UCP", bg: "#FCE8EE", fg: "#8A2347" },

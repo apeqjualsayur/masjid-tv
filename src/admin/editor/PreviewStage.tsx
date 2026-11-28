@@ -32,7 +32,7 @@ export interface PreviewContext {
 export function PreviewStage({ slide, target, day, now, ctx, label, liveAt, templateData }: {
   slide: SlideView; target: PreviewTarget; day: DayResult & { status: "ok" }; now: number; ctx: PreviewContext; label: string; liveAt?: number;
   /** The real takwim (Hari Kebesaran) and prayer times by date (recurring kuliah); today's Maghrib and the durations are added here. */
-  templateData?: Pick<TemplateContext, "islamicEvents" | "roster" | "prayerForDate">;
+  templateData?: Pick<TemplateContext, "islamicEvents" | "roster" | "prayerForDate" | "kuliahSchedule">;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);

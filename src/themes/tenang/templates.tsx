@@ -15,6 +15,7 @@ import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
+import { KULIAH_SCHEDULE_EYEBROW, KuliahScheduleBody } from "../shared/kuliah-schedule";
 import type { TemplateComponents, TemplateLive } from "../types";
 import { Arabic, Eyebrow, tokensOf, useArea } from "./parts";
 import type { TenangTokens } from "./tokens";
@@ -350,6 +351,11 @@ function SenaraiAjk({ s, live }: P<"senarai_ajk">) {
   return <AjkBody live={live?.ajk} area={useArea()} eyebrow={<Eyebrow t={t}>{AJK_EYEBROW}</Eyebrow>} s={{ ink: t.fg, muted: t.muted, line: t.rule, accentFill: t.fg, accentInk: t.card, accentMuted: t.card, radius: 20 }} />;
 }
 
+function JadualKuliah({ s, live }: P<"jadual_kuliah">) {
+  const t = tokensOf(s);
+  return <KuliahScheduleBody live={live?.kuliahSchedule} area={useArea()} eyebrow={<Eyebrow t={t}>{KULIAH_SCHEDULE_EYEBROW}</Eyebrow>} s={{ ink: t.fg, muted: t.muted, accent: t.accent, accentInk: t.card, line: t.rule, todayFill: t.bg, tone: toneOf(s) }} />;
+}
+
 export const tenangTemplates: TemplateComponents = {
   pengumuman: Pengumuman,
   kuliah: Kuliah,
@@ -365,4 +371,5 @@ export const tenangTemplates: TemplateComponents = {
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
   senarai_ajk: SenaraiAjk,
+  jadual_kuliah: JadualKuliah,
 };

@@ -3,6 +3,7 @@
 import { activityCountdown, activityNotice, formatClockBm, isDateKey, parseClockBm, slideActivityCountdown, type ActivityCountdown } from "./activity";
 import { ajkLive, type AjkLive } from "./ajk";
 import { formatTime } from "./format";
+import { buildKuliahSchedule, scheduleOptions, scheduleRangeLabel, type KuliahEntry, type ScheduleDay } from "./kuliah-schedule";
 import { islamicEventsView, type IslamicEvent, type IslamicEventView, type IslamicView } from "./islamic-events";
 import type { ModeConfig } from "./modes";
 import {
@@ -35,6 +36,8 @@ export interface TemplateLive {
   recurrence?: RecurrenceLive;
   /** senarai_ajk (80-PRD §3.3, contract rule 27). */
   ajk?: AjkLive;
+  /** jadual_kuliah (80-PRD §5.3, contract rule 28). */
+  kuliahSchedule?: KuliahScheduleLive;
   /** hari_kebesaran (PRD enhancements §5.4, contract rule 24). */
   islamicEvents?: IslamicLive;
   /** jadual_petugas (PRD enhancements §6.4, contract rule 25). */
@@ -50,6 +53,16 @@ export interface RecurrenceLive {
   approx?: string;
   /** "Sesi seterusnya: Isnin, 30 Nov". Absent when the countdown shows that session (today / tomorrow), under a notice, or with no session left. */
   next?: string;
+}
+
+export interface KuliahScheduleLive {
+  /** "Jadual Kuliah Mingguan" (the slide's own title) */
+  title: string;
+  /** "30 Nov – 6 Dis" */
+  range: string;
+  days: ScheduleDay[];
+  /** "+ 3 sesi lagi" when > 0 */
+  more: number;
 }
 
 export interface RosterLive {
@@ -94,6 +107,8 @@ export interface TemplateContext {
   prayerForDate?: PrayerLookup;
   /** The screen's azan / iqamah / solat durations (D11); missing = after-prayer start unknown. */
   modeSettings?: ModeConfig;
+  /** Every published kuliah of the masjid (bundle kuliahSchedule, 80-PRD §5.2); missing = none. */
+  kuliahSchedule?: readonly KuliahEntry[];
 }
 
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
@@ -198,6 +213,8 @@ export function activityLive(fields: Record<string, unknown>, now: number, clock
 }
 
 const NO_PRAYER: PrayerLookup = () => null;
+/** Placeholder durations; only used together with NO_PRAYER, so no after-prayer time is ever computed. */
+const NO_DURATIONS: ModeConfig = { durations: { preAzanMin: 0, azanMin: 0, solatMin: 0, khutbahMin: 0, jumaatSolatMin: 0, showFridayInfo: false }, iqamahMin: { subuh: 0, zohor: 0, asar: 0, maghrib: 0, isyak: 0 } };
 const capFirst = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /**
@@ -208,7 +225,7 @@ const capFirst = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export function recurringLive(fields: Record<string, unknown>, rec: Recurrence, now: number, clock24h: boolean, ctx: TemplateContext): TemplateLive {
   // Without the screen's durations the after-prayer start would be wrong: treat it as unknown.
   const prayer = ctx.modeSettings && ctx.prayerForDate ? ctx.prayerForDate : NO_PRAYER;
-  const settings = ctx.modeSettings ?? { durations: { preAzanMin: 0, azanMin: 0, solatMin: 0, khutbahMin: 0, jumaatSolatMin: 0, showFridayInfo: false }, iqamahMin: { subuh: 0, zohor: 0, asar: 0, maghrib: 0, isyak: 0 } };
+  const settings = ctx.modeSettings ?? NO_DURATIONS;
   const n = activeNotice(fields, now);
   const s = nextSession(fields, now, prayer, settings);
   const timeOn = (date?: string) => sessionTimeLabel(rec, "ms", clock24h, date);
@@ -272,6 +289,18 @@ export function penangguhanLive(fields: Record<string, unknown>, clock24h = fals
   return { notice: { kind, originalText: originalText(fields, clock24h), newText, reason: str(fields.reason) || null } };
 }
 
+export const KULIAH_SCHEDULE_TITLE_DEFAULT = "Jadual Kuliah Mingguan";
+
+/** jadual_kuliah (§5.3) at `now`; undefined when the range has no session (the slide is skipped). */
+export function kuliahScheduleLive(fields: Record<string, unknown>, now: number, clock24h: boolean, ctx: TemplateContext): KuliahScheduleLive | undefined {
+  const prayer = ctx.modeSettings && ctx.prayerForDate ? ctx.prayerForDate : NO_PRAYER;
+  const settings = ctx.modeSettings ?? NO_DURATIONS;
+  const s = buildKuliahSchedule(ctx.kuliahSchedule ?? [], now, prayer, settings, scheduleOptions(fields), clock24h);
+  if (s.total === 0) return undefined;
+  const title = typeof fields.title === "string" && fields.title.trim() ? fields.title.trim() : KULIAH_SCHEDULE_TITLE_DEFAULT;
+  return { title, range: scheduleRangeLabel(s.from, s.to), days: s.days, more: s.more };
+}
+
 export const ROSTER_TITLE_DEFAULT = "Jadual Imam & Bilal";
 const dash = (p: { display: string } | null) => p?.display ?? "—";
 
@@ -309,6 +338,10 @@ export function templateLive(templateKey: string, fields: Record<string, unknown
   if (templateKey === "kuliah" || templateKey === "program" || templateKey === "mesyuarat") return activityLive(fields, now, clock24h);
   if (templateKey === "penangguhan") return penangguhanLive(fields, clock24h);
   if (templateKey === "senarai_ajk") return { ajk: ajkLive(fields) };
+  if (templateKey === "jadual_kuliah") {
+    const k = kuliahScheduleLive(fields, now, clock24h, ctx);
+    return k ? { kuliahSchedule: k } : undefined;
+  }
   if (templateKey === "hari_kebesaran") {
     const ev = islamicLive(islamicEventsView(ctx.islamicEvents ?? [], fields, now, ctx.maghribTodayMs ?? null));
     return ev ? { islamicEvents: ev } : undefined;

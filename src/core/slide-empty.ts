@@ -1,6 +1,7 @@
 // Per-template "isEmpty" rule for the playlist skip (_specs/60-PRD-enhancements.md §7.2): a slide whose
 // content would be empty right now is not shown. Pure; data comes from the bundle (D7).
 import { islamicEventsView, type IslamicEvent } from "./islamic-events";
+import { kuliahScheduleIsEmpty, type KuliahEntry } from "./kuliah-schedule";
 import type { ModeConfig } from "./modes";
 import { isEmptyRecurring, occurrenceNoticePriority, type PrayerLookup } from "./recurrence";
 import { rosterIsEmpty, type Roster } from "./roster";
@@ -12,7 +13,11 @@ export interface SlideEmptyData {
   /** Recurring kuliah (80-PRD §4.3): prayer times by date and the screen's durations. */
   prayerForDate?: PrayerLookup;
   modeSettings?: ModeConfig;
+  /** jadual_kuliah (80-PRD §5.2): every published kuliah; missing = none. */
+  kuliahSchedule?: readonly KuliahEntry[];
 }
+
+const NO_DURATIONS: ModeConfig = { durations: { preAzanMin: 0, azanMin: 0, solatMin: 0, khutbahMin: 0, jumaatSolatMin: 0, showFridayInfo: false }, iqamahMin: { subuh: 0, zohor: 0, asar: 0, maghrib: 0, isyak: 0 } };
 
 /**
  * True when the slide has nothing to show at `at`: hari_kebesaran with no greeting, Ramadan or event
@@ -24,6 +29,10 @@ export function slideIsEmpty(templateKey: string | null | undefined, fields: Rec
   if (templateKey === "hari_kebesaran") return islamicEventsView(data.islamicEvents ?? [], fields, at, null).kind === "empty";
   if (templateKey === "jadual_petugas") return rosterIsEmpty(data.roster ?? { petugas: [], slots: [] });
   if (templateKey === "kuliah") return isEmptyRecurring(fields, at, data.prayerForDate, data.modeSettings);
+  if (templateKey === "jadual_kuliah") {
+    const known = data.prayerForDate && data.modeSettings;
+    return kuliahScheduleIsEmpty(fields, data.kuliahSchedule ?? [], at, known ? data.prayerForDate! : () => null, data.modeSettings ?? NO_DURATIONS);
+  }
   return false;
 }
 

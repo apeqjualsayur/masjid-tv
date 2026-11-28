@@ -15,6 +15,7 @@ import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
+import { KULIAH_SCHEDULE_EYEBROW, KuliahScheduleBody } from "../shared/kuliah-schedule";
 import type { TemplateComponents, TemplateLive } from "../types";
 import { Arabic, Icon, num, useArea } from "./parts";
 import { A } from "./tokens";
@@ -368,6 +369,10 @@ function SenaraiAjk({ live }: P<"senarai_ajk">) {
   return <AjkBody live={live?.ajk} area={useArea()} eyebrow={<Tag>{AJK_EYEBROW}</Tag>} s={{ ink: A.cardFg, muted: A.cardMuted, line: A.cardLine, accentFill: A.green, accentInk: A.white, accentMuted: "#DDF0E7", radius: 20 }} />;
 }
 
+function JadualKuliah({ live }: P<"jadual_kuliah">) {
+  return <KuliahScheduleBody live={live?.kuliahSchedule} area={useArea()} eyebrow={<Tag>{KULIAH_SCHEDULE_EYEBROW}</Tag>} s={{ ink: A.cardFg, muted: A.cardMuted, accent: A.green, accentInk: A.white, line: A.cardLine, todayFill: A.tile, tone: "light" }} />;
+}
+
 export const alamTemplates: TemplateComponents = {
   pengumuman: Pengumuman,
   kuliah: Kuliah,
@@ -383,4 +388,5 @@ export const alamTemplates: TemplateComponents = {
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
   senarai_ajk: SenaraiAjk,
+  jadual_kuliah: JadualKuliah,
 };

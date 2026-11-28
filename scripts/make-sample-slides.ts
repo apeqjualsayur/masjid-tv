@@ -32,6 +32,7 @@ const slides: RawSlide[] = [
   t("hari-kebesaran-1", "hari_kebesaran", 140),
   t("jadual-petugas-1", "jadual_petugas", 150),
   t("senarai-ajk-1", "senarai_ajk", 160, { duration_s: 20 }),
+  t("jadual-kuliah-1", "jadual_kuliah", 170, { duration_s: 20 }),
   // Expired example: skipped by the playlist (ends_at is in the past).
   t("pengumuman-lama", "pengumuman", 5, { ends_at: "2026-01-01", fields: { ...SAMPLE_FIELDS.pengumuman, title: "[Pengumuman yang sudah tamat]" } }),
 ];

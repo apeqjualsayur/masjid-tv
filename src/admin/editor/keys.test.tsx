@@ -18,7 +18,7 @@ function schemaKeys(): string[] {
 }
 
 /** Allowed by the DB but not built yet (jadual_kuliah: R7, _specs/81). Remove each key as its template lands. */
-const NOT_BUILT_YET: string[] = ["jadual_kuliah"];
+const NOT_BUILT_YET: string[] = [];
 
 describe("template editor keys (/admin/templat/?key=)", () => {
   const keys = schemaKeys();

@@ -260,6 +260,16 @@ export const TEMPLATES: Record<TemplateKey, TemplateMeta> = {
       { key: "sesi", type: "text", label: T("Sesi (pilihan)", "Term (optional)"), max: 40, placeholder: T("cth. Sesi 2025–2027", "e.g. Sesi 2025–2027") },
     ],
   },
+  // 80-PRD §5. The sessions come from the masjid's published kuliah slides (bundle kuliahSchedule);
+  // "Termasuk kuliah sekali" and the list of included kuliah are drawn by admin/editor/JadualKuliahFields.
+  jadual_kuliah: {
+    key: "jadual_kuliah", code: "JKL", name: T("Jadual Kuliah Mingguan", "Weekly lecture schedule"), desc: T("Dari slaid kuliah anda", "From your lecture slides"), bg: "#E3F1EA", fg: "#146C4A", durationS: 20,
+    fields: [
+      { key: "title", type: "text", label: T("Tajuk", "Title"), max: 40, placeholder: T("Jadual Kuliah Mingguan", "Jadual Kuliah Mingguan") },
+      { key: "range", type: "select", label: T("Tempoh", "Period"), required: true, options: [{ value: "7_hari", label: T("7 hari akan datang (hari ini + 6)", "Next 7 days (today + 6)") }, { value: "minggu_ini", label: T("Minggu ini (Isnin–Ahad)", "This week (Monday–Sunday)") }] },
+      { key: "maxRows", type: "number", label: T("Bilangan baris maksimum", "Maximum rows"), min: 5, max: 10, hint: T("5 hingga 10. Lalai 8. Sesi selebihnya dipaparkan sebagai \"+ 3 sesi lagi\".", "5 to 10. Default 8. Further sessions show as \"+ 3 sesi lagi\".") },
+    ],
+  },
 };
 
 /** Row label of a fixed table row (Imam & Bilal: the prayer name, BM as on the TV). */
@@ -296,6 +306,8 @@ export function defaultFields(key: TemplateKey): Fields {
   }
   // Senarai AJK: one empty member row, the first entry highlighted (80-PRD §3.1).
   if (key === "senarai_ajk") f = { ...f, members: [{ name: "", position: "" }], highlightFirst: true };
+  // Jadual Kuliah: today + 6, one-off kuliah included, 8 rows (80-PRD §5.1).
+  if (key === "jadual_kuliah") f = { ...f, title: "Jadual Kuliah Mingguan", includeOneOff: true, maxRows: 8 };
   return f;
 }
 

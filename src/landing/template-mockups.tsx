@@ -11,7 +11,7 @@ import {
   PICKER_KEYS,
   type PickerKey,
 } from "@/templates";
-import { LANDING_AJK, LANDING_ROSTER, LANDING_SAMPLES as S, MOCK_TEXT as M } from "./template-samples";
+import { LANDING_AJK, LANDING_JADUAL_KULIAH, LANDING_ROSTER, LANDING_SAMPLES as S, MOCK_TEXT as M } from "./template-samples";
 
 const INK = "#14303D";
 // Darker than the Tenang muted tone so small text keeps >= 4.5:1 on every tint (Lighthouse, PRD 70 §6).
@@ -401,6 +401,27 @@ function SenaraiAjk() {
   );
 }
 
+/** The week's sessions by day: today with fill and weight (not colour alone), a cancelled one tagged. */
+function JadualKuliah() {
+  return (
+    <Box tint="#E3F1EA" className="gap-1">
+      <Label color="#146C4A">Jadual Kuliah Mingguan</Label>
+      <div className="flex flex-col text-[10.5px]">
+        {LANDING_JADUAL_KULIAH.map((r) => (
+          <span key={r.hari} className={`grid grid-cols-[3.2rem_1fr] items-center gap-1 border-t border-[#C9DDD2] px-1 py-[3px] ${r.today ? "bg-white font-extrabold" : ""}`} style={r.today ? { boxShadow: "inset 3px 0 0 #146C4A" } : undefined}>
+            <span className="text-[9px] font-bold tracking-[0.06em] uppercase" style={{ color: MUTED }}>{r.hari}</span>
+            <span className="flex min-w-0 items-center gap-1">
+              <span className="truncate">{r.tajuk}</span>
+              <span className="text-[9px]" style={{ color: MUTED }}>{r.masa}</span>
+              {r.tag && <span className="rounded-full bg-[#B91C1C] px-1 text-[8.5px] font-bold text-white uppercase">{r.tag}</span>}
+            </span>
+          </span>
+        ))}
+      </div>
+    </Box>
+  );
+}
+
 function Kewangan() {
   const f = S.kewangan;
   const t = kewanganTotals(f);
@@ -506,6 +527,7 @@ const MOCKUPS: Record<PickerKey, () => ReactNode> = {
   hari_kebesaran: HariKebesaran,
   jadual_petugas: JadualPetugas,
   senarai_ajk: SenaraiAjk,
+  jadual_kuliah: JadualKuliah,
 };
 
 export function TemplateMockup({ k }: { k: LandingTemplateKey }) {

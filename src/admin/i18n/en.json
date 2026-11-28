@@ -118,7 +118,8 @@
     "poster": "Poster",
     "penangguhan": "Postponement",
     "hari_kebesaran": "Islamic occasions",
-    "senarai_ajk": "Committee list"
+    "senarai_ajk": "Committee list",
+    "jadual_kuliah": "Lecture schedule"
   },
   "placeholder": {
     "soon": "This page is being built.",
@@ -807,6 +808,15 @@
           "required": "The member's consent is needed before saving a phone or email."
         }
       }
+    },
+    "jadualKuliah": {
+      "includeOneOff": "Include one-off (non-recurring) lectures in this period",
+      "listTitle": "Lectures listed",
+      "none": "No lecture slides published yet. Publish Lecture slides (one-off or recurring); the schedule is built from them.",
+      "noDate": "no date",
+      "emptyRange": "No lecture sessions in this period, so this slide is not shown on the TV for now.",
+      "loadError": "The lecture list could not be loaded: {message}",
+      "source": "Taken from the published Lecture slides (all screens). Drafts are not listed. Postpone/Cancel notices show as tags."
     }
   },
   "content": {

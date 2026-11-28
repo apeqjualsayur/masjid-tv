@@ -33,6 +33,8 @@ import { rowsToEvents, validateKebesaranEvents } from "../platform/takwim";
 import { useTakwim } from "../platform/useTakwim";
 import { ActivityExtrasFields } from "./ActivityExtras";
 import { AjkFields } from "./AjkFields";
+import { JadualKuliahFields } from "./JadualKuliahFields";
+import { useKuliahSlides } from "./useKuliahSlides";
 import { KebesaranFields } from "./KebesaranFields";
 import { PetugasFields } from "./PetugasFields";
 import { rowsToRoster } from "../petugas/logic";
@@ -174,7 +176,9 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
   const [recurringOn, setRecurringOn] = useState(false);
   useEffect(() => setRecurringOn(recurringKuliahEnabled()), []);
   const recurring = key === "kuliah" && fields.recurrence != null;
-  const prayerLookup = usePrayerLookup(key === "kuliah" ? org.zone : null);
+  const prayerLookup = usePrayerLookup(key === "kuliah" || key === "jadual_kuliah" ? org.zone : null);
+  // Jadual Kuliah: the masjid's published kuliah (as the TV's kuliahSchedule) for the preview and the list.
+  const kuliahSlides = useKuliahSlides(org.orgId, key === "jadual_kuliah");
   const modeSettings = useMemo(() => (ctx ? { iqamahMin: ctx.iqamahMin, durations: ctx.durations } : null), [ctx]);
 
   // (edit) the slide.
@@ -424,7 +428,7 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
     <p className="rounded-xl bg-adm-ground px-4 py-6 text-center text-[13px] text-adm-muted">{t("editor.loadingPreview")}</p>
   ) : day && day.status === "ok" && slide && target ? (
     <PreviewBoundary resetKey={JSON.stringify(debounced).length + target.key}>
-      <PreviewStage slide={slide} target={target} day={day} now={now} ctx={ctx} label={t("editor.preview")} liveAt={previewAt ?? undefined} templateData={{ ...templateData, prayerForDate: prayerLookup }} />
+      <PreviewStage slide={slide} target={target} day={day} now={now} ctx={ctx} label={t("editor.preview")} liveAt={previewAt ?? undefined} templateData={{ ...templateData, prayerForDate: prayerLookup, kuliahSchedule: kuliahSlides.entries ?? [] }} />
     </PreviewBoundary>
   ) : (
     <p className="rounded-xl bg-[#FFF4DF] px-4 py-3 text-[13px] text-[#6B4A12]">{t("editor.noTimes")}</p>
@@ -458,6 +462,7 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
         {supportsNotice(key) && <ActivityExtrasFields fields={fields} onChange={setFields} errors={fieldErrors} previewAt={previewAt} onPreviewAt={setPreviewAt} recurring={recurring} />}
         {key === "jadual_petugas" && <PetugasFields fields={fields} roster={roster} error={petugas.error} />}
         {key === "senarai_ajk" && <AjkFields fields={fields} onChange={setFields} errors={ajkErrors} />}
+        {key === "jadual_kuliah" && <JadualKuliahFields fields={fields} onChange={setFields} entries={kuliahSlides.entries} error={kuliahSlides.error} />}
         {key === "hari_kebesaran" && <KebesaranFields fields={fields} onChange={setFields} errors={fieldErrors} takwim={takwim.rows} takwimError={takwim.error} />}
       </section>
       <div className="h-px bg-adm-hair" />

@@ -28,7 +28,7 @@ describe("the gallery covers exactly the templates on offer", () => {
     const slugs = templatePages().map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    expect(slugs).toEqual(["pengumuman-am", "kuliah-ceramah", "notis-kematian", "program", "kutipan-infaq", "mesyuarat", "penyata-kewangan", "ayat-hadith", "ucapan-perayaan", "penangguhan", "hari-kebesaran-islam", "jadual-imam-bilal", "senarai-ajk"]);
+    expect(slugs).toEqual(["pengumuman-am", "kuliah-ceramah", "notis-kematian", "program", "kutipan-infaq", "mesyuarat", "penyata-kewangan", "ayat-hadith", "ucapan-perayaan", "penangguhan", "hari-kebesaran-islam", "jadual-imam-bilal", "senarai-ajk", "jadual-kuliah-mingguan"]);
   });
 
   it("a route folder for each page and no others; every page is in the registry", () => {

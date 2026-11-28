@@ -18,12 +18,13 @@ export type TemplateKey =
   | "penangguhan"
   | "hari_kebesaran"
   | "jadual_petugas"
-  | "senarai_ajk";
+  | "senarai_ajk"
+  | "jadual_kuliah";
 
 export const TEMPLATE_KEYS: readonly TemplateKey[] = [
   "pengumuman", "kuliah", "kematian", "program", "infaq",
   "mesyuarat", "imam_bilal", "kewangan", "ayat", "ucapan",
-  "penangguhan", "hari_kebesaran", "jadual_petugas", "senarai_ajk",
+  "penangguhan", "hari_kebesaran", "jadual_petugas", "senarai_ajk", "jadual_kuliah",
 ];
 
 /**
@@ -224,6 +225,18 @@ export interface SenaraiAjkFields {
   contactConsent?: { at: string };
 }
 
+/** Jadual Kuliah Mingguan (80-PRD §5.1). The sessions come from the masjid's kuliah slides, never the slide. */
+export interface JadualKuliahFields {
+  /** Default "Jadual Kuliah Mingguan", ≤ 40 */
+  title?: string;
+  /** 7_hari (today + 6, default) | minggu_ini (Isnin–Ahad of this week) */
+  range?: "7_hari" | "minggu_ini";
+  /** One-off kuliah whose date falls in the range; default true */
+  includeOneOff?: boolean;
+  /** 5–10, default 8 */
+  maxRows?: number;
+}
+
 export interface TemplateFields {
   pengumuman: PengumumanFields;
   kuliah: KuliahFields & ActivityExtras;
@@ -239,6 +252,7 @@ export interface TemplateFields {
   hari_kebesaran: HariKebesaranFields;
   jadual_petugas: JadualPetugasFields;
   senarai_ajk: SenaraiAjkFields;
+  jadual_kuliah: JadualKuliahFields;
 }
 
 /**

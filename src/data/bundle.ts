@@ -3,8 +3,8 @@
 // 'suspended' → calm screen. Boot starts from the stored bundle, so a network error never blanks
 // the screen. Pure parts are exported for tests; I/O is injected.
 import {
-  DEFAULT_SOUND, FALLBACK_LAYOUT, FALLBACK_THEME_ID, PRAYER_KEYS, isDateKey, isIslamicEventKey, isLayoutKey, isSoundKind, isThemeId,
-  type IslamicEvent, type LayoutKey, type Petugas, type PlaylistItem, type PrayerKey, type Roster, type RosterRole, type RosterSlot, type SoundSettings, type ThemeId,
+  DEFAULT_SOUND, FALLBACK_LAYOUT, FALLBACK_THEME_ID, PRAYER_KEYS, isDateKey, isIslamicEventKey, isLayoutKey, isSoundKind, isThemeId, parseKuliahEntries,
+  type IslamicEvent, type KuliahEntry, type LayoutKey, type Petugas, type PlaylistItem, type PrayerKey, type Roster, type RosterRole, type RosterSlot, type SoundSettings, type ThemeId,
 } from "@/core";
 import type { SlideView } from "@/templates";
 import { IMAGE_FIELD_KEYS } from "@/templates/schema";
@@ -81,9 +81,12 @@ export interface Bundle {
   islamicEvents: IslamicEvent[];
   /** Active petugas + their slots (§7.3). Invalid entries dropped. */
   roster: Roster;
+  /** Every published kuliah of the masjid, whatever its screen targeting (80-PRD §5.2, D9). Missing = []. */
+  kuliahSchedule: KuliahEntry[];
   /**
-   * The answer had no islamicEvents/roster keys: a bundle stored by an older app (or a server before
-   * 0012). The sync asks once with since = 0 so it does not wait for the next content change.
+   * The answer had no islamicEvents/roster/kuliahSchedule keys: a bundle stored by an older app (or a
+   * server before 0012/0013). The sync asks once with since = 0 so it does not wait for the next
+   * content change.
    */
   lacksEnhancements?: true;
 }
@@ -213,7 +216,8 @@ export function parseBundleAnswer(raw: unknown): BundleAnswer {
       })),
       islamicEvents: bundleIslamicEvents(raw.islamicEvents),
       roster: bundleRoster(raw.roster),
-      ...("islamicEvents" in raw && "roster" in raw ? {} : { lacksEnhancements: true as const }),
+      kuliahSchedule: parseKuliahEntries(raw.kuliahSchedule),
+      ...("islamicEvents" in raw && "roster" in raw && "kuliahSchedule" in raw ? {} : { lacksEnhancements: true as const }),
     },
   };
 }
@@ -416,7 +420,9 @@ export function startBundleSync(d: BundleSyncDeps): { ready: Promise<void>; sync
         // An older stored bundle lacks the 0012 keys; 'unchanged' would keep it until the next content
         // change, so ask for the full bundle once.
         let since = state.bundle?.version ?? 0;
-        if (state.bundle?.lacksEnhancements && !refetchedFull) since = 0;
+        // (also a bundle stored before kuliahSchedule existed: it was parsed by an older app)
+        const stale = state.bundle && (state.bundle.lacksEnhancements || !Array.isArray(state.bundle.kuliahSchedule));
+        if (stale && !refetchedFull) since = 0;
         if (since === 0) refetchedFull = true;
         res = await d.call(since);
       } catch (e) {

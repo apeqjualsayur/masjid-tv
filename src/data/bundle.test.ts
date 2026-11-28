@@ -39,6 +39,7 @@ function answer(over: Record<string, unknown> = {}) {
     ],
     islamicEvents: [],
     roster: { petugas: [], slots: [] },
+    kuliahSchedule: [],
     ...over,
   };
 }
@@ -363,6 +364,25 @@ describe("islamicEvents + roster (migration 0012, PRD enhancements §7.3)", () =
     delete (a as Record<string, unknown>).roster;
     const r = parseBundleAnswer(a);
     expect(r).toMatchObject({ kind: "ok", bundle: { islamicEvents: [], roster: { petugas: [], slots: [] }, lacksEnhancements: true } });
+  });
+
+  it("kuliahSchedule (80-PRD §5.2): kept, invalid entries dropped; missing = [] and flagged", () => {
+    const k = [{ id: "k1", fields: { topic: "Tafsir" }, startsAt: "2026-11-01T00:00:00+00:00", endsAt: null }, { id: 2 }, null];
+    expect(okBundle({ kuliahSchedule: k }).kuliahSchedule).toEqual([{ id: "k1", fields: { topic: "Tafsir" }, startsAt: "2026-11-01T00:00:00+00:00", endsAt: null }]);
+    expect(okBundle({ kuliahSchedule: "x" }).kuliahSchedule).toEqual([]);
+    const a = answer();
+    delete (a as Record<string, unknown>).kuliahSchedule;
+    expect(parseBundleAnswer(a)).toMatchObject({ kind: "ok", bundle: { kuliahSchedule: [], lacksEnhancements: true } });
+  });
+
+  it("a bundle stored by the previous app (no kuliahSchedule field at all) is re-asked in full once", async () => {
+    const stored = okBundle();
+    delete (stored as Partial<typeof stored>).kuliahSchedule;
+    const l = loop([() => ({ data: answer() }), () => ({ data: { status: "unchanged", version: 7 } })], { bundle: stored, savedAt: 5, suspended: false });
+    await l.sync.ready;
+    expect(l.last().bundle?.kuliahSchedule).toEqual([]);
+    await l.next();
+    expect(l.sinces).toEqual([0, 7]);
   });
 
   it("kept in the stored bundle (IndexedDB)", async () => {

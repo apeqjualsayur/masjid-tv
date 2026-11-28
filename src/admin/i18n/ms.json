@@ -118,7 +118,8 @@
     "poster": "Poster",
     "penangguhan": "Penangguhan",
     "hari_kebesaran": "Hari Kebesaran",
-    "senarai_ajk": "Senarai AJK"
+    "senarai_ajk": "Senarai AJK",
+    "jadual_kuliah": "Jadual Kuliah"
   },
   "placeholder": {
     "soon": "Halaman ini sedang dibina.",
@@ -807,6 +808,15 @@
           "required": "Persetujuan ahli diperlukan sebelum menyimpan telefon atau emel."
         }
       }
+    },
+    "jadualKuliah": {
+      "includeOneOff": "Termasuk kuliah sekali (bukan berulang) dalam tempoh ini",
+      "listTitle": "Kuliah yang disenaraikan",
+      "none": "Tiada slaid kuliah yang diterbitkan lagi. Terbitkan slaid Kuliah (sekali atau berulang); jadual dibina daripadanya.",
+      "noDate": "tiada tarikh",
+      "emptyRange": "Tiada sesi kuliah dalam tempoh ini, jadi slaid ini tidak dipaparkan di TV buat masa ini.",
+      "loadError": "Senarai kuliah tidak dapat dimuatkan: {message}",
+      "source": "Diambil daripada slaid Kuliah yang diterbitkan (semua skrin). Draf tidak disenaraikan. Notis Tangguh/Batal dipaparkan sebagai label."
     }
   },
   "content": {

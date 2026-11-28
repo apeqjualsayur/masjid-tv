@@ -20,3 +20,4 @@ export * from "./template-live";
 export * from "./monogram";
 export * from "./recurrence";
 export * from "./ajk";
+export * from "./kuliah-schedule";

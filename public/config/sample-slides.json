@@ -323,6 +323,20 @@
     "duration_s": 20
   },
   {
+    "id": "jadual-kuliah-1",
+    "type": "template",
+    "template_key": "jadual_kuliah",
+    "fields": {
+      "title": "Jadual Kuliah Mingguan",
+      "range": "7_hari",
+      "includeOneOff": true,
+      "maxRows": 8
+    },
+    "sort_order": 170,
+    "status": "active",
+    "duration_s": 20
+  },
+  {
     "id": "pengumuman-lama",
     "type": "template",
     "template_key": "pengumuman",

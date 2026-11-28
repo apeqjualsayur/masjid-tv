@@ -4,7 +4,7 @@
 // scrolled near and drawn once at a fixed time from the bundled prayer data: no network.
 import { withLive, type PickerKey, type SlideView } from "@/templates";
 import { TvFrame } from "./frames";
-import { GALLERY_DATE, GALLERY_EVENTS, GALLERY_FIELDS, GALLERY_ROSTER, KEBESARAN_DATE } from "./gallery-samples";
+import { GALLERY_DATE, GALLERY_EVENTS, GALLERY_FIELDS, GALLERY_KULIAH, GALLERY_ROSTER, KEBESARAN_DATE } from "./gallery-samples";
 import { InView, useSnapshot } from "./lazy";
 import { TemplateMockup } from "./template-mockups";
 
@@ -19,7 +19,7 @@ function Screen({ k, layout, label, small }: { k: Exclude<PickerKey, "ayat">; la
   if (!snap || !Layout) return <TvFrame small={small} label={label} shadow="none" stand={false} screenBg={BG} />;
   const s = layout === "poster" ? { ...snap.s, mode: "normal" as const } : snap.s;
   const base = { kind: "template", template: k, fields: GALLERY_FIELDS[k] } as unknown as SlideView;
-  const slide = withLive(base, s.now.getTime(), false, { islamicEvents: GALLERY_EVENTS, roster: GALLERY_ROSTER, maghribTodayMs: null });
+  const slide = withLive(base, s.now.getTime(), false, { islamicEvents: GALLERY_EVENTS, roster: GALLERY_ROSTER, kuliahSchedule: GALLERY_KULIAH, maghribTodayMs: null });
   return (
     <TvFrame small={small} label={label} shadow="none" stand={false} screenBg={BG}>
       <Layout s={s} slide={slide} slideKey={`gallery-${k}-${layout}`} />

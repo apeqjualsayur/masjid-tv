@@ -36,7 +36,7 @@ import {
   type PrayerData,
   type SyncStatus,
 } from "@/data";
-import { SAMPLE_POSTER, SAMPLE_POSTER_LANDSCAPE, SAMPLE_ROSTER, sampleIslamicEvents, previewSlide, withLive, type SlideView } from "@/templates";
+import { SAMPLE_KULIAH_SCHEDULE, SAMPLE_POSTER, SAMPLE_POSTER_LANDSCAPE, SAMPLE_ROSTER, sampleIslamicEvents, previewSlide, withLive, type SlideView } from "@/templates";
 import { useTheme } from "@/themes";
 import { ThemeView, UnavailableView } from "@/themes/ThemeView";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -77,7 +77,7 @@ export interface DisplaySource {
   /** Live demo (/tv?demo=1): shows the DEMO badge. */
   demo?: boolean;
   /** Takwim + roster for hari_kebesaran / jadual_petugas (§7.3): the bundle's, or samples in local / demo mode. */
-  templateData?: Pick<TemplateContext, "islamicEvents" | "roster">;
+  templateData?: Pick<TemplateContext, "islamicEvents" | "roster" | "kuliahSchedule">;
 }
 
 interface Boot {
@@ -191,7 +191,7 @@ export function DisplayHost({ source }: { source: DisplaySource }) {
 
 /** Local / demo mode: SAMPLE takwim dated around today and the SAMPLE roster (src/templates/samples.ts). */
 function sampleTemplateData(): DisplaySource["templateData"] {
-  return { islamicEvents: sampleIslamicEvents(nowMs()), roster: SAMPLE_ROSTER };
+  return { islamicEvents: sampleIslamicEvents(nowMs()), roster: SAMPLE_ROSTER, kuliahSchedule: SAMPLE_KULIAH_SCHEDULE };
 }
 
 interface SlidePick {

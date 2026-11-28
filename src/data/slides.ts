@@ -51,6 +51,8 @@ const REQUIRED: Record<TemplateKey, (f: Record<string, unknown>) => boolean> = {
   jadual_petugas: () => true,
   // The DB requires 1–10 members (valid_ajk, 80-PRD §3.3: never empty).
   senarai_ajk: (f) => Array.isArray(f.members) && f.members.length > 0,
+  // Every field is optional (defaults: 7 days, one-off included, 8 rows); the sessions come from the bundle.
+  jadual_kuliah: () => true,
 };
 
 export function parseSlides(raw: unknown): { items: PlaylistItem<SlideView>[]; warnings: string[] } {

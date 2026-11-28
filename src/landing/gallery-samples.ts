@@ -2,7 +2,7 @@
 // so Malay. No "[ … ]" placeholders and no real people: the death notice uses "Fulan bin Fulan", the
 // customary name for an unnamed person; the roster uses generic names. Ayat has no sample on purpose
 // (its verse list awaits review): its page shows the layout thumbnail instead.
-import type { IslamicEvent, Roster } from "@/core";
+import type { IslamicEvent, KuliahEntry, Roster } from "@/core";
 import type { PickerKey } from "@/templates";
 import { LANDING_SAMPLES } from "./template-samples";
 
@@ -38,6 +38,21 @@ export const GALLERY_ROSTER: Roster = {
     ...[6, 7].flatMap((day) => [{ day, waktu: null, role: "imam" as const, petugasId: "i2" }, { day, waktu: null, role: "bilal" as const, petugasId: "b1" }]),
   ],
 };
+
+/** The kuliah of an invented masjid for the Jadual Kuliah render (22–28 Oct 2026). Generic names. */
+const weekly = (days: number[], time: object) => ({ freq: "weekly", days, interval: 1, time, startDate: "2026-10-01", endDate: null, skipDates: [], showDaysBefore: null });
+const K = (id: string, series: string, topic: string, speaker: string, recurrence: object, extra: object = {}): KuliahEntry => ({
+  id, startsAt: null, endsAt: null, fields: { series, topic, speaker, venue: "Dewan solat utama", date: "", time: "", recurrence, ...extra },
+});
+export const GALLERY_KULIAH: KuliahEntry[] = [
+  K("g1", "Kuliah Maghrib", "Tafsir Surah Yasin", "Ustaz Ahmad", weekly([1], { kind: "after_prayer", waktu: "maghrib", offsetMin: 0 }), {
+    notice: { kind: "batal", scope: "occurrence", occurrenceDate: "2026-10-26", newAt: null, reason: "Penceramah uzur", setAt: "2026-10-21T10:00:00+08:00", prevPriority: false },
+  }),
+  K("g2", "Kuliah Isyak", "Sirah Nabawiyah", "Ustaz Hafiz", weekly([4], { kind: "fixed", at: "21:00" })),
+  K("g3", "Kuliah Jumaat", "Tazkirah Jumaat", "Ustaz Khairul", weekly([5], { kind: "after_prayer", waktu: "zohor", offsetMin: 0 })),
+  K("g4", "Kuliah Dhuha", "Adab Bertetangga", "Ustazah Aminah", weekly([6], { kind: "fixed", at: "09:00" })),
+  K("g5", "Kuliah Subuh", "Fiqh Ibadah", "Ustaz Syafiq", weekly([7], { kind: "after_prayer", waktu: "subuh", offsetMin: 0 })),
+];
 
 /** Fields for each template's render (the landing samples where they exist). */
 export const GALLERY_FIELDS: Record<Exclude<PickerKey, "ayat">, object> = {
@@ -77,4 +92,5 @@ export const GALLERY_FIELDS: Record<Exclude<PickerKey, "ayat">, object> = {
       { name: "Nordin bin Ahmad", position: "AJK" },
     ],
   },
+  jadual_kuliah: { title: "Jadual Kuliah Mingguan", range: "7_hari", includeOneOff: true, maxRows: 8 },
 };

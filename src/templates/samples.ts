@@ -1,5 +1,5 @@
 // One sample per template, placeholder text in brackets (PRD section 7, Phase 1).
-import { localDateKey, type IslamicEvent, type Roster } from "@/core";
+import { localDateKey, type IslamicEvent, type KuliahEntry, type Roster } from "@/core";
 import type { SlideView, TemplateFields, TemplateKey } from "./types";
 
 export const SAMPLE_FIELDS: TemplateFields = {
@@ -115,6 +115,7 @@ export const SAMPLE_FIELDS: TemplateFields = {
       { name: "Zulkifli bin Mansor", position: "Pemeriksa Kira-kira" },
     ],
   },
+  jadual_kuliah: { title: "Jadual Kuliah Mingguan", range: "7_hari", includeOneOff: true, maxRows: 8 },
 };
 
 /**
@@ -202,6 +203,31 @@ export const RECURRING_PREVIEWS = {
   "kuliah-berulang-tetap": { ...RECURRING_KULIAH, series: "Kuliah Isyak", recurrence: { ...RECURRING_KULIAH.recurrence, days: [1, 4], time: { kind: "fixed", at: "21:30" } } },
 } as const;
 
+const rec = (r: Record<string, unknown>) => ({ ...RECURRING_KULIAH.recurrence, ...r });
+/**
+ * SAMPLE kuliah for the local display's Jadual Kuliah (?local=1&slide=jadual_kuliah): invented, NOT a
+ * real masjid. Dated around Isnin 30 Nov 2026 (check with ?sim= in that week): Isnin Maghrib cancelled on
+ * 30 Nov, Khamis Isyak moved from 3 Dis to Jumaat 4 Dis, a monthly Dhuha (Sabtu pertama), Ahad Subuh,
+ * Jumaat after Solat Jumaat, and a one-off Ceramah Khas on Rabu 2 Dis.
+ */
+export const SAMPLE_KULIAH_SCHEDULE: KuliahEntry[] = [
+  { id: "s-maghrib", startsAt: null, endsAt: null, fields: { ...RECURRING_PREVIEWS["kuliah-berulang-batal"] } },
+  {
+    id: "s-isyak", startsAt: null, endsAt: null,
+    fields: {
+      ...RECURRING_KULIAH, series: "Kuliah Isyak", topic: "Sirah Nabawiyah", speaker: "Ustaz Hafiz", recurrence: rec({ days: [4], time: { kind: "fixed", at: "21:30" } }),
+      notice: { kind: "tangguh", scope: "occurrence", occurrenceDate: "2026-12-03", newAt: "2026-12-04T21:30", reason: "Penceramah bermusafir", setAt: SET_AT, prevPriority: false },
+    },
+  },
+  { id: "s-subuh", startsAt: null, endsAt: null, fields: { ...RECURRING_KULIAH, series: "Kuliah Subuh", topic: "Fiqh Solat", speaker: "Ustaz Kamarul", recurrence: rec({ days: [7], time: { kind: "after_prayer", waktu: "subuh", offsetMin: 0 } }) } },
+  { id: "s-jumaat", startsAt: null, endsAt: null, fields: { ...RECURRING_KULIAH, series: "Kuliah Jumaat", topic: "Tazkirah Jumaat", speaker: "Ustaz Rahim", recurrence: rec({ days: [5], time: { kind: "after_prayer", waktu: "zohor", offsetMin: 0 } }) } },
+  {
+    id: "s-dhuha", startsAt: null, endsAt: null,
+    fields: { ...RECURRING_KULIAH, series: "Kuliah Dhuha", topic: "Tazkiyah an-Nafs", speaker: "Ustaz Syafiq", recurrence: rec({ freq: "monthly", days: [], monthlyMode: "nth_weekday", nth: 1, weekday: 6, time: { kind: "fixed", at: "09:00" } }) },
+  },
+  { id: "s-khas", startsAt: null, endsAt: null, fields: { series: "Ceramah Khas", topic: "Persediaan Menyambut Ramadan", speaker: "Ustaz Ahmad Zaki", date: "Rabu, 2 Disember 2026", dateIso: "2026-12-02", time: "8:45 malam", venue: "Dewan solat utama" } },
+];
+
 /** Senarai AJK with 1, 5 and 6 members (?slide=senarai_ajk is the full 10, 3 with contacts). */
 const ajkWith = (n: number) => ({ ...SAMPLE_FIELDS.senarai_ajk, members: SAMPLE_FIELDS.senarai_ajk.members.slice(0, n) });
 /** Stress case: all 10 with a phone and an e-mail on the TV (the tightest list there can be). */
@@ -210,14 +236,21 @@ const ajkAllContacts = {
   members: SAMPLE_FIELDS.senarai_ajk.members.map((m, i) => ({ ...m, phone: `01${i}-555 01${i}${i}`, email: `ahli${i + 1}@contoh.my`, showContact: true })),
 };
 const AJK_PREVIEWS = { "senarai_ajk-1": ajkWith(1), "senarai_ajk-5": ajkWith(5), "senarai_ajk-6": ajkWith(6), "senarai_ajk-hubungan": ajkAllContacts };
+/** Jadual Kuliah: 5 rows ("+ N sesi lagi"), this week Isnin–Ahad, recurring only. */
+const JK_PREVIEWS = {
+  "jadual_kuliah-5": { ...SAMPLE_FIELDS.jadual_kuliah, maxRows: 5 },
+  "jadual_kuliah-minggu": { ...SAMPLE_FIELDS.jadual_kuliah, range: "minggu_ini" },
+  "jadual_kuliah-berulang": { ...SAMPLE_FIELDS.jadual_kuliah, includeOneOff: false },
+};
 
-export type RecurringPreviewKey = keyof typeof RECURRING_PREVIEWS | keyof typeof AJK_PREVIEWS;
-export const RECURRING_PREVIEW_KEYS = [...Object.keys(RECURRING_PREVIEWS), ...Object.keys(AJK_PREVIEWS)] as RecurringPreviewKey[];
+export type RecurringPreviewKey = keyof typeof RECURRING_PREVIEWS | keyof typeof AJK_PREVIEWS | keyof typeof JK_PREVIEWS;
+export const RECURRING_PREVIEW_KEYS = [...Object.keys(RECURRING_PREVIEWS), ...Object.keys(AJK_PREVIEWS), ...Object.keys(JK_PREVIEWS)] as RecurringPreviewKey[];
 
 /** ?slide= preview: a template's sample, a recurring kuliah or an AJK list with N members. */
 export function previewSlide(key: TemplateKey | RecurringPreviewKey): SlideView {
   if (key in RECURRING_PREVIEWS) return { kind: "template", template: "kuliah", fields: RECURRING_PREVIEWS[key as keyof typeof RECURRING_PREVIEWS] } as unknown as SlideView;
   if (key in AJK_PREVIEWS) return { kind: "template", template: "senarai_ajk", fields: AJK_PREVIEWS[key as keyof typeof AJK_PREVIEWS] } as SlideView;
+  if (key in JK_PREVIEWS) return { kind: "template", template: "jadual_kuliah", fields: JK_PREVIEWS[key as keyof typeof JK_PREVIEWS] } as SlideView;
   return sampleSlide(key as TemplateKey);
 }
 

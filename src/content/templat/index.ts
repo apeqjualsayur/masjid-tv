@@ -279,6 +279,25 @@ export const TEMPLATE_PAGES: Record<PickerKey, TemplatePage> = {
     relatedArticles: [SENARAI_SEMAK],
     render: "real",
   },
+  jadual_kuliah: {
+    key: "jadual_kuliah",
+    slug: "jadual-kuliah-mingguan",
+    title: "Templat jadual kuliah mingguan untuk masjid · Masjid View",
+    description: "Paparkan semua kuliah minggu ini di TV masjid dalam satu jadual: hari, masa, tajuk dan penceramah, termasuk kuliah yang dibatalkan atau ditangguhkan.",
+    h1: "Templat Jadual Kuliah Mingguan untuk skrin masjid",
+    intro: "Templat Jadual Kuliah Mingguan menyenaraikan semua kuliah masjid bagi tujuh hari akan datang dalam satu slaid, disusun mengikut hari dan masa. Jadual dibina sendiri daripada slaid kuliah yang telah diterbitkan, termasuk kuliah berulang setiap minggu, jadi AJK tidak perlu menaip jadual yang sama dua kali.",
+    when: "Terbitkan slaid ini sekali dan biarkan ia berjalan; setiap hari jadual bergerak ke hadapan dengan sendirinya. Ia sesuai untuk masjid yang mempunyai beberapa kuliah seminggu, contohnya Kuliah Maghrib pada hari Isnin dan Kuliah Dhuha pada hari Sabtu. TV pengumuman sahaja juga boleh memaparkannya walaupun slaid kuliah asal ditetapkan untuk skrin lain.",
+    display: "Setiap hari menjadi satu kumpulan baris dengan lajur masa, tajuk kuliah dan penceramah. Baris hari ini diserlahkan, dan sesi yang sudah tamat dipaparkan pudar. Sesi yang dibatalkan atau ditangguhkan ditanda dengan label berwarna, manakala sesi yang dipindahkan muncul pada tarikh baharunya. Jika minggu itu tiada kuliah langsung, slaid tidak dipaparkan.",
+    fieldsNote: "Semua tetapan pilihan; sesi diambil daripada slaid kuliah yang diterbitkan.",
+    tips: [
+      "Isi tajuk dan nama penceramah dengan lengkap pada setiap slaid kuliah kerana jadual mengambilnya terus dari situ.",
+      "Untuk cuti sekolah atau Ramadan, tambah tarikh cuti pada kuliah berulang supaya jadual tidak menyenaraikan sesi itu.",
+      "Pilih Minggu ini jika jemaah lebih biasa membaca jadual dari hari Isnin hingga Ahad.",
+    ],
+    relatedTemplates: ["kuliah", "penangguhan"],
+    relatedArticles: [SENARAI_SEMAK],
+    render: "real",
+  },
 };
 
 export const templatePath = (slug: string) => `/templat/${slug}/`;

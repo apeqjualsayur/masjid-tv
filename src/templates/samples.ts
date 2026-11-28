@@ -153,5 +153,43 @@ export function sampleSlide(key: TemplateKey): SlideView {
   return { kind: "template", template: key, fields: SAMPLE_FIELDS[key] } as SlideView;
 }
 
+/**
+ * Recurring kuliah previews for the TV's ?slide= (80-PRD §4.4–§4.5): every Monday after Maghrib from
+ * 2 Nov 2026. The notices are about the session of Monday 30 Nov 2026, so check them with ?sim= around
+ * that date (e.g. sim=2026-11-30T19:30, and 2026-12-01T10:00 when the occurrence notice has expired).
+ */
+const RECURRING_KULIAH = {
+  series: "Kuliah Maghrib",
+  topic: "Tafsir Surah Al-Kahfi",
+  speaker: "Ustaz Ahmad",
+  date: "",
+  time: "",
+  venue: "Dewan solat utama",
+  recurrence: {
+    freq: "weekly", days: [1], interval: 1, time: { kind: "after_prayer", waktu: "maghrib", offsetMin: 0 },
+    startDate: "2026-11-02", endDate: null, skipDates: [], showDaysBefore: null,
+  },
+};
+const SET_AT = "2026-11-28T10:00:00+08:00";
+export const RECURRING_PREVIEWS = {
+  "kuliah-berulang": RECURRING_KULIAH,
+  "kuliah-berulang-batal": { ...RECURRING_KULIAH, notice: { kind: "batal", scope: "occurrence", occurrenceDate: "2026-11-30", newAt: null, reason: "Penceramah uzur", setAt: SET_AT, prevPriority: false } },
+  "kuliah-berulang-tangguh": {
+    ...RECURRING_KULIAH,
+    notice: { kind: "tangguh", scope: "occurrence", occurrenceDate: "2026-11-30", newAt: "2026-12-02T20:45", reason: "Penceramah uzur", setAt: SET_AT, prevPriority: false },
+  },
+  "kuliah-berulang-siri": { ...RECURRING_KULIAH, notice: { kind: "tangguh", scope: "series", newAt: null, reason: "Cuti sekolah", setAt: SET_AT, prevPriority: false } },
+  // Fixed time, outside the prayer screens, for the mm:ss countdown ("selepas Maghrib" is covered by the solat screen until it starts).
+  "kuliah-berulang-tetap": { ...RECURRING_KULIAH, series: "Kuliah Isyak", recurrence: { ...RECURRING_KULIAH.recurrence, days: [1, 4], time: { kind: "fixed", at: "21:30" } } },
+} as const;
+export type RecurringPreviewKey = keyof typeof RECURRING_PREVIEWS;
+export const RECURRING_PREVIEW_KEYS = Object.keys(RECURRING_PREVIEWS) as RecurringPreviewKey[];
+
+/** ?slide= preview: a template's sample, or one of the recurring kuliah previews. */
+export function previewSlide(key: TemplateKey | RecurringPreviewKey): SlideView {
+  if (key in RECURRING_PREVIEWS) return { kind: "template", template: "kuliah", fields: RECURRING_PREVIEWS[key as RecurringPreviewKey] } as unknown as SlideView;
+  return sampleSlide(key as TemplateKey);
+}
+
 export const SAMPLE_POSTER: SlideView = { kind: "poster", imageUrl: "/config/poster-portrait.svg" };
 export const SAMPLE_POSTER_LANDSCAPE: SlideView = { kind: "poster", imageUrl: "/config/poster-landscape.svg" };

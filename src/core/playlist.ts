@@ -108,9 +108,17 @@ const durationMs = <T,>(x: PlaylistItem<T>) =>
  * The slide to show at `at`, or null when nothing is eligible. `skip` (PRD enhancements §7.2) drops
  * slides that would be empty right now (e.g. hari_kebesaran with nothing in range); they are left
  * out of the cycle and the "2 / 6" count. Everything skipped → null (the existing empty state).
+ * `boost` treats a slide as priority right now (a recurring kuliah's occurrence notice, 80-PRD §4.5).
  */
-export function playlistAt<T>(items: PlaylistItem<T>[], at: number, skip?: (item: PlaylistItem<T>, at: number) => boolean): PlaylistState<T> | null {
-  const eligible = items.filter((x) => isEligible(x, at) && !skip?.(x, at));
+export function playlistAt<T>(
+  items: PlaylistItem<T>[],
+  at: number,
+  skip?: (item: PlaylistItem<T>, at: number) => boolean,
+  boost?: (item: PlaylistItem<T>, at: number) => boolean,
+): PlaylistState<T> | null {
+  const eligible = items
+    .filter((x) => isEligible(x, at) && !skip?.(x, at))
+    .map((x) => (!x.priority && boost?.(x, at) ? { ...x, priority: true } : x));
   if (!eligible.length) return null;
   const cycle = buildCycle(eligible);
   const distinct = [...eligible].sort(byOrder);

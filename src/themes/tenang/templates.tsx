@@ -11,7 +11,7 @@ import {
   type TemplateFields,
 } from "@/templates";
 import type { CSSProperties, ReactNode } from "react";
-import { CountdownLine, NoticeStamp } from "../shared/notice-stamp";
+import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import type { TemplateComponents, TemplateLive } from "../types";
@@ -27,7 +27,7 @@ const toneOf = (s: DisplayState) => (s.phase === "isyak" ? "dark" : "light");
 function ActivityFoot({ s, live, children }: { s: DisplayState; live?: TemplateLive; children?: ReactNode }) {
   const t = tokensOf(s);
   const wide = useArea() === "wide";
-  const countdown = <CountdownLine countdown={live?.countdown} color={t.fg} strongColor={t.accent} />;
+  const countdown = <CountdownLine countdown={live?.countdown} next={live?.recurrence?.next} color={t.fg} strongColor={t.accent} />;
   return (
     <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: wide ? 20 : 24 }}>
       {live?.notice && <NoticeStamp notice={live.notice} tone={toneOf(s)} layout={wide ? "row" : "column"} radius={24} />}
@@ -166,7 +166,7 @@ function Kuliah({ s, fields: f, live }: P<"kuliah">) {
         </div>
       </div>
       <ActivityFoot s={s} live={live}>
-        <Meta t={t} items={[...when(live, [["Tarikh", f.date], ["Masa", f.time]]), ["Tempat", f.venue]]} />
+        <Meta t={t} items={[...kuliahWhen(f, live), ["Tempat", f.venue]]} />
       </ActivityFoot>
     </Col>
   );

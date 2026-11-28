@@ -12,6 +12,7 @@ import {
   localDateKey,
   nowMs,
   playlistAt,
+  slideBoosted,
   slideIsEmpty,
   setDebugTime,
   upcomingPrayer,
@@ -19,12 +20,14 @@ import {
   type ForcedModeInput,
   type LayoutKey,
   type PlaylistItem,
+  type PrayerLookup,
   type TemplateContext,
 } from "@/core";
 import {
   createFallbackLoader,
   createPrayerData,
   idbMonthStore,
+  loadPrayerLookup,
   loadSlides,
   restoreClockOffset,
   startSync,
@@ -33,7 +36,7 @@ import {
   type PrayerData,
   type SyncStatus,
 } from "@/data";
-import { SAMPLE_POSTER, SAMPLE_POSTER_LANDSCAPE, SAMPLE_ROSTER, sampleIslamicEvents, sampleSlide, withLive, type SlideView } from "@/templates";
+import { SAMPLE_POSTER, SAMPLE_POSTER_LANDSCAPE, SAMPLE_ROSTER, sampleIslamicEvents, previewSlide, withLive, type SlideView } from "@/templates";
 import { useTheme } from "@/themes";
 import { ThemeView, UnavailableView } from "@/themes/ThemeView";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -207,15 +210,40 @@ function pickSlide(layout: LayoutKey, preview: UrlOverrides["slide"], slides: Pl
   if (layout === "full") return { layout };
   if (preview === "poster") return { layout, slide: SAMPLE_POSTER, slideKey: "preview-poster" };
   if (preview === "poster-landscape") return { layout, slide: SAMPLE_POSTER_LANDSCAPE, slideKey: "preview-poster-landscape" };
-  if (preview) return { layout, slide: withLive(sampleSlide(preview), at, clock24h, ctx), slideKey: `preview-${preview}` };
-  // Slides with nothing to show right now (hari_kebesaran out of range, empty roster) are skipped (§7.2).
-  const now = playlistAt(slides, at, (x, t) => x.payload.kind === "template" && slideIsEmpty(x.payload.template, x.payload.fields as unknown as Record<string, unknown>, ctx, t));
+  if (preview) return { layout, slide: withLive(previewSlide(preview), at, clock24h, ctx), slideKey: `preview-${preview}` };
+  // Slides with nothing to show right now (hari_kebesaran out of range, empty roster, a recurring kuliah
+  // with no session in its window) are skipped (§7.2); an occurrence notice makes a kuliah priority (80-PRD §4.5).
+  const fieldsOf = (p: SlideView & { kind: "template" }) => p.fields as unknown as Record<string, unknown>;
+  const now = playlistAt(
+    slides,
+    at,
+    (x, t) => x.payload.kind === "template" && slideIsEmpty(x.payload.template, fieldsOf(x.payload), ctx, t),
+    (x, t) => x.payload.kind === "template" && slideBoosted(x.payload.template, fieldsOf(x.payload), t),
+  );
   if (!now) return { layout: layout === "poster" ? "poster" : "full" };
   return { layout, slide: withLive(now.item.payload, at, clock24h, ctx), slideKey: now.item.id, counter: { position: now.position, total: now.total } };
 }
 // withLive: countdown / notice for the slide on screen only (contract rule 21), from this second's
 // time. A countdown therefore ticks only while its slide is shown; no timer of its own runs (this
 // render already happens once a second).
+
+const NO_PRAYER: PrayerLookup = () => null;
+
+/**
+ * Prayer times for the month `ym` ("2026-11") and the next two, from the same data as the clock
+ * (IndexedDB → bundled year file): works offline. Reloads when the month or the stored data changes.
+ */
+function usePrayerLookupTv(data: PrayerData, zone: string, ym: string, dataVersion: number): PrayerLookup {
+  const [lookup, setLookup] = useState<PrayerLookup>(() => NO_PRAYER);
+  useEffect(() => {
+    let cancelled = false;
+    loadPrayerLookup(data, zone, `${ym}-01`, 3).then((l) => !cancelled && setLookup(() => l));
+    return () => {
+      cancelled = true;
+    };
+  }, [data, zone, ym, dataVersion]);
+  return lookup;
+}
 
 /** With ?debug=1 the F key toggles a forced Friday (same as &day=fri), for quick checks. */
 function useFridayKey(debug: boolean, initial: boolean): boolean {
@@ -258,8 +286,11 @@ function Display({ boot, dataVersion }: { boot: Boot; dataVersion: number }) {
 
   const { theme, warning: themeWarning } = useTheme(overrides.theme ?? config.theme);
   const configuredLayout = overrides.layout ?? config.layout;
+  // Recurring kuliah "selepas {waktu}": prayer times for this month and the next two (80-PRD §4.2, D6).
+  const prayerForDate = usePrayerLookupTv(boot.data, config.zone, dateKey.slice(0, 7), dataVersion);
+  const modeSettings = { durations: config.durations, iqamahMin: config.iqamahMin };
   // Today's Maghrib for the hari_kebesaran "Malam ini" state; the takwim / roster from the source.
-  const templateCtx: TemplateContext = { ...boot.templateData, maghribTodayMs: day?.status === "ok" ? day.today.times.maghrib : null };
+  const templateCtx: TemplateContext = { ...boot.templateData, maghribTodayMs: day?.status === "ok" ? day.today.times.maghrib : null, prayerForDate, modeSettings };
   const pick = pickSlide(configuredLayout, overrides.slide, boot.slides, at, config.clock24h, templateCtx);
   const layout = pick.layout;
   const masjid = { fullName: config.masjid.fullName, shortName: config.masjid.shortName, logoUrl: config.masjid.logo };

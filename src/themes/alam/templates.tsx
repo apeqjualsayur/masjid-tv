@@ -11,7 +11,7 @@ import {
   type TemplateFields,
 } from "@/templates";
 import type { CSSProperties, ReactNode } from "react";
-import { CountdownLine, NoticeStamp } from "../shared/notice-stamp";
+import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import type { TemplateComponents, TemplateLive } from "../types";
@@ -27,7 +27,7 @@ function Stamp({ live }: { live?: TemplateLive }) {
 }
 
 /** Countdown line (rule 23) under the details. */
-const Countdown = ({ live }: { live?: TemplateLive }) => <CountdownLine countdown={live?.countdown} color={A.cardFg} strongColor={A.green} />;
+const Countdown = ({ live }: { live?: TemplateLive }) => <CountdownLine countdown={live?.countdown} next={live?.recurrence?.next} color={A.cardFg} strongColor={A.green} />;
 
 const ICON = {
   calendar: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
@@ -109,8 +109,9 @@ function Kuliah({ fields: f, live }: P<"kuliah">) {
       <Stamp live={live} />
       {!n && <Divider />}
       <InfoGrid>
-        {!n && <Info icon="calendar" label="Tarikh" value={f.date} />}
-        {!n && <Info icon="clock" label="Masa" value={f.time} />}
+        {kuliahWhen(f, live).map(([k, v], j) => (
+          <Info key={k} icon={j === 0 ? "calendar" : "clock"} label={k} value={v} />
+        ))}
         <Info icon="pin" label="Tempat" value={f.venue} />
       </InfoGrid>
       <Countdown live={live} />

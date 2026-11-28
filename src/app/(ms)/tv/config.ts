@@ -1,7 +1,7 @@
 // Screen config (public/config/screen.json, PRD section 9.4) and URL overrides (PRD section 10).
 import { DEFAULT_SOUND, FALLBACK_LAYOUT, FALLBACK_THEME_ID, LAYOUT_KEYS, SOUND_KINDS, THEME_IDS, isSoundKind, parseLocalDateTime, parseSoundSettings, soundVolume, type IqamahMinutes, type LayoutKey, type ModeDurations, type ModeKey, type SoundOverrides, type SoundSettings, type ThemeId } from "@/core";
 import { findZone } from "@/data";
-import { TEMPLATE_KEYS, type TemplateKey } from "@/templates";
+import { RECURRING_PREVIEW_KEYS, TEMPLATE_KEYS, type RecurringPreviewKey, type TemplateKey } from "@/templates";
 
 export interface ScreenConfig {
   masjid: { fullName: string; shortName: string; logo?: string };
@@ -139,8 +139,8 @@ export interface UrlOverrides {
   simStartMs?: number;
   speed?: number;
   forceFriday: boolean;
-  /** ?slide=kuliah | poster: preview one template or the sample poster (until the playlist exists). */
-  slide?: TemplateKey | "poster" | "poster-landscape";
+  /** ?slide=kuliah | poster | kuliah-berulang…: preview one template, the sample poster or a recurring kuliah. */
+  slide?: TemplateKey | RecurringPreviewKey | "poster" | "poster-landscape";
   /** ?lite=1 forces lite on, ?lite=0 forces it off (no auto-detect). Always honoured. */
   lite?: boolean;
   /** sound=1, soundAzan=, soundIqamah=, vol=, mute=1 (debug or localhost; never in the live demo). */
@@ -201,7 +201,9 @@ export function parseUrlOverrides(search: string, hostname: string): { overrides
   const day = q.get("day");
   if (day !== null) day.toLowerCase() === "fri" ? (o.forceFriday = true) : warnings.push(`day=${day} unknown (only fri)`);
   const slide = q.get("slide");
-  if (slide !== null) slide === "poster" || slide === "poster-landscape" || oneOf(TEMPLATE_KEYS, slide) ? (o.slide = slide) : warnings.push(`slide=${slide} unknown`);
+  if (slide !== null) {
+    slide === "poster" || slide === "poster-landscape" || oneOf(TEMPLATE_KEYS, slide) || oneOf(RECURRING_PREVIEW_KEYS, slide) ? (o.slide = slide) : warnings.push(`slide=${slide} unknown`);
+  }
 
   const soundKeys = SOUND_PARAMS.filter((k) => q.has(k));
   if (soundKeys.length && demo) warnings.push(`ignored ${soundKeys.join(", ")} (the demo never plays sound)`);

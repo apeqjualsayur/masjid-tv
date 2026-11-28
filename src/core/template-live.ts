@@ -1,8 +1,21 @@
 // `live` data for templates (_specs/01-theme-contract.md rule 21): computed here from the slide fields
 // and the clock, rendered as given by the themes. Pure; BM text.
-import { activityNotice, formatClockBm, isDateKey, parseClockBm, slideActivityCountdown, type ActivityCountdown } from "./activity";
+import { activityCountdown, activityNotice, formatClockBm, isDateKey, parseClockBm, slideActivityCountdown, type ActivityCountdown } from "./activity";
 import { formatTime } from "./format";
 import { islamicEventsView, type IslamicEvent, type IslamicEventView, type IslamicView } from "./islamic-events";
+import type { ModeConfig } from "./modes";
+import {
+  activeNotice,
+  approxClockLabel,
+  nextSession,
+  recurrenceLabel,
+  recurrenceOf,
+  recurrencePattern,
+  sessionMinutes,
+  sessionTimeLabel,
+  type PrayerLookup,
+  type Recurrence,
+} from "./recurrence";
 import { HARI_ISNIN_FIRST, dayRoster, rosterDayOf, rosterIsEmpty, weekRoster, type Roster } from "./roster";
 import { localDateKey, localParts, pad2, parseLocalDateTime, weekdayOfDateKey } from "./time";
 
@@ -10,12 +23,30 @@ import { localDateKey, localParts, pad2, parseLocalDateTime, weekdayOfDateKey } 
 export interface TemplateLive {
   /** "Lagi 3 hari" (strong "3"), "Bermula dalam 42:15" (strong "42:15") … */
   countdown?: { state: "days" | "tomorrow" | "today" | "minutes" | "ongoing"; text: string; strong?: string };
-  /** originalText is drawn struck through; newText null = "Tarikh baru akan dimaklumkan" (tangguh) / nothing (batal). */
-  notice?: { kind: "tangguh" | "batal"; originalText: string; newText: string | null; reason: string | null };
+  /**
+   * originalText is drawn struck through ("" = none); newText null = `tba` or "Tarikh baru akan
+   * dimaklumkan" (tangguh) / nothing (batal). Recurring kuliah (80-PRD §4.5): `lead` = a plain line
+   * ("Sesi Isnin, 30 Nov dibatalkan"), `next` = "Sesi seterusnya: Isnin, 7 Dis", `tba` = "Sehingga
+   * diberitahu kelak" (series tangguh).
+   */
+  notice?: { kind: "tangguh" | "batal"; originalText: string; newText: string | null; reason: string | null; lead?: string; next?: string; tba?: string };
+  /** Recurring kuliah (80-PRD §4.4, contract rule 26). */
+  recurrence?: RecurrenceLive;
   /** hari_kebesaran (PRD enhancements §5.4, contract rule 24). */
   islamicEvents?: IslamicLive;
   /** jadual_petugas (PRD enhancements §6.4, contract rule 25). */
   roster?: RosterLive;
+}
+
+export interface RecurrenceLive {
+  /** "Setiap Isnin & Khamis", "Sabtu pertama setiap bulan" */
+  pattern: string;
+  /** Primary time text: "Selepas Maghrib", "Selepas Solat Jumaat" (the next session is a Friday), "8:45 malam" */
+  time: string;
+  /** Secondary, approximate: "≈ 7:42 malam" (after-prayer next session with known prayer data) */
+  approx?: string;
+  /** "Sesi seterusnya: Isnin, 30 Nov". Absent when the countdown shows that session (today / tomorrow), under a notice, or with no session left. */
+  next?: string;
 }
 
 export interface RosterLive {
@@ -56,6 +87,10 @@ export interface TemplateContext {
   roster?: Roster;
   /** Epoch ms of today's Maghrib from the prayer engine; null when unknown. */
   maghribTodayMs?: number | null;
+  /** Prayer times by date (recurring kuliah "selepas {waktu}", 80-PRD §4.2); missing = unknown. */
+  prayerForDate?: PrayerLookup;
+  /** The screen's azan / iqamah / solat durations (D11); missing = after-prayer start unknown. */
+  modeSettings?: ModeConfig;
 }
 
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
@@ -159,6 +194,68 @@ export function activityLive(fields: Record<string, unknown>, now: number, clock
   return out;
 }
 
+const NO_PRAYER: PrayerLookup = () => null;
+const capFirst = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/**
+ * Recurring kuliah (80-PRD §4.4–§4.5): the recurrence lines, the countdown to the next session (full for a
+ * known start, D14; day-level when the start is unknown) and the scoped notice. "Selepas Maghrib" stays the
+ * primary text in the day-level states; the computed clock is the secondary "≈ 7:42 malam".
+ */
+export function recurringLive(fields: Record<string, unknown>, rec: Recurrence, now: number, clock24h: boolean, ctx: TemplateContext): TemplateLive {
+  // Without the screen's durations the after-prayer start would be wrong: treat it as unknown.
+  const prayer = ctx.modeSettings && ctx.prayerForDate ? ctx.prayerForDate : NO_PRAYER;
+  const settings = ctx.modeSettings ?? { durations: { preAzanMin: 0, azanMin: 0, solatMin: 0, khutbahMin: 0, jumaatSolatMin: 0, showFridayInfo: false }, iqamahMin: { subuh: 0, zohor: 0, asar: 0, maghrib: 0, isyak: 0 } };
+  const n = activeNotice(fields, now);
+  const s = nextSession(fields, now, prayer, settings);
+  const timeOn = (date?: string) => sessionTimeLabel(rec, "ms", clock24h, date);
+  const afterPrayer = rec.time.kind === "after_prayer";
+  const out: TemplateLive = {};
+
+  // Countdown to the session the slide is about (a moved session counts to its new time).
+  if (s && fields.showCountdown !== false) {
+    const moved = s.status === "moved";
+    let c = activityCountdown({ dateIso: s.date, atMs: s.startAt, label: moved ? "" : capFirst(timeOn(s.date)) }, sessionMinutes(fields), now, null, clock24h);
+    if ((c.kind === "today" || c.kind === "tomorrow") && afterPrayer && !moved) c = { ...c, time: capFirst(timeOn(s.date)) };
+    const cd = countdownLive(c);
+    if (cd) out.countdown = cd;
+  }
+
+  const scheduledNext = s && s.status === "scheduled" ? s : null;
+  const rl: RecurrenceLive = { pattern: recurrencePattern(rec), time: capFirst(timeOn(scheduledNext?.date)) };
+  if (afterPrayer && scheduledNext?.startAt != null) rl.approx = approxClockLabel(scheduledNext.startAt, "ms", clock24h);
+  const nextText = s ? `Sesi seterusnya: ${formatDateShortBm(s.date)}` : undefined;
+  const countdownShowsIt = out.countdown && out.countdown.state !== "days";
+  if (!n && nextText && !countdownShowsIt) rl.next = nextText;
+  out.recurrence = rl;
+
+  if (n) {
+    const reason = n.reason;
+    if (n.scope === "series") {
+      out.notice =
+        n.kind === "batal"
+          ? { kind: "batal", originalText: recurrenceLabel(rec, "ms", clock24h), newText: null, reason }
+          : { kind: "tangguh", originalText: recurrenceLabel(rec, "ms", clock24h), newText: null, reason, tba: "Sehingga diberitahu kelak" };
+    } else {
+      const occ = n.occurrenceDate!;
+      if (n.kind === "batal") {
+        out.notice = { kind: "batal", originalText: "", newText: null, reason, lead: `Sesi ${formatDateShortBm(occ)} dibatalkan`, next: nextText };
+      } else {
+        const newText = n.newAt ? newAtText(n.newAt, clock24h) : null;
+        out.notice = {
+          kind: "tangguh",
+          originalText: joinDot(formatDateShortBm(occ), capFirst(timeOn(occ))),
+          newText,
+          reason,
+          // the moved session is the new date itself; otherwise say which session comes next
+          next: s && s.status !== "moved" ? nextText : undefined,
+        };
+      }
+    }
+  }
+  return out;
+}
+
 /**
  * penangguhan (§3.5): always a notice, from its own fields. The new date may have a prayer-relative
  * time ("Selepas Maghrib"), shown as written. No countdown on this template.
@@ -202,6 +299,10 @@ export function rosterLive(fields: Record<string, unknown>, roster: Roster | und
 
 /** `live` for a template slide at `now`, or undefined when the template has none. */
 export function templateLive(templateKey: string, fields: Record<string, unknown>, now: number, clock24h = false, ctx: TemplateContext = {}): TemplateLive | undefined {
+  if (templateKey === "kuliah") {
+    const rec = recurrenceOf(fields);
+    if (rec) return recurringLive(fields, rec, now, clock24h, ctx);
+  }
   if (templateKey === "kuliah" || templateKey === "program" || templateKey === "mesyuarat") return activityLive(fields, now, clock24h);
   if (templateKey === "penangguhan") return penangguhanLive(fields, clock24h);
   if (templateKey === "hari_kebesaran") {

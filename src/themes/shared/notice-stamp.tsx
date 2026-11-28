@@ -73,14 +73,16 @@ export function NoticeStamp({
             <s style={{ textDecorationThickness: 3 }}>{notice.originalText}</s>
           </div>
         )}
+        {notice.lead && <div style={{ fontSize: 34, fontWeight: 800, color: c.strong, lineHeight: 1.2 }}>{notice.lead}</div>}
         {notice.kind === "tangguh" &&
           (notice.newText ? (
             <div style={{ fontSize: 36, fontWeight: 600, lineHeight: 1.2 }}>
               Tarikh baru: <b style={{ fontWeight: 800, color: c.strong }}>{notice.newText}</b>
             </div>
           ) : (
-            <div style={{ fontSize: 34, fontWeight: 800, color: c.strong, lineHeight: 1.2 }}>{NEW_DATE_TBA}</div>
+            <div style={{ fontSize: 34, fontWeight: 800, color: c.strong, lineHeight: 1.2 }}>{notice.tba ?? NEW_DATE_TBA}</div>
           ))}
+        {notice.next && <div style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.2 }}>{notice.next}</div>}
         {notice.reason && <div style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.3 }}>Sebab: {notice.reason}</div>}
       </div>
     </div>
@@ -102,25 +104,58 @@ function withStrong(text: string, strong: string | undefined, strongStyle: CSSPr
 
 /**
  * The activity countdown line (rule 23): "Lagi 3 hari", "Esok · 8:45 malam", "Bermula dalam 42:15",
- * "Sedang berlangsung". Renders nothing when unset. mm:ss in tabular numerals.
+ * "Sedang berlangsung". Renders nothing when unset. mm:ss in tabular numerals. A recurring kuliah's
+ * "Sesi seterusnya: Isnin, 30 Nov" (`next`, rule 26) goes above it, in one block.
  */
 export function CountdownLine({
   countdown,
+  next,
   color,
   strongColor,
   size = 34,
   style,
 }: {
   countdown: TemplateLive["countdown"];
+  next?: string;
   color: string;
   strongColor: string;
   size?: number;
   style?: CSSProperties;
 }) {
-  if (!countdown) return null;
+  const strong = { fontWeight: 800, color: strongColor };
+  const line = countdown ? (
+    <div data-countdown={countdown.state} style={{ fontSize: size, fontWeight: 600, color, lineHeight: 1.2, fontVariantNumeric: "tabular-nums", flex: "none", ...(next ? {} : style) }}>
+      {withStrong(countdown.text, countdown.strong, strong)}
+    </div>
+  ) : null;
+  if (!next) return line;
   return (
-    <div data-countdown={countdown.state} style={{ fontSize: size, fontWeight: 600, color, lineHeight: 1.2, fontVariantNumeric: "tabular-nums", flex: "none", ...style }}>
-      {withStrong(countdown.text, countdown.strong, { fontWeight: 800, color: strongColor })}
+    <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "none", ...style }}>
+      <div data-next-session="" style={{ fontSize: Math.round(size * 0.9), fontWeight: 600, color, lineHeight: 1.2 }}>
+        {withStrong(next, next.split(": ")[1], strong)}
+      </div>
+      {line}
     </div>
   );
+}
+
+/**
+ * The date / time details of a kuliah (rule 26): one-off = Tarikh + Masa as entered; recurring = Jadual
+ * ("Setiap Isnin") + Masa ("Selepas Maghrib" with the secondary "≈ 7:42 malam"). None under a notice:
+ * the stamp then shows them.
+ */
+export function kuliahWhen(f: { date?: string; time?: string }, live: TemplateLive | undefined): [string, ReactNode][] {
+  if (live?.notice) return [];
+  const r = live?.recurrence;
+  if (!r) return [["Tarikh", f.date ?? ""], ["Masa", f.time ?? ""]];
+  return [
+    ["Jadual", r.pattern],
+    [
+      "Masa",
+      <>
+        {r.time}
+        {r.approx && <span data-approx="" style={{ fontSize: "0.8em", fontWeight: 500, opacity: 0.8, marginLeft: "0.45em", whiteSpace: "nowrap" }}>{r.approx}</span>}
+      </>,
+    ],
+  ];
 }

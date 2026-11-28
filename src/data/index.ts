@@ -5,6 +5,7 @@ export * from "./clock-store";
 export * from "./cache";
 export * from "./fallback";
 export * from "./prayer-data";
+export * from "./prayer-lookup";
 export * from "./zones";
 export * from "./slides";
 export * from "./bundle";

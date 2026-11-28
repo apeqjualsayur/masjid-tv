@@ -404,7 +404,7 @@ export function EditorView({ templateKey, slideIdParam }: { templateKey: string 
     <p className="rounded-xl bg-adm-ground px-4 py-6 text-center text-[13px] text-adm-muted">{t("editor.loadingPreview")}</p>
   ) : day && day.status === "ok" && slide && target ? (
     <PreviewBoundary resetKey={JSON.stringify(debounced).length + target.key}>
-      <PreviewStage slide={slide} target={target} day={day} now={now} ctx={ctx} label={t("editor.preview")} liveAt={previewAt ?? undefined} templateData={templateData} />
+      <PreviewStage slide={slide} target={target} day={day} now={now} ctx={ctx} label={t("editor.preview")} liveAt={previewAt ?? undefined} templateData={{ ...templateData, prayerForDate: prayerLookup }} />
     </PreviewBoundary>
   ) : (
     <p className="rounded-xl bg-[#FFF4DF] px-4 py-3 text-[13px] text-[#6B4A12]">{t("editor.noTimes")}</p>

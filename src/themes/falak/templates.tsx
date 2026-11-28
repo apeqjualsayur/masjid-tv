@@ -5,7 +5,7 @@
 import { waktuName, type DisplayState } from "@/core";
 import { APPROVED_TRANSLATION_SOURCES, OCCASION_LABEL, formatRinggit, infaqProgress, kewanganTotals, type TemplateFields } from "@/templates";
 import type { CSSProperties, ReactNode } from "react";
-import { CountdownLine, NoticeStamp } from "../shared/notice-stamp";
+import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import type { TemplateArea, TemplateComponents, TemplateLive } from "../types";
@@ -21,7 +21,7 @@ function ActivityFoot({ live, children }: { live?: TemplateLive; children?: Reac
     <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: wide ? 20 : 24 }}>
       {live?.notice && <NoticeStamp notice={live.notice} tone="light" layout={wide ? "row" : "column"} radius={27} />}
       {children}
-      <CountdownLine countdown={live?.countdown} color={F.cardBody} strongColor={F.cardAccent} />
+      <CountdownLine countdown={live?.countdown} next={live?.recurrence?.next} color={F.cardBody} strongColor={F.cardAccent} />
     </div>
   );
 }
@@ -154,7 +154,7 @@ function Kuliah({ fields: f, live }: P<"kuliah">) {
         </div>
       </div>
       <ActivityFoot live={live}>
-        <Meta items={[...when(live, [["Tarikh", f.date], ["Masa", f.time]]), ["Tempat", f.venue]]} />
+        <Meta items={[...kuliahWhen(f, live), ["Tempat", f.venue]]} />
       </ActivityFoot>
     </Col>
   );

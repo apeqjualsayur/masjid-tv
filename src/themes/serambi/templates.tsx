@@ -12,7 +12,7 @@ import {
   type TemplateFields,
 } from "@/templates";
 import type { CSSProperties, ReactNode } from "react";
-import { CountdownLine, NoticeStamp } from "../shared/notice-stamp";
+import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import type { TemplateComponents, TemplateLive } from "../types";
@@ -28,7 +28,7 @@ function Stamp({ live }: { live?: TemplateLive }) {
 }
 
 /** Countdown line (rule 23): white text, gold strong part. */
-const Countdown = ({ live }: { live?: TemplateLive }) => <CountdownLine countdown={live?.countdown} color={C.white} strongColor={C.gold} />;
+const Countdown = ({ live }: { live?: TemplateLive }) => <CountdownLine countdown={live?.countdown} next={live?.recurrence?.next} color={C.white} strongColor={C.gold} />;
 
 /** Date and time items, dropped when a notice shows them (struck through) in the stamp. */
 const when = (live: TemplateLive | undefined, items: [string, ReactNode][]) => (live?.notice ? [] : items);
@@ -223,7 +223,7 @@ function Kuliah({ fields: f, live }: P<"kuliah">) {
         </div>
       </div>
       <Stamp live={live} />
-      <Facts live={live} items={[...when(live, [["Tarikh", f.date], ["Masa", f.time]]), ["Tempat", f.venue]]} />
+      <Facts live={live} items={[...kuliahWhen(f, live), ["Tempat", f.venue]]} />
       <Countdown live={live} />
     </Col>
   );

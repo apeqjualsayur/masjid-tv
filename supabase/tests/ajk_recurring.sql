@@ -132,9 +132,14 @@ begin
   insert into r13 values (n + 6, 'verify: 5 slide checks present', '5',
     (select count(*) from pg_constraint where conrelid = 'public.slides'::regclass
       and conname in ('slides_template_key_check', 'slides_ajk_shape', 'slides_recurrence_shape', 'slides_recurrence_no_dow', 'slides_notice_shape'))::text);
-  insert into r13 values (n + 7, 'verify: new functions not callable by anon/authenticated', 'false',
+  insert into r13 values (n + 7, 'verify: bundle_kuliah not callable by anon/authenticated', 'false',
     (has_function_privilege('anon', 'public.bundle_kuliah(uuid)', 'execute')
-      or has_function_privilege('authenticated', 'public.valid_ajk(jsonb)', 'execute'))::text);
+      or has_function_privilege('authenticated', 'public.bundle_kuliah(uuid)', 'execute'))::text);
+  -- 0014: the slides CHECKs run as the saving user, so authenticated MUST be able to execute the
+  -- validators (without this no AJK could save any slide).
+  insert into r13 values (n + 9, 'verify: authenticated can execute valid_ajk + valid_recurrence (0014)', 'true',
+    (has_function_privilege('authenticated', 'public.valid_ajk(jsonb)', 'execute')
+      and has_function_privilege('authenticated', 'public.valid_recurrence(jsonb)', 'execute'))::text);
   insert into r13 values (n + 8, 'verify: existing notices all pass (pre-check, 0 bad)', '0',
     (select count(*) from public.slides where fields ? 'notice'
        and coalesce(fields -> 'notice' ->> 'scope', 'series') not in ('series', 'occurrence'))::text);

@@ -154,9 +154,13 @@ $$;
 -- ---------------------------------------------------------------------
 -- 6. Grants
 -- ---------------------------------------------------------------------
-revoke execute on function
-  public.valid_ajk(jsonb), public.valid_recurrence(jsonb), public.bundle_kuliah(uuid)
-  from public, anon, authenticated;
+-- bundle_kuliah reads slides (security definer): not callable by clients.
+revoke execute on function public.bundle_kuliah(uuid) from public, anon, authenticated;
+-- valid_ajk / valid_recurrence are called by the slides CHECK constraints, which run as the role that
+-- saves the slide: authenticated MUST keep EXECUTE, or no AJK can save any slide (the 0013 bug, fixed by
+-- 0014_fix_check_function_grants.sql). They read nothing, so this is safe.
+revoke execute on function public.valid_ajk(jsonb), public.valid_recurrence(jsonb) from public, anon;
+grant execute on function public.valid_ajk(jsonb), public.valid_recurrence(jsonb) to authenticated;
 
 commit;
 

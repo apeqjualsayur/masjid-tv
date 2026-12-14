@@ -5,7 +5,8 @@ import vm from "node:vm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const ORIGIN = "https://tv.example";
-const PRECACHE = ["/", "/tv/", "/_next/static/chunks/app.js", "/config/screen.json", "/data/SGR01-2026.json", "/config/poster-portrait.svg"];
+// build-sw.ts leaves /data/ out of the precache (every zone's prayer times; a TV fetches only its own).
+const PRECACHE = ["/", "/tv/", "/_next/static/chunks/app.js", "/config/screen.json", "/config/poster-portrait.svg"];
 
 type Handler = (e: unknown) => void;
 
@@ -43,6 +44,7 @@ const fetched: string[] = [];
 async function net(req: Request): Promise<Response> {
   fetched.push(req.url);
   if (!online) throw new TypeError("Failed to fetch");
+  if (new URL(req.url).pathname.includes("-2099")) return new Response("not found", { status: 404 }); // a year not published
   return new Response(`${new URL(req.url).pathname} ${serverValue}`, { status: 200 });
 }
 
@@ -89,7 +91,7 @@ describe("routing", () => {
     const r = (mode = "cors", destination = "", method = "GET") => ({ mode, destination, method });
     expect(classify(`${ORIGIN}/tv/?debug=1`, r("navigate"))).toBe("page");
     expect(classify(`${ORIGIN}/_next/static/chunks/a.js`, r())).toBe("cache-first");
-    expect(classify(`${ORIGIN}/data/SGR01-2026.json`, r())).toBe("cache-first");
+    expect(classify(`${ORIGIN}/data/SGR01-2026.json`, r())).toBe("data");
     expect(classify(`${ORIGIN}/sounds/hayya-ala-solah.mp3`, r())).toBe("cache-first"); // azan/iqamah cue offline
     expect(classify(`${ORIGIN}/config/screen.json`, r())).toBe("network-first");
     expect(classify(`${ORIGIN}/config/poster-portrait.svg`, r("cors", "image"))).toBe("cache-first");
@@ -137,12 +139,11 @@ describe("offline behaviour", () => {
     expect(await res!.text()).toBe("/tv/ v1");
   });
 
-  it("app assets and bundled data come from the cache without the network", async () => {
+  it("app assets come from the cache without the network", async () => {
     const sw = loadSw();
     await sw.fire("install");
     online = false;
     expect(await (await sw.get("/_next/static/chunks/app.js"))!.text()).toBe("/_next/static/chunks/app.js v1");
-    expect(await (await sw.get("/data/SGR01-2026.json"))!.text()).toBe("/data/SGR01-2026.json v1");
   });
 
   it("config is network-first: fresh online, cached copy offline", async () => {
@@ -189,6 +190,56 @@ describe("offline behaviour", () => {
     expect(cachesMap.get("masjid-tv-runtime")!.store.size).toBe(80);
   });
 });
+describe("bundled prayer data (/data/*.json)", () => {
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it("is not precached: install downloads no zone file", async () => {
+    const sw = loadSw();
+    await sw.fire("install");
+    expect(fetched.some((u) => u.includes("/data/"))).toBe(false);
+  });
+
+  it("the zone's file is kept in its own cache and served offline", async () => {
+    const sw = loadSw();
+    expect(await (await sw.get("/data/SGR01-2026.json"))!.text()).toBe("/data/SGR01-2026.json v1");
+    await tick();
+    expect(cachesMap.get("masjid-tv-data")!.store.size).toBe(1);
+    online = false;
+    expect(await (await sw.get("/data/SGR01-2026.json"))!.text()).toBe("/data/SGR01-2026.json v1");
+  });
+
+  it("served from the cache at once, refreshed in the background (a corrected file reaches the TV)", async () => {
+    const sw = loadSw();
+    await sw.get("/data/SGR01-2027.json");
+    await tick();
+    serverValue = "v2";
+    expect(await (await sw.get("/data/SGR01-2027.json"))!.text()).toBe("/data/SGR01-2027.json v1");
+    await tick();
+    expect(await (await sw.get("/data/SGR01-2027.json"))!.text()).toBe("/data/SGR01-2027.json v2");
+  });
+
+  it("a year not published yet (404) is not stored; offline with no copy gives 504", async () => {
+    const sw = loadSw();
+    expect((await sw.get("/data/SGR01-2099.json"))!.status).toBe(404);
+    await tick();
+    expect(cachesMap.get("masjid-tv-data")!.store.size).toBe(0);
+    online = false;
+    expect((await sw.get("/data/WLY01-2026.json"))!.status).toBe(504);
+  });
+
+  it("keeps at most 6 files, never mixed with the capped runtime cache, and survives a new version", async () => {
+    const sw = loadSw("d1");
+    for (let y = 2020; y < 2029; y++) await sw.get(`/data/SGR01-${y}.json`);
+    await tick();
+    expect(cachesMap.get("masjid-tv-data")!.store.size).toBe(6);
+    expect(cachesMap.get("masjid-tv-runtime")).toBeUndefined();
+    const next = loadSw("d2");
+    await next.fire("install");
+    await next.fire("activate");
+    expect(cachesMap.has("masjid-tv-data")).toBe(true);
+  });
+});
+
 describe("bundle media (Supabase public bucket)", () => {
   const MEDIA_URL = "https://abc.supabase.co/storage/v1/object/public/media/org-1/";
 

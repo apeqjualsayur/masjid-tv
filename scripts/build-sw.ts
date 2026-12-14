@@ -15,7 +15,10 @@ const SKIP = new Set(["sw.js", "_headers", "_redirects", "version.json", "sounds
 // (a TV must not download a 2 MB APK it never uses) and not in the version hash (a new APK must not
 // make every TV update its service worker).
 // email/: pictures for announcement e-mails (linked from the e-mail, never used by a TV).
-const SKIP_DIRS = ["apk/", "email/"];
+// data/: the bundled prayer times of every JAKIM zone (about 77 KB per zone per year). A TV needs only
+// its own zone: the app fetches that file in the background (warmFallback) and the worker keeps it in
+// its own cache, so a TV never downloads the 60 zones, and a new year's files do not update every TV.
+const SKIP_DIRS = ["apk/", "email/", "data/"];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

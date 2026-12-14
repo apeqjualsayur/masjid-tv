@@ -169,13 +169,9 @@ Add `?debug=1` to the address, e.g. `https://masjid-tv.pages.dev/tv/?local=1&deb
 
 ## Once a year: next year's prayer times
 
-The display carries a full year of prayer times so it works without internet. When JAKIM publishes the next year (usually in December), someone comfortable with a terminal runs:
+The site carries a full year of prayer times for every JAKIM zone so a TV works without internet (each TV downloads only its own zone's file). This is automatic: the GitHub workflow **Prayer data** runs on 1, 8, 15 and 22 December, daily from 26 December to 5 January, and on demand (Actions → Prayer data → Run workflow). When JAKIM has published every zone and the checks pass, it opens a pull request **"Data waktu solat 2027"**: merge it. Until then the run's summary lists the zones still missing.
 
-```
-npm run fetch-year -- SGR01 2027
-```
-
-(use the masjid's zone), then commits the new file in `public/data/` and pushes it. **Do this before 31 December 2026**, or a TV that is offline on 1 January shows "Data waktu tidak tersedia".
+By hand (terminal): `npm run data:fetch -- --year 2027`, then `npm run data:validate -- --year 2027 --manifest`, then commit `public/data/`. **Merge before 31 December**, or a TV that is offline on 1 January shows "Data waktu tidak tersedia". A TV that is online on 1 January still works: it fetches the months itself.
 
 ---
 

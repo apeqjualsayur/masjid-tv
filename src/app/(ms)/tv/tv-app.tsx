@@ -32,6 +32,7 @@ import {
   restoreClockOffset,
   startSync,
   UNAVAILABLE_MESSAGE,
+  warmFallback,
   type DayResult,
   type PrayerData,
   type SyncStatus,
@@ -170,6 +171,9 @@ export function DisplayHost({ source }: { source: DisplaySource }) {
     const store = idbMonthStore();
     const s = startSync({ zone, store, initialClockSync: storedClock?.syncedAt, onMonths: () => setDataVersion((v) => v + 1) });
     setSync({ data: createPrayerData({ store, loadYear: createFallbackLoader(), liveKeys: s.status.liveKeys }), status: s.status });
+    // This zone's bundled year file(s), kept by the service worker for offline use (it no longer
+    // precaches every zone). Once per boot; the TV app remounts daily.
+    void warmFallback(zone, nowMs());
     return () => s.stop();
   }, [zone, storedClock]);
 

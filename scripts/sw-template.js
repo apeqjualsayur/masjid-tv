@@ -4,7 +4,9 @@
  * prayer data). Strategies:
  *   pages ............ network-first (3 s), fall back to the cached /tv/ shell
  *   /_next/static .... cache-first (hashed, immutable)
- *   /data/*.json ..... cache-first (bundled per build)
+ *   /data/*.json ..... the bundled prayer times: NOT precached (60 zones); the app warms its own zone's
+ *                      files and they live in their own cache (DATA, never trimmed by posters): served
+ *                      from the cache at once, refreshed in the background when online
  *   /config/*.json ... network-first, so AJK edits show up; cached copy when offline
  *   /sounds/* ........ cache-first (precached: the azan/iqamah recording must play offline)
  *   posters/images ... cache-first, stored in the runtime cache on first view
@@ -25,6 +27,8 @@ const SHELL = "masjid-tv-shell-" + VERSION;
 const RUNTIME = "masjid-tv-runtime"; // posters + API responses, kept across versions
 const RUNTIME_MAX = 80;
 const MEDIA = "masjid-view-media"; // only what the current bundle references (pruned by media-sync)
+const DATA = "masjid-tv-data"; // the zone's bundled prayer-time files, kept across versions
+const DATA_MAX = 6; // a TV uses one zone: this year + next year (a zone change keeps a few more)
 const MEDIA_PATH = "/storage/v1/object/public/media/";
 const API_HOST = "api.waktusolat.app";
 
@@ -39,7 +43,7 @@ function classify(url, request) {
   if (request.mode === "navigate") return "page";
   if (u.pathname === "/version.json") return "passthrough"; // always the live version, never cached
   if (u.pathname.startsWith("/_next/static/")) return "cache-first";
-  if (u.pathname.startsWith("/data/")) return "cache-first";
+  if (u.pathname.startsWith("/data/")) return "data";
   if (u.pathname.startsWith("/sounds/")) return "cache-first";
   if (u.pathname.startsWith("/config/") && u.pathname.endsWith(".json")) return "network-first";
   if (isImage) return "cache-first";
@@ -89,6 +93,31 @@ async function networkFirst(request, timeoutMs) {
     }
     return new Response(JSON.stringify({ offline: true }), { status: 504, headers: { "content-type": "application/json" } });
   }
+}
+
+/**
+ * Bundled prayer data: the cached copy at once (works offline), refreshed in the background so a
+ * corrected file reaches the TV; without a copy, the network (stored when it answers 200).
+ */
+async function dataFile(event) {
+  const request = event.request;
+  const cache = await caches.open(DATA);
+  const refresh = fetch(request)
+    .then(async (res) => {
+      if (res.ok) {
+        await cache.put(request, res.clone());
+        const keys = await cache.keys();
+        for (let i = 0; i < keys.length - DATA_MAX; i++) await cache.delete(keys[i]);
+      }
+      return res;
+    })
+    .catch(() => null);
+  const hit = (await cache.match(request)) || (await caches.match(request));
+  if (hit) {
+    if (event.waitUntil) event.waitUntil(refresh);
+    return hit;
+  }
+  return (await refresh) || new Response(JSON.stringify({ offline: true }), { status: 504, headers: { "content-type": "application/json" } });
 }
 
 function corsGet(url) {
@@ -164,5 +193,6 @@ self.addEventListener("fetch", (event) => {
   if (kind === "page") return event.respondWith(page(event.request));
   if (kind === "cache-first") return event.respondWith(cacheFirst(event.request));
   if (kind === "media") return event.respondWith(mediaFirst(event.request));
+  if (kind === "data") return event.respondWith(dataFile(event));
   event.respondWith(networkFirst(event.request, 5000));
 });

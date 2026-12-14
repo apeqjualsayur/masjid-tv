@@ -1,0 +1,133 @@
+name: Prayer data
+
+# Next year's prayer times for every JAKIM zone (_specs/90-PRD-maintenance.md §12 M13):
+# fetch (scripts/fetch-prayer-data.ts, api.waktusolat.app) → validate (scripts/validate-prayer-data.ts)
+# → if every zone passes, open or update the PR "Data waktu solat <year>" (files + manifest.json);
+# otherwise commit nothing and list the zones still missing. Merging the PR is the owner's step.
+# On push to main touching public/data/manifest.json it reports the year as merged.
+# Optional secrets (steps are skipped until they exist, M1): OPS_INGEST_URL, OPS_INGEST_SECRET,
+# HC_PING_PRAYER_DATA. Needs repo setting: Actions → General → "Allow GitHub Actions to create and
+# approve pull requests". A PR opened by GITHUB_TOKEN does not start the Tests workflow by itself:
+# close and reopen it (or push to it) to run the checks.
+
+on:
+  schedule:
+    # 01:00 Malaysia time = 17:00 UTC the day before
+    - cron: "0 17 30 11 *"       # 1 Dec
+    - cron: "0 17 7,14,21 12 *"  # 8, 15, 22 Dec
+    - cron: "0 17 25-31 12 *"    # daily 26–31 Dec (JAKIM often publishes late)
+    - cron: "0 17 1-4 1 *"       # daily 2–5 Jan
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Year to fetch (default: next year in Nov–Dec, this year in Jan–Oct)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: [public/data/manifest.json]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prayer-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    if: github.event_name != 'push' && github.repository == 'apeqjualsayur/masjid-tv'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPS_INGEST_URL: ${{ secrets.OPS_INGEST_URL }}
+      OPS_INGEST_SECRET: ${{ secrets.OPS_INGEST_SECRET }}
+      HC_PING: ${{ secrets.HC_PING_PRAYER_DATA }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+
+      - name: Which year
+        id: y
+        env:
+          INPUT_YEAR: ${{ github.event.inputs.year }}
+        run: |
+          if [[ "$INPUT_YEAR" =~ ^20[0-9]{2}$ ]]; then year=$INPUT_YEAR
+          else
+            m=$(TZ=Asia/Kuala_Lumpur date +%-m); y=$(TZ=Asia/Kuala_Lumpur date +%Y)
+            if (( m >= 11 )); then year=$((y + 1)); else year=$y; fi
+          fi
+          echo "year=$year" >> "$GITHUB_OUTPUT"
+          echo "Year: $year"
+
+      - name: Fetch every zone
+        id: fetch
+        run: |
+          set +e
+          npm run --silent data:fetch -- --year ${{ steps.y.outputs.year }} | tee fetch.log
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if (( code != 0 && code != 3 )); then exit $code; fi
+
+      - name: Validate
+        id: validate
+        run: |
+          set +e
+          npm run --silent data:validate -- --year ${{ steps.y.outputs.year }} --manifest --summary-file summary.md | tee validate.log
+          code=${PIPESTATUS[0]}
+          echo "pass=$([[ $code == 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          grep '^SUMMARY ' validate.log | sed 's/^SUMMARY //' > summary.json
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the PR
+        if: steps.validate.outputs.pass == 'true'
+        env:
+          YEAR: ${{ steps.y.outputs.year }}
+        run: |
+          set -euo pipefail
+          branch="data/prayer-$YEAR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add public/data/*-"$YEAR".json public/data/manifest.json
+          if git diff --cached --quiet; then echo "Nothing new for $YEAR."; exit 0; fi
+          git commit -q -m "Data waktu solat $YEAR (every JAKIM zone)"
+          git push -f origin "$branch"
+          { echo "Prayer times for **$YEAR**, every JAKIM zone, from api.waktusolat.app. Checked by scripts/validate-prayer-data.ts (days, order of times, duplicates, Hijri, ±20 min against last year)."; echo; cat summary.md; echo; echo "Merge when the Tests checks are green (close and reopen this PR to start them)."; } > pr-body.md
+          num=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$num" ]]; then gh pr edit "$num" --body-file pr-body.md; echo "Updated PR #$num"
+          else gh pr create --base main --head "$branch" --title "Data waktu solat $YEAR" --body-file pr-body.md; fi
+
+      - name: Report to ops-ingest
+        if: always() && env.OPS_INGEST_URL != '' && env.OPS_INGEST_SECRET != ''
+        run: |
+          detail=$(jq -c '. + {merged: false}' summary.json 2>/dev/null || echo '{"error":"no summary"}')
+          ok=$([[ "${{ steps.validate.outputs.pass }}" == "true" ]] && echo true || echo false)
+          curl -fsS -X POST "$OPS_INGEST_URL" -H "content-type: application/json" -H "x-ops-secret: $OPS_INGEST_SECRET" \
+            -d "{\"kind\":\"prayer_data\",\"ok\":$ok,\"detail\":$detail}" >/dev/null || echo "::warning::ops-ingest report failed"
+
+      - name: Ping Healthchecks
+        if: success() && env.HC_PING != ''
+        run: curl -fsS -m 10 --retry 3 "$HC_PING" >/dev/null || true
+
+  merged:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      OPS_INGEST_URL: ${{ secrets.OPS_INGEST_URL }}
+      OPS_INGEST_SECRET: ${{ secrets.OPS_INGEST_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report the newest year as merged
+        if: env.OPS_INGEST_URL != '' && env.OPS_INGEST_SECRET != ''
+        run: |
+          detail=$(jq -c 'to_entries | max_by(.key | tonumber) | {year: (.key | tonumber), zones_ok: .value.zones_ok, zones_total: .value.zones_total, failing: [], merged: true}' public/data/manifest.json)
+          ok=$(echo "$detail" | jq '.zones_ok == .zones_total')
+          curl -fsS -X POST "$OPS_INGEST_URL" -H "content-type: application/json" -H "x-ops-secret: $OPS_INGEST_SECRET" \
+            -d "{\"kind\":\"prayer_data\",\"ok\":$ok,\"detail\":$detail}" >/dev/null || echo "::warning::ops-ingest report failed"

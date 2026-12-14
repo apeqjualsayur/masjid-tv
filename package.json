@@ -13,6 +13,8 @@
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "fetch-year": "tsx scripts/fetch-year.ts",
+    "data:fetch": "tsx scripts/fetch-prayer-data.ts",
+    "data:validate": "tsx scripts/validate-prayer-data.ts",
     "sample-slides": "tsx scripts/make-sample-slides.ts",
     "e2e": "node scripts/e2e.mjs",
     "rls-check": "node --env-file-if-exists=.env.local --import tsx scripts/rls-check.ts",

@@ -52,7 +52,8 @@ If code and spec disagree, the spec wins — or update the spec first, deliberat
 - `npm run lint` — type-check
 - `npm run e2e` — browser acceptance checks for PRD §12 against the built `out/` (run `npm run build` first; see `_specs/03-test-plan.md`)
 - `npm run sample-slides` — regenerate `public/config/sample-slides.json` from `src/templates/samples.ts`
-- `npm run fetch-year -- SGR01 2027` — rebuild the bundled fallback `public/data/{zone}-{year}.json` (re-run when JAKIM publishes a new year)
+- `npm run data:fetch -- --year 2027 [--zones SGR01,WLY01]` — download the bundled fallback `public/data/{zone}-{year}.json` for every JAKIM zone (or the ones named); a zone is written only when all 12 months are published. Then `npm run data:validate -- --year 2027 [--manifest]` (days, order of times, duplicates, Hijri, ±20 min vs last year; `--manifest` writes `public/data/manifest.json`). The `Prayer data` workflow does both every December and opens the PR. `npm run fetch-year -- SGR01 2027` still fetches one zone
+- The service worker does **not** precache `public/data/` (60 zones): each TV fetches its own zone's file(s) at boot (`warmFallback`) and the worker keeps them in the `masjid-tv-data` cache
 
 ## Deployment
 

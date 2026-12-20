@@ -1,9 +1,10 @@
 name: Prayer data
 
 # Next year's prayer times for every JAKIM zone (_specs/90-PRD-maintenance.md §12 M13):
-# fetch (scripts/fetch-prayer-data.ts, api.waktusolat.app) → validate (scripts/validate-prayer-data.ts)
-# → if every zone passes, open or update the PR "Data waktu solat <year>" (files + manifest.json);
-# otherwise commit nothing and list the zones still missing. Merging the PR is the owner's step.
+# fetch (scripts/fetch-prayer-data.ts: api.waktusolat.app, then JAKIM e-Solat for a month it lacks or
+# gets wrong) → validate (scripts/validate-prayer-data.ts) → open or update the PR "Data waktu solat
+# <year>" with the zones that PASS (files + manifest.json), listing the zones that do not; later runs
+# add zones as they appear (owner decision 20 Dec 2026). Merging the PR is the owner's step.
 # On push to main touching public/data/manifest.json it reports the year as merged.
 # Optional secrets (steps are skipped until they exist, M1): OPS_INGEST_URL, OPS_INGEST_SECRET,
 # HC_PING_PRAYER_DATA. Needs repo setting: Actions → General → "Allow GitHub Actions to create and
@@ -83,10 +84,11 @@ jobs:
           code=${PIPESTATUS[0]}
           echo "pass=$([[ $code == 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           grep '^SUMMARY ' validate.log | sed 's/^SUMMARY //' > summary.json
+          echo "any=$(jq -r '.zones_ok > 0' summary.json)" >> "$GITHUB_OUTPUT"
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Open or update the PR
-        if: steps.validate.outputs.pass == 'true'
+      - name: Open or update the PR (zones that pass)
+        if: steps.validate.outputs.any == 'true'
         env:
           YEAR: ${{ steps.y.outputs.year }}
         run: |
@@ -95,11 +97,21 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$branch"
+          # only the zones that passed; a failing zone's file (if one was written) stays out
+          for z in $(jq -r '.failing[]' summary.json); do rm -f "public/data/$z-$YEAR.json"; done
           git add public/data/*-"$YEAR".json public/data/manifest.json
           if git diff --cached --quiet; then echo "Nothing new for $YEAR."; exit 0; fi
-          git commit -q -m "Data waktu solat $YEAR (every JAKIM zone)"
+          ok=$(jq -r '.zones_ok' summary.json); total=$(jq -r '.zones_total' summary.json)
+          git commit -q -m "Data waktu solat $YEAR ($ok/$total zones)"
           git push -f origin "$branch"
-          { echo "Prayer times for **$YEAR**, every JAKIM zone, from api.waktusolat.app. Checked by scripts/validate-prayer-data.ts (days, order of times, duplicates, Hijri, ±20 min against last year)."; echo; cat summary.md; echo; echo "Merge when the Tests checks are green (close and reopen this PR to start them)."; } > pr-body.md
+          {
+            echo "Prayer times for **$YEAR**: **$ok of $total zones** pass, from api.waktusolat.app (JAKIM e-Solat for months it lacks or gets wrong; see the run log). Checked by scripts/validate-prayer-data.ts (days, order of times, duplicates, Hijri, ±20 min against last year)."
+            echo
+            if [[ "$ok" != "$total" ]]; then echo "Zones that do not pass yet are **not** in this PR; later runs add them here (or in a new PR after this one is merged)."; echo; fi
+            cat summary.md
+            echo
+            echo "Merge when the Tests checks are green (close and reopen this PR to start them)."
+          } > pr-body.md
           num=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
           if [[ -n "$num" ]]; then gh pr edit "$num" --body-file pr-body.md; echo "Updated PR #$num"
           else gh pr create --base main --head "$branch" --title "Data waktu solat $YEAR" --body-file pr-body.md; fi

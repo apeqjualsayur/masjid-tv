@@ -54,6 +54,29 @@ interface RawDay {
   [field: string]: unknown;
 }
 
+/** In Malaysia, Imsak is 10 minutes before Subuh (JAKIM). */
+export const IMSAK_BEFORE_SUBUH_MIN = 10;
+
+/**
+ * JAKIM sometimes publishes an Imsak that is not before Subuh: equal to it (PLS01, most of 2027) or a
+ * typo (SBH08, 3 April 2026: 16:54). The strict checks would then drop the whole month, and the TV would
+ * show "Data waktu tidak tersedia" for every day of it. Owner decision (20 Dec 2026, spec 00 §9.2 item 5): only
+ * in that case, Imsak = Subuh − 10 minutes. Imsak is a marker, not a prayer; every other time is used
+ * exactly as published, and every other check stays strict. Returns how many days were repaired.
+ */
+export function repairImsak(days: DayTimes[]): number {
+  let repaired = 0;
+  for (const d of days) {
+    const { imsak, subuh } = d.times;
+    // Only a published time that is not before Subuh. A missing or unreadable Imsak is not repaired.
+    if (typeof subuh !== "number" || !Number.isFinite(subuh) || typeof imsak !== "number" || !Number.isFinite(imsak)) continue;
+    if (imsak < subuh) continue;
+    d.times.imsak = subuh - IMSAK_BEFORE_SUBUH_MIN * 60_000;
+    repaired++;
+  }
+  return repaired;
+}
+
 /** Turn one API month response into MonthData. Throws if it cannot be trusted. */
 export function parseMonthResponse(raw: unknown, zone: string, year: number, month: number, fetchedAt: number): MonthData {
   zone = zone.toUpperCase();
@@ -76,6 +99,9 @@ export function parseMonthResponse(raw: unknown, zone: string, year: number, mon
       }
       return { date: dateKeyOf(year, month, p.day), hijri: String(p.hijri ?? ""), times };
     });
+
+  const repaired = repairImsak(days);
+  if (repaired) log(`${zone} ${year}-${month}: Imsak was not before Subuh on ${repaired} day(s); used Subuh − ${IMSAK_BEFORE_SUBUH_MIN} min.`);
 
   const data: MonthData = { zone, year, month, fetchedAt, days };
   if (!isValidMonth(data, zone, year, month)) {

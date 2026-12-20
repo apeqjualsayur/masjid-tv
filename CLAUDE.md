@@ -41,7 +41,7 @@ If code and spec disagree, the spec wins — or update the spec first, deliberat
 - **No styling in `src/core`**: no React, no CSS, no colours, no DOM. Pure functions that take time/data/config and return values. Everything there is unit-tested.
 - **No prayer logic in themes**: themes only render the `DisplayState` they receive. Never compute current/next/phase/mode/countdown or format times inside a theme.
 - Themes never import from each other. All theme colours come from that theme's token table for the current `phase` (contract §2).
-- Never show guessed prayer times: read order is IndexedDB → bundled fallback → "Data waktu tidak tersedia".
+- Never show guessed prayer times: read order is IndexedDB → bundled fallback → "Data waktu tidak tersedia". The only exception: a published Imsak that is not before Subuh becomes Subuh − 10 min (`repairImsak`, owner decision, `_specs/00-PRD.md` §9.2 item 5). Do not add other repairs without the owner.
 - All time reads go through the single `now()` in `src/core` (clock offset + debug sim/speed).
 
 ## Commands

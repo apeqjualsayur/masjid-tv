@@ -2,7 +2,8 @@
 // prints a per-zone table plus a JSON summary line. Every JAKIM zone is expected: a missing file fails.
 //   npm run data:validate -- --year 2027                   (all 60 zones)
 //   npm run data:validate -- --year 2026 --zones SGR01,WLY01
-//   … --manifest     also writes public/data/manifest.json (only when every zone passes)
+//   … --manifest     also writes public/data/manifest.json with this year's zones_ok / zones_total (also
+//                    when some zones fail: the PR ships the zones that pass; owner decision 20 Dec 2026)
 //   … --summary-file path   writes the Markdown table there (for the PR body)
 // Exit 0 = all pass, 1 = any zone fails.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -47,11 +48,14 @@ console.log(`\nSUMMARY ${JSON.stringify(summary)}`);
 const summaryFile = arg("summary-file");
 if (summaryFile) writeFileSync(summaryFile, table + "\n");
 
-if (process.argv.includes("--manifest") && failing.length === 0) {
+if (process.argv.includes("--manifest") && summary.zones_ok > 0) {
   const path = join(DATA_DIR, "manifest.json");
   const existing = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
-  const manifest = mergeManifest(existing, year, { zones_ok: summary.zones_ok, zones_total: summary.zones_total, generated_at: new Date().toISOString() });
-  writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
+  const before = existing?.[String(year)];
+  // Same counts as before: keep the old date, so a run that found nothing new changes no file.
+  const same = before && before.zones_ok === summary.zones_ok && before.zones_total === summary.zones_total;
+  const entry = { zones_ok: summary.zones_ok, zones_total: summary.zones_total, generated_at: same ? before.generated_at : new Date().toISOString() };
+  writeFileSync(path, JSON.stringify(mergeManifest(existing, year, entry), null, 2) + "\n");
   console.log(`Wrote ${path}`);
 }
 process.exit(failing.length ? 1 : 0);

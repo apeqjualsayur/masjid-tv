@@ -61,6 +61,25 @@ describe("parseMonthResponse", () => {
     expect(() => parseMonthResponse(rawOct(), "WLY01", 2026, 10, 1)).toThrow(/does not match/);
     expect(() => parseMonthResponse({ message: "No data" }, "SGR01", 2026, 10, 1)).toThrow(/No prayers/);
   });
+
+  it("Imsak not before Subuh (as JAKIM published for PLS01 2027, SBH08 3 Apr 2026): Imsak = Subuh − 10 min, logged", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const raw = rawOct();
+    raw.prayers[0].imsak = raw.prayers[0].fajr; // equal
+    raw.prayers[1].imsak = raw.prayers[1].asr; // a typo: in the afternoon
+    const m = parseMonthResponse(raw, "SGR01", 2026, 10, 1);
+    expect(m.days[0].times.imsak).toBe(m.days[0].times.subuh - 10 * 60_000);
+    expect(m.days[1].times.imsak).toBe(m.days[1].times.subuh - 10 * 60_000);
+    expect(m.days[2]).toEqual(OCT.days[2]); // other days untouched
+    expect(m.days[0].times.zohor).toBe(OCT.days[0].times.zohor); // only Imsak changes
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Imsak was not before Subuh on 2 day(s)"));
+  });
+
+  it("every other wrong time still rejects the month (no repair beyond Imsak)", () => {
+    const maghribMorning = rawOct(); // waktusolat.app's WLY02 20 May 2027: Maghrib 06:28
+    maghribMorning.prayers[19].maghrib = maghribMorning.prayers[19].fajr + 30 * 60;
+    expect(() => parseMonthResponse(maghribMorning, "SGR01", 2026, 10, 1)).toThrow(/validation/);
+  });
 });
 
 describe("fetchMonth", () => {

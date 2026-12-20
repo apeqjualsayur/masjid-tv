@@ -114,9 +114,10 @@ Switching theme must not change content. Theme is per screen.
 
 ### 9.2 Offline strategy (non-negotiable)
 1. On boot and daily at 00:10, fetch **current + next month**; store in IndexedDB keyed `zone:YYYY-MM`.
-2. Bundle a **12-month fallback** JSON per pilot zone at build time (`scripts/fetch-year.ts` → `public/data/{zone}-{year}.json`).
+2. Bundle a **12-month fallback** JSON for **every JAKIM zone** at build time (`scripts/fetch-prayer-data.ts` → `public/data/{zone}-{year}.json`; yearly workflow, spec 90 §12). The build script takes a month from JAKIM's own e-Solat when api.waktusolat.app lacks it or fails the checks (both give identical times; the TVs keep using the API live). The service worker does not precache these files; each TV keeps its own zone's.
 3. Read order: IndexedDB → bundled fallback → show "Data waktu tidak tersedia" (never show wrong times).
 4. Fonts self-hosted (bundled at build), service worker caches app shell, fonts, data, posters.
+5. **The one exception to "as published" (owner decision, 20 Dec 2026):** when a published **Imsak is not before Subuh** (JAKIM publishes Imsak = Subuh for PLS01 on most days of 2027, and had a 16:54 Imsak for SBH08 on 3 Apr 2026), Imsak = **Subuh − 10 minutes**, logged (`repairImsak`, `src/data/api.ts`). Imsak is a marker, not a prayer; without this the strict checks drop the whole month. A missing or unreadable Imsak, and every other wrong time, still rejects the month.
 
 ### 9.3 Clock accuracy
 - On each successful `/chrono` call compute `offset = serverTime − Date.now()`; persist; apply everywhere via a single `now()` function.

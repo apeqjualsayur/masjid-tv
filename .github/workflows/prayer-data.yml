@@ -88,6 +88,7 @@ jobs:
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or update the PR (zones that pass)
+        id: pr
         if: steps.validate.outputs.any == 'true'
         env:
           YEAR: ${{ steps.y.outputs.year }}
@@ -100,7 +101,8 @@ jobs:
           # only the zones that passed; a failing zone's file (if one was written) stays out
           for z in $(jq -r '.failing[]' summary.json); do rm -f "public/data/$z-$YEAR.json"; done
           git add public/data/*-"$YEAR".json public/data/manifest.json
-          if git diff --cached --quiet; then echo "Nothing new for $YEAR."; exit 0; fi
+          # Nothing new = main already holds every passing file (and the manifest): already merged.
+          if git diff --cached --quiet; then echo "Nothing new for $YEAR."; echo "unchanged=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           ok=$(jq -r '.zones_ok' summary.json); total=$(jq -r '.zones_total' summary.json)
           git commit -q -m "Data waktu solat $YEAR ($ok/$total zones)"
           git push -f origin "$branch"
@@ -119,7 +121,9 @@ jobs:
       - name: Report to ops-ingest
         if: always() && env.OPS_INGEST_URL != '' && env.OPS_INGEST_SECRET != ''
         run: |
-          detail=$(jq -c '. + {merged: false}' summary.json 2>/dev/null || echo '{"error":"no summary"}')
+          # merged = every zone passes and main already has them all (the PR step found nothing new)
+          merged=$([[ "${{ steps.validate.outputs.pass }}" == "true" && "${{ steps.pr.outputs.unchanged }}" == "true" ]] && echo true || echo false)
+          detail=$(jq -c --argjson m "$merged" '. + {merged: $m}' summary.json 2>/dev/null || echo '{"error":"no summary"}')
           ok=$([[ "${{ steps.validate.outputs.pass }}" == "true" ]] && echo true || echo false)
           curl -fsS -X POST "$OPS_INGEST_URL" -H "content-type: application/json" -H "x-ops-secret: $OPS_INGEST_SECRET" \
             -d "{\"kind\":\"prayer_data\",\"ok\":$ok,\"detail\":$detail}" >/dev/null || echo "::warning::ops-ingest report failed"

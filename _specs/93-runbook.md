@@ -10,7 +10,7 @@
 The drill proves a backup can really be opened and restored. It restores into a **temporary new Supabase project**, never into production, then deletes it.
 
 ### 1.1 One-time setup on your PC
-1. `age` is already installed (Step 0 / B2). Check: `age --version`.
+1. `age` is already installed (Step 0 / B2). Check: `age --version` shows v1.3 or newer; the key is a post-quantum one (`age1pq1…`), which older versions cannot read.
 2. Install the PostgreSQL tools: `winget install PostgreSQL.PostgreSQL.17`. When the installer asks, untick everything except **Command Line Tools**. Then add `C:\Program Files\PostgreSQL\17\bin` to PATH (Start → "Edit the system environment variables" → Environment Variables → Path → New), and open a new PowerShell. Check: `psql --version`.
 3. The project already has `npm run restore-check` (run it from the `masjid-tv` folder).
 

@@ -102,9 +102,16 @@ jobs:
       - name: Install pg_dump 17, age and rclone
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-common age rclone >/dev/null
+          sudo apt-get install -y -qq postgresql-common rclone >/dev/null
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
           sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          # age from the official release, not apt: Ubuntu's age is too old for post-quantum
+          # (age1pq1…) recipients. Pinned + checksum-checked.
+          AGE_VER=v1.4.0
+          AGE_SHA=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+          curl -fsSL -o /tmp/age.tgz "https://github.com/FiloSottile/age/releases/download/$AGE_VER/age-$AGE_VER-linux-amd64.tar.gz"
+          echo "$AGE_SHA  /tmp/age.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/age.tgz -C /usr/local/bin --strip-components=1 age/age age/age-plugin-pq
           echo "$(/usr/lib/postgresql/17/bin/pg_dump --version) · age $(age --version) · $(rclone version | head -1) · supabase $(supabase --version)"
 
       - name: Dump the database and encrypt

@@ -353,6 +353,7 @@ async function run(orgIds: string[]) {
   await fullscreenFeedbackChecks(A, B, P, orgA, orgB, tvSecret, screenA);
   await soundChecks(A, B, tvSecret, screenA);
   await enhancementChecks(A, B, P, orgA, orgB, tvSecret, orgIds);
+  await opsChecks(A, P);
   const iq =await A.db.from("org_settings").update({ iqamah_min: { subuh: 10, zohor: 10, asar: 10, maghrib: 9, isyak: 10 } }).eq("org_id", orgA).select("org_id");
   report(!iq.error && (iq.data ?? []).length === 1, "A updates org A's iqamah minutes", fmt(iq.error));
   const b3 = await anon.rpc("screen_bundle", { p_secret: tvSecret, p_since: v1 });
@@ -658,6 +659,41 @@ async function enhancementChecks(A: TestUser, B: TestUser, P: TestUser, orgA: st
   const fill = await A.db.from("petugas").insert(Array.from({ length: 38 }, (_, i) => ({ org_id: orgA, name: `[RLS] Petugas ${i + 3}`, roles: ["imam"], sort_order: i + 3 }))).select("id");
   report(!fill.error && (fill.data ?? []).length === 38, "A adds petugas up to 40 in org A", fill.error ? fmt(fill.error) : `${(fill.data ?? []).length} added`);
   expectFail("the 41st petugas is rejected (petugas_full)", await A.db.from("petugas").insert({ org_id: orgA, name: "[RLS] Petugas 41", roles: ["imam"] }).select("id"), "petugas_full");
+}
+
+// Ops (migration 0015, _specs/90-PRD-maintenance.md §10). Read-only or rejected calls only: nothing
+// here writes to the ops tables (ops_update_settings is only called with a key it must refuse).
+async function opsChecks(A: TestUser, P: TestUser) {
+  console.log("\nOps (migration 0015)");
+  const own = await P.db.rpc("platform_ops");
+  if (own.error?.code === "PGRST202") {
+    report(false, "migration 0015 (ops) is applied", "platform_ops not found — apply supabase/migrations/0015_ops.sql first");
+    return;
+  }
+  const keys = Object.keys((own.data as Record<string, unknown> | null) ?? {});
+  report(!own.error && ["backups", "screens", "tasks"].every((k) => keys.includes(k)), "P (platform owner) platform_ops → JSON with backups, screens, tasks",
+    own.error ? fmt(own.error) : `keys: ${keys.join(", ")}`);
+  expectFail("A (not a platform owner) platform_ops → not_allowed", await A.db.rpc("platform_ops"), "not_allowed");
+  expectFail("anon cannot execute platform_ops", await anon.rpc("platform_ops"), "42501");
+
+  const denied = "42501";
+  const writers: [string, Record<string, unknown>][] = [
+    ["ops_ingest", { p_kind: "rls_check", p_ok: true, p_detail: {} }],
+    ["ops_scan_screens", {}],
+    ["ops_report", {}],
+    ["ops_mark_alert", { p_key: "rls_check", p_level: "warn" }],
+  ];
+  for (const [fn, args] of writers) {
+    expectFail(`anon cannot execute ${fn}`, await anon.rpc(fn, args), denied);
+    expectFail(`a signed-in non-owner (A) cannot execute ${fn}`, await A.db.rpc(fn, args), denied);
+  }
+  expectFail("A cannot mark an ops task done (ops_mark_task → not_allowed)", await A.db.rpc("ops_mark_task", { p_key: "restore_drill" }), "not_allowed");
+  expectFail("A cannot change ops settings (ops_update_settings → not_allowed)", await A.db.rpc("ops_update_settings", { p: { notes: "x" } }), "not_allowed");
+  expectFail("ops_update_settings rejects an unknown key (bad_key)", await P.db.rpc("ops_update_settings", { p: { hacked: 1 } }), "bad_key");
+  for (const t of ["ops_settings", "ops_events", "ops_status", "ops_screen_outages", "ops_alerts", "ops_tasks"]) {
+    expectNoRows(`A cannot read ${t} directly`, await A.db.from(t).select("*").limit(1));
+  }
+  expectNoRows("anon cannot read ops_settings directly", await anon.from("ops_settings").select("*").limit(1));
 }
 
 // Usage monitoring (migration 0008, _specs/30-PRD-usage.md §10.1). Runs after the screen above

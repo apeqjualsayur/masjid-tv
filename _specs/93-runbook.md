@@ -67,7 +67,9 @@ Keep every value in your password manager under **Masjid View / Ops**.
 | `project_url` | Supabase Vault | the cron jobs | Changes only if the project changes |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Cloudflare Pages → Settings → Variables | the website build | Public by design; after a change, retry the latest deployment |
 | `BACKUP_PASSPHRASE` | GitHub secret | the **old** weekly backup (until Dec 2026) | Keep in the password manager until 90 days after the last old backup, then delete the secret |
-| Later (M1/M3/M4): `OPS_INGEST_URL`, `OPS_INGEST_SECRET`, `HC_PING_*`, `TELEGRAM_BOT_TOKEN`, `SENTRY_*` | GitHub / Supabase secrets | ops | Added with those steps |
+| `OPS_INGEST_SECRET` | Supabase function secret **and** GitHub secret (same value) | ops-ingest (receives reports from backup.yml, prayer-data.yml) | Quarterly: new value (`node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`) in both places at once |
+| `OPS_INGEST_URL` | GitHub secret | backup.yml, prayer-data.yml | Not secret: `https://fiensjdqyitikskblagy.supabase.co/functions/v1/ops-ingest` |
+| Later (M3/M4/Step U): `HC_PING_*`, `TELEGRAM_BOT_TOKEN`, `SENTRY_*` | GitHub / Supabase secrets | ops | Added with those steps |
 
 Quarterly (spec §13): rotate `CRON_SECRET` and `OPS_INGEST_SECRET`; check the free-tier limits still hold.
 

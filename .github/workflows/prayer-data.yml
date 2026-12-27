@@ -97,9 +97,23 @@ jobs:
           branch="data/prayer-$YEAR"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C "$branch"
+          # The PR always starts from main (a manual run from another branch must not carry that
+          # branch's commits into the data PR): park the new files, reset, switch, put them back.
+          git fetch -q origin main
+          new=$(mktemp -d)
+          cp public/data/*-"$YEAR".json public/data/manifest.json "$new"/
+          git reset -q --hard
+          git switch -C "$branch" origin/main
+          cp "$new"/* public/data/
           # only the zones that passed; a failing zone's file (if one was written) stays out
-          for z in $(jq -r '.failing[]' summary.json); do rm -f "public/data/$z-$YEAR.json"; done
+          for z in $(jq -r '.failing[]' summary.json); do git checkout -q origin/main -- "public/data/$z-$YEAR.json" 2>/dev/null || rm -f "public/data/$z-$YEAR.json"; done
+          # A file whose only change is a timestamp (fetchedAt / generated_at) is not new: keep main's copy
+          for f in public/data/*-"$YEAR".json public/data/manifest.json; do
+            if git cat-file -e "origin/main:$f" 2>/dev/null && node -e '
+              const fs = require("fs"), strip = (s) => JSON.stringify(JSON.parse(s), (k, v) => (k === "fetchedAt" || k === "generated_at" ? undefined : v));
+              process.exit(strip(fs.readFileSync(0, "utf8")) === strip(fs.readFileSync(process.argv[1], "utf8")) ? 0 : 1);
+            ' "$f" < <(git show "origin/main:$f"); then git checkout -q origin/main -- "$f"; fi
+          done
           git add public/data/*-"$YEAR".json public/data/manifest.json
           # Nothing new = main already holds every passing file (and the manifest): already merged.
           if git diff --cached --quiet; then echo "Nothing new for $YEAR."; echo "unchanged=true" >> "$GITHUB_OUTPUT"; exit 0; fi

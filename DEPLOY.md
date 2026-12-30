@@ -205,4 +205,4 @@ The Supabase Edge Function `notify` (`supabase/functions/notify/`) e-mails the p
 - Cloudflare Pages: preset None, build `npm run build`, output `out`, `NODE_VERSION=24` (also pinned in `.node-version`).
 - `public/_headers` sets `no-cache` on `sw.js`, `/config/*`, `/data/*` and long-term caching on `/_next/static/*`.
 - No secrets or server-side code. The browser calls `api.waktusolat.app` directly (CORS allowed).
-- CI: `.github/workflows/test.yml`: `test` job (lint, unit tests, build) on every push/PR; `e2e` job on `main` and manual dispatch, uploads `e2e-output/`.
+- CI: `.github/workflows/ci.yml`: `test` job (lint, unit tests) and `build` job on every PR and push to `main` (required checks `ci / test`, `ci / build`); `e2e` job on `main` and manual dispatch, uploads `e2e-output/`.

@@ -55,9 +55,16 @@ If code and spec disagree, the spec wins — or update the spec first, deliberat
 - `npm run data:fetch -- --year 2027 [--zones SGR01,WLY01]` — download the bundled fallback `public/data/{zone}-{year}.json` for every JAKIM zone (or the ones named); a zone is written only when all 12 months are published. Then `npm run data:validate -- --year 2027 [--manifest]` (days, order of times, duplicates, Hijri, ±20 min vs last year; `--manifest` writes `public/data/manifest.json`). The `Prayer data` workflow does both every December and opens the PR. `npm run fetch-year -- SGR01 2027` still fetches one zone
 - The service worker does **not** precache `public/data/` (60 zones): each TV fetches its own zone's file(s) at boot (`warmFallback`) and the worker keeps them in the `masjid-tv-data` cache
 
+## Git workflow
+
+- Always work on a branch: `feat/<short-name>` for features, `fix/<short-name>` for fixes. Branch from an up-to-date `origin/main`.
+- Commit with clear messages (what changed and why, in plain words), push the branch, and open a PR with `gh pr create`. The PR body ends with a **"How to check"** list: the steps the owner follows on the Cloudflare preview (`/tv/?local=1`, `/admin`, or whatever the change touches).
+- Never push to `main` directly; `main` is protected and needs the `ci / test` and `ci / build` checks. The owner merges. Admin bypass is for emergency hotfixes only, and the PR text says so.
+- Never apply database migrations from CI or a workflow. Migrations stay manual: dev first, then prod after a backup.
+
 ## Deployment
 
-Cloudflare Pages (static, preset None, build `npm run build`, output `out`, `NODE_VERSION=24`). Non-coder guide: `DEPLOY.md`. CI: `.github/workflows/test.yml`.
+Cloudflare Pages (static, preset None, build `npm run build`, output `out`, `NODE_VERSION=24`). Non-coder guide: `DEPLOY.md`. CI: `.github/workflows/ci.yml` (checks `ci / test`, `ci / build`; browser checks on `main`). Dependency PRs: `.github/dependabot.yml`.
 
 - Production: https://masjidview.my/tv/ and https://masjidview.my/admin/ (custom domain on Cloudflare Pages project `masjid-tv-6d8`, also at https://masjid-tv-6d8.pages.dev; deploys from `main`)
 - Cloudflare Pages build variables (Plaintext, Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable key), `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (Google's own sign-in button, src/admin/google-signin.ts; unset = redirect sign-in). Baked in at build time: retry the deployment after changing them. Never the secret key.

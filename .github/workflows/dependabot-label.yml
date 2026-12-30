@@ -1,0 +1,26 @@
+name: dependabot-label
+
+# Adds the "major" label to Dependabot PRs that bump a major version (.github/dependabot.yml).
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      - name: Label major updates
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh label create major --repo "$GITHUB_REPOSITORY" --color B60205 --description "Major version update: review the changelog" 2>/dev/null || true
+          gh pr edit "$PR" --add-label major

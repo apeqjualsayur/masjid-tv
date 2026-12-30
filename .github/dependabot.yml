@@ -1,0 +1,46 @@
+# Dependency updates (_specs/90-PRD-maintenance.md §8 M5).
+# npm: one grouped minor+patch PR a week; each major is its own PR, labelled "major" by
+# .github/workflows/dependabot-label.yml (Dependabot cannot label by update type itself).
+# Merge a grouped PR when CI is green and the Cloudflare preview's /tv?local=1 and /admin open.
+# For a major PR, ask Claude Code to review it and read the changelog first.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kuala_Lumpur
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: deps
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Asia/Kuala_Lumpur
+    labels: [dependencies]
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # A merged Gradle PR reaches TVs only after a new tv-v* tag (android-tv.yml).
+  - package-ecosystem: gradle
+    directory: /android-tv
+    schedule:
+      interval: monthly
+      timezone: Asia/Kuala_Lumpur
+    labels: [dependencies]
+    commit-message:
+      prefix: deps(android)
+    groups:
+      gradle:
+        patterns: ["*"]

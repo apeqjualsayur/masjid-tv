@@ -74,8 +74,14 @@ Project rules for the coding agent (Antigravity / Gemini, Claude Code, Cursor, C
 3. Write/update Vitest tests for any logic in `src/core`, `src/data`, `src/templates`.
 4. Before saying "done", run `npm test` and `npm run build`. Both must pass. Paste the summary lines.
 5. Finish with a plain-English summary for a non-coder: what changed, how to check it (exact URL to open), anything still open.
-6. Push finished work (tests + build passing) to `main`: approved by the owner on 2026-10-19, and Cloudflare Pages deploys it. Do **not** apply migrations to a remote database, deploy anywhere else, or delete folders unless asked.
+6. Push finished work (tests + build passing) as a PR, following **Git workflow** below; the owner merges it and Cloudflare Pages deploys `main`. Do **not** apply migrations to a remote database, deploy anywhere else, or delete folders unless asked.
 7. No new npm dependencies without saying why in the plan.
+
+## Git workflow
+- Always work on a branch: `feat/<short-name>` or `fix/<short-name>`, from an up-to-date `origin/main`.
+- Commit with clear messages, push the branch, and open a PR with `gh pr create`. The PR body ends with a **"How to check"** list (what to open on the Cloudflare preview).
+- Never push to `main` directly: it is protected and needs the `ci / test` and `ci / build` checks. The owner merges; admin bypass is for emergency hotfixes only, noted in the PR.
+- Never apply database migrations from CI or a workflow. Migrations stay manual: dev first, then prod after a backup.
 
 ## Debug URL params (only with `?debug=1` or on localhost)
 `sim=2026-10-17T13:04:30` · `speed=10` · `theme=alam|serambi|tenang|falak|garis|kerawang|seterusnya` · `layout=full|bottom|side|poster` (unknown values fall back to tenang / full) · `slide=<any of the 15 template keys>|poster|poster-landscape`, or a sample variant: `kuliah-berulang`, `kuliah-berulang-batal|-tangguh|-siri|-tetap` (recurring kuliah dated around Isnin 30 Nov 2026), `senarai_ajk-1|-5|-6|-hubungan` (AJK with 1/5/6 members; all 10 with contacts), `jadual_kuliah-5|-minggu|-berulang` (local mode uses the sample kuliah in `src/templates/samples.ts`) · `mode=azan|iqamah|solat|khutbah` · `day=fri` · `lite=1` · `local=1` (use screen.json instead of Supabase) · `sound=1` (sound on) · `soundAzan=off|beep|chime|alarm|hayya` · `soundIqamah=off|beep|chime|alarm|hayya` · `vol=0..100` · `mute=1` (sound off). The sound params are never honoured with `?demo=1`.

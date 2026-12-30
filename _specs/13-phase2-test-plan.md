@@ -11,7 +11,7 @@ Maps every acceptance criterion in `10-PRD-phase2.md` §12 to a check. **A** = a
 | Browser checks (Phase 1, PRD 12.x) | `npm run e2e` | TV in real Chrome: modes, Friday, offline 48 h, clock offset, 3 themes × 3 layouts | 2026-10-23: see run log |
 | Type check + build | `npm run lint && npm run build` | whole app compiles; static export + service worker | 2026-10-23: see run log |
 
-`rls-check` needs `.env.local` with the dev URL, the anon key and the service-role key (local only, never committed). GitHub Actions runs unit tests + build on every push and the browser checks on `main` (`.github/workflows/test.yml`).
+`rls-check` needs `.env.local` with the dev URL, the anon key and the service-role key (local only, never committed). GitHub Actions runs unit tests + build on every PR and push to `main`, and the browser checks on `main` (`.github/workflows/ci.yml`).
 
 ## Criteria
 

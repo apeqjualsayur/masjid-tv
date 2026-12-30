@@ -1,13 +1,20 @@
-name: Tests
+name: ci
 
+# Branch protection on main requires the checks "ci / test" and "ci / build" (_specs/90-PRD-maintenance.md §8).
+# Renaming a job here renames its check: update the branch rule in GitHub at the same time.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
-    name: Type check, unit tests, build
+    name: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,6 +28,18 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
       - name: "Production build (same command as Cloudflare Pages, one retry: next/font downloads from Google Fonts sometimes fail on the runner)"
         run: |
           npm run build || { echo "::warning::Build failed (often a Google Fonts download from the runner); retrying once in 30 s"; sleep 30; npm run build; }
@@ -41,7 +60,7 @@ jobs:
     name: Browser acceptance checks (PRD 12)
     # Uses real Chrome and the live prayer-time API, so only on main and on demand.
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,8 +68,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      # scripts/e2e.mjs uses only Node built-ins, so no npm ci; the site comes from the test job.
-      - name: The build from the test job
+      # scripts/e2e.mjs uses only Node built-ins, so no npm ci; the site comes from the build job.
+      - name: The build from the build job
         uses: actions/download-artifact@v4
         with:
           name: site

@@ -1,6 +1,7 @@
 "use client";
 // Any render error: show a calm message and reload after 30 s (PRD section 11).
 import { Component, type ReactNode } from "react";
+import { captureError } from "@/lib/monitoring";
 
 export const ERROR_RELOAD_MS = 30_000;
 
@@ -14,6 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
 
   componentDidCatch(error: Error) {
     console.error("[masjid-tv] display crashed; reloading in 30 s", error);
+    captureError(error);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => window.location.reload(), ERROR_RELOAD_MS);
   }

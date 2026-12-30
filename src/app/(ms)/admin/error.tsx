@@ -6,12 +6,14 @@ import { useEffect } from "react";
 import { useT } from "@/admin/i18n";
 import { logError } from "@/admin/log";
 import { ROUTES } from "@/admin/routing";
+import { captureError } from "@/lib/monitoring";
 import { LogoMark } from "@/admin/shell/icons";
 
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { t } = useT();
   useEffect(() => {
     logError({ where: "admin.errorBoundary", digest: error.digest }, error);
+    captureError(error);
   }, [error]);
   return (
     <div role="alert" className="flex min-h-full flex-col items-center justify-center gap-4 p-8 text-center">

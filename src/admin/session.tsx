@@ -3,6 +3,7 @@
 // After every sign-in (and on each app load) pending invitations are accepted (PRD §4.1).
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { initMonitoring, setMonitoringContext } from "@/lib/monitoring";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 import { LangProvider, readSavedLang, useT, type Lang } from "./i18n";
 import { logError } from "./log";
@@ -135,6 +136,7 @@ function SessionInner({ children, langRef }: { children: ReactNode; langRef: { c
   }, [session, langRef]);
 
   const current = useMemo(() => orgs.find((o) => o.orgId === currentId) ?? null, [orgs, currentId]);
+  useEffect(() => setMonitoringContext({ org_id: current?.orgId ?? "" }), [current?.orgId]);
   const value = useMemo<AdminSession>(
     () => ({
       status,
@@ -159,6 +161,8 @@ function SessionInner({ children, langRef }: { children: ReactNode; langRef: { c
 /** Language + session for every admin page. */
 export function AdminProviders({ children }: { children: ReactNode }) {
   const langRef = useRef<(l: Lang) => void>(() => {});
+  // Sentry (errors only; nothing without NEXT_PUBLIC_SENTRY_DSN).
+  useEffect(() => initMonitoring("admin"), []);
   // Errors the error boundary cannot catch (async code, event handlers): logged with context.
   useEffect(() => {
     const onError = (e: ErrorEvent) => logError({ where: "window.error", source: e.filename ? e.filename.split("/").pop() : undefined, line: e.lineno }, e.error ?? e.message);

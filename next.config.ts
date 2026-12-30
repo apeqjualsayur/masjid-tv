@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  // Browser source maps only when they are uploaded to Sentry; scripts/sentry-sourcemaps.ts deletes
+  // every .map from out/ right after, so they are never deployed (_specs/90-PRD-maintenance.md §6).
+  productionBrowserSourceMaps: Boolean(process.env.SENTRY_AUTH_TOKEN),
   env: { NEXT_PUBLIC_APP_VERSION: version },
 };
 

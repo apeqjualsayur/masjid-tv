@@ -69,7 +69,12 @@ Keep every value in your password manager under **Masjid View / Ops**.
 | `BACKUP_PASSPHRASE` | GitHub secret | the **old** weekly backup (until Dec 2026) | Keep in the password manager until 90 days after the last old backup, then delete the secret |
 | `OPS_INGEST_SECRET` | Supabase function secret **and** GitHub secret (same value) | ops-ingest (receives reports from backup.yml, prayer-data.yml) | Quarterly: new value (`node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`) in both places at once |
 | `OPS_INGEST_URL` | GitHub secret | backup.yml, prayer-data.yml | Not secret: `https://fiensjdqyitikskblagy.supabase.co/functions/v1/ops-ingest` |
-| Later (M3/M4/Step U): `HC_PING_*`, `TELEGRAM_BOT_TOKEN`, `SENTRY_*` | GitHub / Supabase secrets | ops | Added with those steps |
+| `TELEGRAM_BOT_TOKEN` | Supabase function secret | ops-watch | Full BotFather token (`123:AA…`, no `bot` prefix). `/revoke` in BotFather if it leaks. The chat id is `ops_settings.telegram_chat_id` (your own id from `getUpdates`, not the bot's) |
+| `NEXT_PUBLIC_SENTRY_DSN` | Cloudflare Pages build variable (Plaintext, Production + Preview) | web (src/lib/monitoring.ts) | Public by design. Unset = no error tracking. Retry the deployment after changing it |
+| `SENTRY_AUTH_TOKEN` | Cloudflare Pages build variable (**Secret**, Production + Preview) | scripts/sentry-sourcemaps.ts | Sentry org token, source-map upload only. Unset = build works, stack traces stay minified. `.map` files are always deleted from `out/` |
+| `SENTRY_ORG`, `SENTRY_PROJECT` | Cloudflare Pages build variables (Plaintext) | scripts/sentry-sourcemaps.ts | `afiq-syazwan-razizad`, `masjidview-web` |
+| `SENTRY_API_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_API_BASE` | Supabase function secrets | ops-watch (hourly issue count) | Personal token, scopes `event:read` + `project:read` only. The org is in the EU region: `SENTRY_API_BASE` = `https://de.sentry.io` |
+| Later (Step U): `HC_PING_*` | GitHub / Supabase secrets | ops | Added with that step |
 
 Quarterly (spec §13): rotate `CRON_SECRET` and `OPS_INGEST_SECRET`; check the free-tier limits still hold.
 

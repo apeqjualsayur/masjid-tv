@@ -61,4 +61,5 @@ Cloudflare Pages (static, preset None, build `npm run build`, output `out`, `NOD
 
 - Production: https://masjidview.my/tv/ and https://masjidview.my/admin/ (custom domain on Cloudflare Pages project `masjid-tv-6d8`, also at https://masjid-tv-6d8.pages.dev; deploys from `main`)
 - Cloudflare Pages build variables (Plaintext, Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable key), `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (Google's own sign-in button, src/admin/google-signin.ts; unset = redirect sign-in). Baked in at build time: retry the deployment after changing them. Never the secret key.
+- Sentry (errors only, `src/lib/monitoring.ts`, `_specs/90-PRD-maintenance.md` §6): `NEXT_PUBLIC_SENTRY_DSN` (Plaintext) turns it on; `SENTRY_AUTH_TOKEN` (Secret) + `SENTRY_ORG` + `SENTRY_PROJECT` let `scripts/sentry-sourcemaps.ts` upload source maps during `npm run build`. Every `.map` is deleted from `out/` either way. Off on localhost unless `NEXT_PUBLIC_SENTRY_DEV=1`
 - Repository: https://github.com/apeqjualsayur/masjid-tv

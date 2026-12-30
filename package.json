@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "tsx scripts/build-seo.ts && next dev -p 3100",
-    "build": "tsx scripts/build-seo.ts && next build && tsx scripts/build-sw.ts",
+    "build": "tsx scripts/build-seo.ts && next build && tsx scripts/sentry-sourcemaps.ts && tsx scripts/build-sw.ts",
     "seo-files": "tsx scripts/build-seo.ts",
     "new-article": "tsx scripts/new-article.ts",
     "publish-article": "tsx scripts/publish-article.ts",
@@ -31,6 +31,7 @@
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/sortable": "10.0.0",
     "@dnd-kit/utilities": "3.2.2",
+    "@sentry/browser": "^11.30.0",
     "@supabase/supabase-js": "^2.118.0",
     "next": "^16.4.2",
     "qrcode-generator": "2.0.4",
@@ -38,6 +39,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@sentry/cli": "^4.9.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",

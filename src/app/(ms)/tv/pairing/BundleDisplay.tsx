@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { nowMs } from "@/core";
 import { bundleIntervalAt, bundleSlides, createFallbackLoader, createPrayerData, idbBundleStore, idbMonthStore, referencedMedia, startBundleSync, type BundleState } from "@/data";
+import { setMonitoringContext } from "@/lib/monitoring";
 import { getTvSupabase } from "@/lib/supabase";
 import { bundleToScreenConfig } from "../bundle-config";
 import { tvAppVersion } from "../shell";
@@ -45,6 +46,7 @@ export function BundleDisplay({ secret, onRevoked }: { secret: string; onRevoked
       store: idbBundleStore(),
       onState: (s) => {
         zone.current = s.bundle?.org.zone ?? zone.current;
+        if (s.bundle) setMonitoringContext({ screen_id: s.bundle.screen.id, zone: s.bundle.org.zone });
         setSt(s);
       },
       // 60 s by day, 120 s from Isyak + 30 min to Subuh − 30 min. nowMs() follows ?sim= on debug TVs.

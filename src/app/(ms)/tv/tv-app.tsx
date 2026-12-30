@@ -52,7 +52,9 @@ import { ScreenHint } from "./ScreenHint";
 import { setTvQuiet } from "./screen-mode";
 import { SoundLayer } from "./sound";
 import { Stage } from "./stage";
-import { tvAppVersion, useShellHeartbeat } from "./shell";
+import { currentShell, tvAppVersion, useShellHeartbeat } from "./shell";
+import { initMonitoring, setMonitoringContext } from "@/lib/monitoring";
+import { shellTag } from "@/lib/monitoring-core";
 import { useOnline, useServiceWorker } from "./status";
 import { PairingFlow } from "./pairing/PairingFlow";
 import { supabaseConfigured } from "@/lib/supabase";
@@ -102,6 +104,8 @@ export function TvRoot() {
   useDailyReload(() => setGeneration((g) => g + 1));
   // Inside the Android TV app: "still alive" every 30 s (no beat for 3 min → the app reloads the page).
   useShellHeartbeat();
+  // Sentry (errors only; nothing without NEXT_PUBLIC_SENTRY_DSN). Screen/zone/theme tags follow below.
+  useEffect(() => initMonitoring("tv", { shell: shellTag(currentShell()?.version) }), []);
   const screen = mode === "demo" ? <DemoApp /> : mode === "local" ? <TvApp /> : mode === "paired" ? <PairingFlow /> : <div className="h-full bg-black" />;
   return (
     <ErrorBoundary>
@@ -298,6 +302,7 @@ function Display({ boot, dataVersion }: { boot: Boot; dataVersion: number }) {
   const pick = pickSlide(configuredLayout, overrides.slide, boot.slides, at, config.clock24h, templateCtx);
   const layout = pick.layout;
   const masjid = { fullName: config.masjid.fullName, shortName: config.masjid.shortName, logoUrl: config.masjid.logo };
+  useEffect(() => setMonitoringContext({ theme: theme.id, layout, zone: config.zone }), [theme.id, layout, config.zone]);
 
   const meta: DebugMeta = {
     zone: config.zone,
@@ -380,8 +385,21 @@ function Display({ boot, dataVersion }: { boot: Boot; dataVersion: number }) {
 }
 
 function DebugOverlay({ meta }: { meta: DebugMeta }) {
+  // localhost only: throws a test error for Sentry (M4 check; needs NEXT_PUBLIC_SENTRY_DEV=1).
+  const local = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   return (
     <div className="absolute inset-x-0 bottom-0 bg-black/80 px-8 py-4 font-jakarta text-white">
+      {local && (
+        <button
+          type="button"
+          onClick={() => {
+            throw new Error(`Uji ralat Sentry (${new Date().toISOString()})`);
+          }}
+          className="mb-3 rounded-xl bg-red-600 px-5 py-2 text-[20px] font-bold"
+        >
+          Uji ralat
+        </button>
+      )}
       <MetaFooter meta={meta} />
     </div>
   );

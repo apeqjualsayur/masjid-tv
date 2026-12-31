@@ -25,7 +25,8 @@ async function fetchOk(url: string): Promise<Response> {
 /** Text lines of a PDF (items on the same baseline joined, top to bottom). */
 async function pdfLines(data: Uint8Array): Promise<string[]> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const doc = await pdfjs.getDocument({ data, isEvalSupported: false, useSystemFonts: true, verbosity: 0 }).promise;
+  const task = pdfjs.getDocument({ data, useSystemFonts: true, verbosity: 0 });
+  const doc = await task.promise;
   const lines: string[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const content = await (await doc.getPage(i)).getTextContent();
@@ -47,7 +48,7 @@ async function pdfLines(data: Uint8Array): Promise<string[]> {
       lines.push(line);
     }
   }
-  await doc.destroy();
+  await task.destroy();
   return lines;
 }
 

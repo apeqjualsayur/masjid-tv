@@ -95,7 +95,7 @@ jobs:
           if [[ "$AGE_PUB" != age1* ]]; then echo "::error::BACKUP_AGE_PUBLIC_KEY must be the public key (starts with age1), never the private key."; exit 1; fi
 
       - name: Install the Supabase CLI (pinned)
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: 2.122.1
 

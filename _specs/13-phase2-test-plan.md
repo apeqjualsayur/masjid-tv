@@ -8,7 +8,7 @@ Maps every acceptance criterion in `10-PRD-phase2.md` §12 to a check. **A** = a
 |---|---|---|---|
 | Unit tests | `npm test` | engine, themes, templates, admin logic, TV sync/pairing logic, i18n | 2026-10-23: **all passed** (see run log at the end) |
 | RLS / database check | `npm run rls-check` | throwaway users A, B, C, D and platform owner P against **masjidview-dev**; cleans up after itself | 2026-10-23: **94 passed, 0 failed** |
-| Browser checks (Phase 1, PRD 12.x) | `npm run e2e` | TV in real Chrome: modes, Friday, offline 48 h, clock offset, 3 themes × 3 layouts | 2026-10-23: see run log |
+| Browser checks (Phase 1, PRD 12.x) | `npm run acceptance` (was `npm run e2e` until M6) | TV in real Chrome: modes, Friday, offline 48 h, clock offset, 3 themes × 3 layouts | 2026-10-23: see run log |
 | Type check + build | `npm run lint && npm run build` | whole app compiles; static export + service worker | 2026-10-23: see run log |
 
 `rls-check` needs `.env.local` with the dev URL, the anon key and the service-role key (local only, never committed). GitHub Actions runs unit tests + build on every PR and push to `main`, and the browser checks on `main` (`.github/workflows/ci.yml`).

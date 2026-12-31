@@ -69,7 +69,7 @@ describe("area to zone mapping", () => {
 
   it("every zone is reachable from the lists", () => {
     const reachable = new Set(states().flatMap((s) => areasOfState(s).flatMap((a) => a.zones)));
-    expect(reachable.size).toBe(60);
+    expect(reachable.size).toBe(63); // 60 JAKIM zones until 2026; Sarawak 9 → 12 from 2027
   });
 
   it("zone area text and Tukar zon choice", () => {
@@ -79,7 +79,7 @@ describe("area to zone mapping", () => {
   });
 
   it("search matches code, state and area, ignoring case", () => {
-    expect(searchZones("").length).toBe(60);
+    expect(searchZones("").length).toBe(63);
     expect(searchZones("sgr0").map((z) => z.jakimCode)).toEqual(["SGR01", "SGR02", "SGR03"]);
     expect(searchZones("shah alam").map((z) => z.jakimCode)).toEqual(["SGR01"]);
     expect(searchZones("pahang tioman").map((z) => z.jakimCode)).toEqual(["PHG01"]);
@@ -102,5 +102,14 @@ describe("parseGpsZone: GET /zones/{lat}/{long}", () => {
     expect(parseGpsZone({ message: "Server error" })).toBeNull();
     expect(parseGpsZone(null)).toBeNull();
     expect(parseGpsZone("SGR01")).toBeNull();
+  });
+  it("Sarawak: maps the lookup's old codes to the 12 zones of 2027 by district (answers seen on 2026-12-31)", () => {
+    expect(parseGpsZone({ zone: "SWK08", state: "SWK", district: "Kuching" })).toEqual({ zone: "SWK12", state: "Sarawak", district: "Kuching", source: "gps" });
+    expect(parseGpsZone({ zone: "SWK04", state: "SWK", district: "Sibu" })).toMatchObject({ zone: "SWK08" });
+    expect(parseGpsZone({ zone: "SWK02", state: "SWK", district: "Subis" })).toMatchObject({ zone: "SWK05" });
+    expect(parseGpsZone({ zone: "SWK04", state: "SWK", district: "Kapit" })).toMatchObject({ zone: "SWK07" });
+    // Unknown district or none: the user picks from the list rather than getting an old code.
+    expect(parseGpsZone({ zone: "SWK08", state: "SWK", district: "Tempat Lain" })).toBeNull();
+    expect(parseGpsZone({ zone: "SWK08" })).toBeNull();
   });
 });

@@ -118,10 +118,20 @@ export function parseGpsZone(raw: unknown, zones: readonly Zone[] = ZONES): Zone
   if (!raw || typeof raw !== "object") return null;
   const r = raw as { zone?: unknown; district?: unknown };
   if (typeof r.zone !== "string" || !/^[A-Za-z]{3}\d{2}$/.test(r.zone.trim())) return null;
-  const z = zones.find((x) => x.jakimCode === (r.zone as string).trim().toUpperCase());
+  const code = (r.zone as string).trim().toUpperCase();
+  const gpsDistrict = typeof r.district === "string" && r.district.trim() ? r.district.replace(/\s+/g, " ").trim().slice(0, 100) : "";
+  // Sarawak was redrawn into 12 zones on 1 Jan 2027, but the GPS lookup still answers with the old
+  // codes: go by the district name instead, and give up (user picks) when it is not in the new list.
+  const z = code.startsWith("SWK") ? sarawakZoneOf(gpsDistrict, zones) : zones.find((x) => x.jakimCode === code);
   if (!z) return null;
-  const district = typeof r.district === "string" && r.district.trim() ? r.district.replace(/\s+/g, " ").trim().slice(0, 100) : zoneAreas(z.daerah)[0];
+  const district = gpsDistrict || zoneAreas(z.daerah)[0];
   return { zone: z.jakimCode, state: z.negeri, district, source: "gps" };
+}
+
+function sarawakZoneOf(district: string, zones: readonly Zone[]): Zone | undefined {
+  const d = fold(district);
+  if (!d) return undefined;
+  return zones.find((x) => x.jakimCode.startsWith("SWK") && zoneAreas(x.daerah).some((a) => fold(areaName(a)) === d));
 }
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

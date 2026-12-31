@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { YearFile } from "../src/data/types";
-import { daysInYear, mergeManifest, summaryTable, validateYearFile } from "./prayer-data-lib";
+import { daysInYear, mergeManifest, summaryTable, validateYearFile, rezoned } from "./prayer-data-lib";
 
 const MYT = 8 * 3_600_000;
 /** Epoch ms of a Malaysia date + HH:MM. */
@@ -70,6 +70,12 @@ describe("validateYearFile", () => {
     expect(moved.maxShiftMin).toBe(25);
     expect(moved.errors[0]).toMatch(/moved 25 min against 2026/);
     expect(validateYearFile(yearFile("SGR01", 2027), "SGR01", 2027).maxShiftMin).toBeNull(); // no file last year
+  });
+
+  it("Sarawak 2027 is rezoned: no comparison with last year", () => {
+    expect(rezoned("SWK09", 2027)).toBe(true);
+    expect(rezoned("SWK09", 2028)).toBe(false);
+    expect(rezoned("SBH01", 2027)).toBe(false);
   });
 
   it("keeps at most 10 error lines", () => {

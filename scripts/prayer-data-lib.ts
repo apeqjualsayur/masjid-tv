@@ -8,6 +8,11 @@ const DAY_MS = 86_400_000;
 const MYT = 8 * 3_600_000;
 /** A time may move at most this much against the same date last year (§12 step 2). */
 export const MAX_SHIFT_MIN = 20;
+/** Zones whose areas were redrawn that year, so the ±20 min check against last year means nothing:
+ *  Sarawak went from 9 to 12 zones on 1 Jan 2027 (same codes, different areas). */
+export function rezoned(zone: string, year: number): boolean {
+  return year === 2027 && zone.toUpperCase().startsWith("SWK");
+}
 
 export const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 export const daysInYear = (y: number) => (isLeap(y) ? 366 : 365);

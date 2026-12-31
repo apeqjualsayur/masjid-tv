@@ -212,47 +212,62 @@
   {
     "jakimCode": "SWK01",
     "negeri": "Sarawak",
-    "daerah": "Limbang, Lawas, Sundar, Trusan"
+    "daerah": "Bario, Ba'kelalan"
   },
   {
     "jakimCode": "SWK02",
     "negeri": "Sarawak",
-    "daerah": "Miri, Niah, Bekenu, Sibuti, Marudi"
+    "daerah": "Merapok"
   },
   {
     "jakimCode": "SWK03",
     "negeri": "Sarawak",
-    "daerah": "Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu"
+    "daerah": "Lawas, Sundar, Trusan, Limbang, Nanga Mendamit"
   },
   {
     "jakimCode": "SWK04",
     "negeri": "Sarawak",
-    "daerah": "Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit"
+    "daerah": "Sungai Asap, Long Murum, Long Busang, Belaga"
   },
   {
     "jakimCode": "SWK05",
     "negeri": "Sarawak",
-    "daerah": "Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai"
+    "daerah": "Miri, Bekenu, Sibuti, Marudi, Mulu, Subis, Beluru, Tinjar, Telang Usan, Long Lama, Long Bedian, Niah, Suai"
   },
   {
     "jakimCode": "SWK06",
     "negeri": "Sarawak",
-    "daerah": "Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok"
+    "daerah": "Sebauh, Pandan, Bintulu, Tatau"
   },
   {
     "jakimCode": "SWK07",
     "negeri": "Sarawak",
-    "daerah": "Serian, Simunjan, Samarahan, Sebuyau, Meludam"
+    "daerah": "Bukit Mabong, Nanga Merit, Kapit, Song"
   },
   {
     "jakimCode": "SWK08",
     "negeri": "Sarawak",
-    "daerah": "Kuching, Bau, Lundu, Sematan"
+    "daerah": "Balingian, Mukah, Oya, Dalat, Igan, Selangau, Kanowit, Sibu"
   },
   {
     "jakimCode": "SWK09",
     "negeri": "Sarawak",
-    "daerah": "Zon Khas (Kampung Patarikan)"
+    "daerah": "Matu, Daro, Julau, Bintangor, Pakan, Meradong, Sarikei, Tanjung Manis, Belawai, Rajang"
+  },
+  {
+    "jakimCode": "SWK10",
+    "negeri": "Sarawak",
+    "daerah": "Kabong, Roban, Saratok, Nanga Budu, Pusa, Debak, Spaoh, Betong, Lubok Antu, Engkilili, Sri Aman, Lingga, Pantu"
+  },
+  {
+    "jakimCode": "SWK11",
+    "negeri": "Sarawak",
+    "daerah": "Maludam, Sebuyau, Simunjan, Gedong, Tebedu, Balai Ringin, Serian, Sadong Jaya, Asajaya, Samarahan"
+  },
+  {
+    "jakimCode": "SWK12",
+    "negeri": "Sarawak",
+    "daerah": "Siburan, Padawan, Bau, Kuching, Lundu, Sematan"
   },
   {
     "jakimCode": "SGR01",

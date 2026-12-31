@@ -144,10 +144,21 @@ async function cleanup(orgIds: string[]) {
     for (const u of batch) if (u.email?.startsWith(`${TAG}-`) && !users.some((x) => x.id === u.id)) users.push({ id: u.id, email: u.email });
     if (batch.length < 200) break;
   }
+  // Owner panel (migration 0017); harmless if the tables do not exist yet. Broadcasts and flags only
+  // ever target the test masjid, so deleting them bumps no real masjid.
+  const userIds = users.map((u) => u.id);
+  if (userIds.length) await admin.from("support_tickets").delete().in("user_id", userIds);
+  await admin.from("support_tickets").delete().like("message", `[${TAG}]%`);
+  await admin.from("broadcasts").delete().like("title", `[${TAG}]%`);
+  await admin.from("feature_flags").delete().like("key", "rls_check_%");
   for (const u of users) {
     const { error } = await admin.auth.admin.deleteUser(u.id);
     if (error) console.log(`  could not delete user ${u.email}: ${fmt(error)}`);
   }
+  // Audit rows written by the test run (org, member and screen triggers, owner calls), last:
+  // deleting the orgs and users above writes some too.
+  if (ids.length) await admin.from("platform_audit").delete().in("org_id", ids);
+  if (userIds.length) await admin.from("platform_audit").delete().in("actor", userIds);
   console.log(`  removed ${ids.length} test org(s) and ${users.length} test user(s)`);
 }
 
@@ -354,6 +365,7 @@ async function run(orgIds: string[]) {
   await soundChecks(A, B, tvSecret, screenA);
   await enhancementChecks(A, B, P, orgA, orgB, tvSecret, orgIds);
   await opsChecks(A, P);
+  await ownerPanelChecks(A, B, P, orgA, tvSecret, screenA);
   const iq =await A.db.from("org_settings").update({ iqamah_min: { subuh: 10, zohor: 10, asar: 10, maghrib: 9, isyak: 10 } }).eq("org_id", orgA).select("org_id");
   report(!iq.error && (iq.data ?? []).length === 1, "A updates org A's iqamah minutes", fmt(iq.error));
   const b3 = await anon.rpc("screen_bundle", { p_secret: tvSecret, p_since: v1 });
@@ -694,6 +706,111 @@ async function opsChecks(A: TestUser, P: TestUser) {
     expectNoRows(`A cannot read ${t} directly`, await A.db.from(t).select("*").limit(1));
   }
   expectNoRows("anon cannot read ops_settings directly", await anon.from("ops_settings").select("*").limit(1));
+}
+
+// Owner panel (migration 0017, _specs/95-PRD-owner-panel.md §10.1–2, §7.5). Runs while screen A is
+// paired and org A is active. Broadcasts and flags target org A only, so no real masjid is bumped.
+async function ownerPanelChecks(A: TestUser, B: TestUser, P: TestUser, orgA: string, tvSecret: string, screenA: string) {
+  console.log("\nOwner panel (migration 0017)");
+  const probe = await P.db.rpc("platform_overview", { p_days: 90 });
+  if (probe.error?.code === "PGRST202") {
+    report(false, "migration 0017 (owner panel) is applied", "platform_overview not found — apply supabase/migrations/0017_owner_panel.sql first");
+    return;
+  }
+  const keys = Object.keys((probe.data as Record<string, unknown> | null) ?? {});
+  report(!probe.error && ["orgs", "screens", "funnel", "pending", "tickets"].every((k) => keys.includes(k)), "P (platform owner) platform_overview → JSON with orgs, screens, funnel, pending, tickets",
+    probe.error ? fmt(probe.error) : `keys: ${keys.join(", ")}`);
+
+  // Who may call what ------------------------------------------------------------
+  const nobody = "00000000-0000-0000-0000-000000000000";
+  const calls: [string, Record<string, unknown>][] = [
+    ["platform_overview", { p_days: 90 }], ["platform_orgs", {}], ["platform_screens", {}], ["platform_growth", {}],
+    ["platform_audit_list", {}], ["platform_tickets", {}], ["platform_ticket_update", { p_id: 0, p: {} }],
+    ["platform_broadcast_save", { p: {} }], ["platform_broadcast_cancel", { p_id: nobody }], ["platform_broadcasts", {}],
+    ["platform_flag_save", { p_key: "rls_check_x", p_description: null, p_enabled_all: false, p_org_ids: [] }],
+    ["platform_flag_delete", { p_key: "rls_check_x" }], ["platform_flags", {}],
+    ["platform_command", { p_scope: "screen", p_id: nobody, p_kind: "reload" }], ["platform_bump", { p_org: nobody }],
+    ["platform_org_note_save", { p_org: nobody, p_note: "x", p_tags: [] }], ["platform_contribution_save", { p: {} }],
+    ["platform_contribution_delete", { p_id: 0 }], ["platform_contributions", {}], ["platform_log_view_as", { p_org: nobody }],
+    ["platform_delete_org_prepare", { p_org: nobody, p_confirm: "x" }], ["platform_delete_org_finish", { p_org: nobody, p_actor: nobody }],
+    ["support_submit", { p_category: "soalan", p_message: "[rls-check] anon" }], ["my_tickets", {}], ["my_broadcasts", {}], ["my_flags", {}],
+  ];
+  for (const [fn, args] of calls) expectFail(`anon cannot execute ${fn}`, await anon.rpc(fn, args), "42501");
+  for (const fn of ["platform_overview", "platform_orgs", "platform_screens"]) expectFail(`A (masjid admin) ${fn} → not_allowed`, await A.db.rpc(fn, {}), "not_allowed");
+  expectFail("A (masjid admin) platform_command → not_allowed", await A.db.rpc("platform_command", { p_scope: "screen", p_id: screenA, p_kind: "reload" }), "not_allowed");
+  expectFail("A (masjid admin) platform_bump → not_allowed", await A.db.rpc("platform_bump", { p_org: orgA }), "not_allowed");
+  expectFail("a signed-in user (P, even the owner) cannot execute platform_delete_org_finish (service role only)",
+    await P.db.rpc("platform_delete_org_finish", { p_org: nobody, p_actor: P.id }), "42501");
+
+  // Audit (§7.2): org A was approved once by P at the start of the run -------------
+  const aud = await admin.from("platform_audit").select("actor, action").eq("org_id", orgA).eq("action", "org.approve");
+  report(!aud.error && (aud.data ?? []).length === 1 && aud.data?.[0]?.actor === P.id, "approving org A wrote exactly one org.approve audit row, actor P (service role)",
+    aud.error ? fmt(aud.error) : JSON.stringify(aud.data));
+  const reg = await admin.from("platform_audit").select("action").eq("org_id", orgA).eq("action", "org.register");
+  report((reg.data ?? []).length === 1, "registering org A wrote one org.register audit row", JSON.stringify(reg.data ?? reg.error));
+
+  // Tickets (§6.3) -----------------------------------------------------------------
+  const t1 = await A.db.rpc("support_submit", { p_category: "soalan", p_message: `[rls-check] soalan ${RUN}`, p_context: { page: "/admin/", evil: "x".repeat(50) } });
+  const ref = (t1.data as { ref?: string } | null)?.ref ?? "";
+  report(!t1.error && /^MV-\d{6}$/.test(ref), "A submits a ticket → reference MV-000000 style", t1.error ? fmt(t1.error) : JSON.stringify(t1.data));
+  const mineA = ((await A.db.rpc("my_tickets")).data ?? []) as { ref: string }[];
+  report(mineA.some((x) => x.ref === ref), "A sees the ticket in my_tickets");
+  const mineB = await B.db.rpc("my_tickets");
+  report(!mineB.error && ((mineB.data ?? []) as unknown[]).length === 0, "B sees no tickets in my_tickets", mineB.error ? fmt(mineB.error) : `${((mineB.data ?? []) as unknown[]).length} ticket(s)`);
+  const own = ((await P.db.rpc("platform_tickets", { p_status: "baru" })).data ?? []) as { ref: string; user_email: string | null; context: Record<string, unknown> }[];
+  const row = own.find((x) => x.ref === ref);
+  report(row?.user_email === A.email && row.context.page === "/admin/" && !("evil" in row.context), "P sees it in platform_tickets with A's e-mail; unknown context keys are dropped", JSON.stringify(row ?? null));
+  expectFail("a ticket message under 10 characters is rejected", await A.db.rpc("support_submit", { p_category: "soalan", p_message: "pendek" }), "23514");
+  for (let i = 2; i <= 5; i++) must(`A submits ticket ${i}`, await A.db.rpc("support_submit", { p_category: "lain", p_message: `[rls-check] tiket ${i} ${RUN}` }));
+  expectFail("the 6th ticket in 24 h → too_many_tickets", await A.db.rpc("support_submit", { p_category: "lain", p_message: `[rls-check] tiket 6 ${RUN}` }), "too_many_tickets");
+
+  // TV commands (§7.5) ----------------------------------------------------------------
+  type TB = Record<string, unknown> & { status?: string; cmd?: { id?: number; kind?: string }; broadcasts?: { id?: string }[]; flags?: string[] };
+  const bundle = async (since: number) => (await anon.rpc("screen_bundle", { p_secret: tvSecret, p_since: since })).data as TB | null;
+  const quiet = await bundle(1e12);
+  report(quiet?.status === "unchanged" && JSON.stringify(Object.keys(quiet ?? {}).sort()) === '["status","version"]',
+    "with no command pending, 'unchanged' has only status and version (same size as before 0017)", JSON.stringify(quiet));
+  const cmd = await P.db.rpc("platform_command", { p_scope: "screen", p_id: screenA, p_kind: "reload" });
+  report(!cmd.error && cmd.data === 1, "P platform_command('screen', screen A, 'reload') → 1 screen", cmd.error ? fmt(cmd.error) : JSON.stringify(cmd.data));
+  const withCmd = await bundle(1e12);
+  report(withCmd?.status === "unchanged" && withCmd.cmd?.kind === "reload" && typeof withCmd.cmd.id === "number", "the next 'unchanged' reply carries cmd.kind = reload", JSON.stringify(withCmd));
+  const full = await bundle(0);
+  report(full?.status === "ok" && full.cmd?.id === withCmd?.cmd?.id, "the full ('ok') reply carries the same cmd", JSON.stringify(full?.cmd ?? null));
+  expectFail("platform_command rejects an unknown kind", await P.db.rpc("platform_command", { p_scope: "screen", p_id: screenA, p_kind: "wipe" }), "bad_kind");
+
+  // Broadcasts (§6.5) --------------------------------------------------------------------
+  const bc = await P.db.rpc("platform_broadcast_save", { p: {
+    audience: "tv", level: "info", title: `[rls-check] Ujian ${RUN}`, body: "[rls-check] makluman ujian",
+    starts_at: new Date(Date.now() - 60_000).toISOString(), ends_at: new Date(Date.now() + 3_600_000).toISOString(), org_ids: [orgA] } });
+  const bcId = bc.data as string | null;
+  report(!bc.error && !!bcId, "P saves a TV broadcast for org A only", fmt(bc.error));
+  const withBc = await bundle(0);
+  report((withBc?.broadcasts ?? []).some((x) => x.id === bcId), "org A's full bundle lists the broadcast under broadcasts", JSON.stringify(withBc?.broadcasts ?? null).slice(0, 200));
+  const aAdmin = ((await A.db.rpc("my_broadcasts")).data ?? []) as { id: string }[];
+  report(!aAdmin.some((x) => x.id === bcId), "a TV-only broadcast is not in A's my_broadcasts (admin banners)");
+  expectFail("a broadcast longer than 14 days is rejected", await P.db.rpc("platform_broadcast_save", { p: {
+    audience: "tv", title: "[rls-check] panjang", body: "[rls-check]", starts_at: new Date().toISOString(), ends_at: inDays(15), org_ids: [orgA] } }), "23514");
+  if (bcId) {
+    expectOk("P cancels the broadcast", await P.db.rpc("platform_broadcast_cancel", { p_id: bcId }));
+    const after = await bundle(0);
+    report(!(after?.broadcasts ?? []).some((x) => x.id === bcId), "after Batal the broadcast is gone from the bundle", JSON.stringify(after?.broadcasts ?? null));
+  }
+
+  // Feature flags (acceptance 6) ---------------------------------------------------------
+  const key = `rls_check_${RUN}`;
+  expectOk("P saves a flag for org A only", await P.db.rpc("platform_flag_save", { p_key: key, p_description: "[rls-check]", p_enabled_all: false, p_org_ids: [orgA] }));
+  const fa = ((await A.db.rpc("my_flags")).data ?? []) as string[];
+  const fb = ((await B.db.rpc("my_flags")).data ?? []) as string[];
+  report(fa.includes(key) && !fb.includes(key), "my_flags: A has the flag, B does not", `A: ${JSON.stringify(fa)}, B: ${JSON.stringify(fb)}`);
+  const withFlag = await bundle(0);
+  report((withFlag?.flags ?? []).includes(key), "org A's full bundle lists the flag under flags", JSON.stringify(withFlag?.flags ?? null));
+  expectOk("P deletes the flag", await P.db.rpc("platform_flag_delete", { p_key: key }));
+
+  // Direct table access ---------------------------------------------------------------------
+  for (const t of ["platform_audit", "support_tickets", "broadcasts", "feature_flags", "screen_commands", "org_admin_notes", "contributions"]) {
+    expectNoRows(`A cannot read ${t} directly`, await A.db.from(t).select("*").limit(1));
+  }
+  expectFail("A cannot insert into support_tickets directly", await A.db.from("support_tickets").insert({ category: "soalan", message: "[rls-check] direct" }).select("id"), "42501");
 }
 
 // Usage monitoring (migration 0008, _specs/30-PRD-usage.md §10.1). Runs after the screen above

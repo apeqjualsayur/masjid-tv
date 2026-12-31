@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { useT } from "../i18n";
 import { useAdmin } from "../session";
+import { StatusLink } from "../shell/AdminShell";
 import { useToasts } from "../shell/Toast";
 import { FEEDBACK_MAX, feedbackError, sendErrorKey, type FeedbackRow } from "./logic";
 
@@ -67,6 +68,7 @@ export function FeedbackView() {
         className={`${card} flex flex-col gap-3 p-4 lg:max-w-[720px] lg:p-5`}
       >
         <p className="text-[14px] leading-[1.55] text-adm-muted">{t("feedback.intro")}</p>
+        <StatusLink className="inline-flex min-h-11 items-center gap-2 self-start text-[14px] font-bold text-adm-green underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-adm-green" />
         <label htmlFor={`${id}-msg`} className="text-[13px] font-bold text-[#3A4E45]">
           {t("feedback.label")}
         </label>

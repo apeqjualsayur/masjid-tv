@@ -2,7 +2,7 @@
 // files so the whole notice can be reviewed (and replaced) in one place. DRAFT until reviewed.
 
 export const CONTACT_EMAIL = "hubungi@masjidview.my";
-export const UPDATED = "2026-11-28";
+export const UPDATED = "2026-12-31";
 
 export interface PrivacySection {
   heading: string;
@@ -38,7 +38,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
       },
       {
         heading: "Data yang kami tidak kumpul",
-        body: ["Tiada kuki pengiklanan, tiada analitik pihak ketiga, dan tiada data lokasi disimpan. Butang \u201cGuna lokasi saya\u201d hanya digunakan sekali di peranti anda untuk mencari zon waktu solat; koordinat tidak disimpan."],
+        body: ["Tiada kuki pengiklanan atau penjejakan, dan tiada data lokasi disimpan. Laman utama dan panel admin menggunakan Cloudflare Web Analytics untuk mengira lawatan: tanpa kuki, tanpa data peribadi, dan tidak dipasang pada skrin TV. Butang \u201cGuna lokasi saya\u201d hanya digunakan sekali di peranti anda untuk mencari zon waktu solat; koordinat tidak disimpan."],
       },
       {
         heading: "Kenapa kami menyimpannya",
@@ -55,7 +55,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
           "Pentadbir masjid itu sendiri (maksimum dua orang).",
           "Pemilik platform Masjid View, untuk menyemak pendaftaran dan memberi sokongan.",
           "Kandungan yang diterbitkan dipaparkan di skrin TV masjid dan boleh dilihat oleh orang ramai di masjid. Logo dan poster disimpan pada pautan rawak yang tidak disenaraikan di mana-mana.",
-          "Penyedia perkhidmatan yang kami gunakan: Supabase (pangkalan data dan storan fail), Cloudflare (laman web), Google (log masuk) dan Resend (e-mel). Mereka memproses data bagi pihak kami sahaja.",
+          "Penyedia perkhidmatan yang kami gunakan: Supabase (pangkalan data dan storan fail), Cloudflare (laman web dan kiraan lawatan), Google (log masuk), Resend (e-mel) dan Sentry (laporan ralat teknikal: jenis pelayar, halaman dan mesej ralat, tanpa nama atau e-mel). Mereka memproses data bagi pihak kami sahaja.",
         ],
       },
       {
@@ -103,7 +103,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
       },
       {
         heading: "Data we do not collect",
-        body: ["No advertising cookies, no third-party analytics, and no location data is stored. The \u201cUse my location\u201d button is used once on your device to find the prayer-time zone; the coordinates are not stored."],
+        body: ["No advertising or tracking cookies, and no location data is stored. The home page and the admin panel use Cloudflare Web Analytics to count visits: no cookies, no personal data, and it is not installed on TV screens. The \u201cUse my location\u201d button is used once on your device to find the prayer-time zone; the coordinates are not stored."],
       },
       {
         heading: "Why we keep it",
@@ -120,7 +120,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
           "The masjid\u2019s own administrators (at most two people).",
           "The Masjid View platform owner, to review registrations and give support.",
           "Published content is shown on the masjid\u2019s TV screens and can be seen by people at the masjid. Logos and posters are stored at random, unlisted links.",
-          "The service providers we use: Supabase (database and file storage), Cloudflare (website), Google (sign-in) and Resend (e-mail). They process data only on our behalf.",
+          "The service providers we use: Supabase (database and file storage), Cloudflare (website and visit counts), Google (sign-in), Resend (e-mail) and Sentry (technical error reports: browser type, page and error message, without names or e-mail addresses). They process data only on our behalf.",
         ],
       },
       {

@@ -113,6 +113,12 @@ test("landing page has a title, canonical link and JSON-LD", async ({ page }) =>
   for (const b of blocks) expect(() => JSON.parse(b), "JSON-LD parses").not.toThrow();
 });
 
+test("the TV page never loads Cloudflare Web Analytics", async ({ request }) => {
+  // Only the public pages and /admin carry the beacon (§9): TVs reload daily and would flood the numbers.
+  const html = await (await request.get("/tv/")).text();
+  expect(html).not.toContain("cloudflareinsights");
+});
+
 test("TV app update file /apk/latest.json", async ({ request }) => {
   const res = await request.get("/apk/latest.json");
   expect(res.status()).toBe(200);

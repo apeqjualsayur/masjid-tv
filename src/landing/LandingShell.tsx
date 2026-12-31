@@ -1,5 +1,6 @@
 // Page frame shared by the landing page and /panduan: fonts, palette, scroll mode, header, footer.
 import type { ReactNode } from "react";
+import { AnalyticsBeacon } from "@/lib/analytics";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { outfit } from "./fonts";
@@ -13,6 +14,7 @@ export function LandingShell({ lang, page, children }: { lang: Lang; page: Page;
         {children}
       </main>
       <Footer lang={lang} page={page} />
+      <AnalyticsBeacon />
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { useT } from "./i18n";
 import { ROUTES, routeAfterSignIn } from "./routing";
 import { PENDING_PAIR_KEY } from "./screens/logic";
 import { useAdmin } from "./session";
-import { LangToggle } from "./shell/AdminShell";
+import { LangToggle, StatusLink } from "./shell/AdminShell";
 import { LogoMark } from "./shell/icons";
 
 const returnTo = () => `${window.location.origin}${ROUTES.signIn}`;
@@ -213,6 +213,7 @@ export function SignIn() {
         <Link href={lang === "en" ? ROUTES.privacyEn : ROUTES.privacy} className="font-bold text-adm-green underline-offset-2 hover:underline">
           {t("signin.privacy")}
         </Link>
+        <StatusLink className="mt-1 flex min-h-11 items-center justify-center gap-2 font-bold text-adm-green underline-offset-2 hover:underline" />
         <div className="mt-2.5">
           {t("signin.newMasjid")}{" "}
           <button type="button" onClick={google} className="min-h-11 font-bold text-adm-green underline-offset-2 hover:underline">

@@ -265,6 +265,13 @@ async function main() {
     assert(live, `online source: ${await on.status("source")}`);
     const manifest = await on.evaluate("document.querySelector('link[rel=manifest]')?.getAttribute('href')");
     assert(manifest === "/manifest.webmanifest", "manifest link missing");
+    // The bypass above (needed to pin /chrono) also sends the TV's own warmFallback request past the
+    // service worker, so the zone's bundled 2026 file never reaches its cache, and December found no
+    // data offline once the worker stopped precaching every zone. Repeat that request through the
+    // worker, as on a real TV. 2027 is left out on purpose: the last step expects it missing.
+    await on.send("Network.setBypassServiceWorker", { bypass: false });
+    const warmed = await on.evaluate("fetch('/data/SGR01-2026.json').then((r) => r.status, () => 0)");
+    assert(warmed === 200, `bundled 2026 file not fetched through the service worker: ${warmed}`);
     await on.close();
 
     server.close();
@@ -288,7 +295,7 @@ async function main() {
 
     await off.go("/tv/?local=1&debug=1&sim=2026-12-01T14:30:00", 4000); // outside cached months: bundled file
     steps.push(`1 Dec: ${await off.status("source")}`);
-    assert((await off.status("source")) === "fallback", "December did not use the bundled fallback");
+    { const s = await off.status("source"); assert(s === "fallback", `December did not use the bundled fallback (source: ${s}; ${steps.join(", ")})`); }
 
     await off.go("/tv/?local=1&debug=1&sim=2027-01-05T14:30:00", 4000); // no data anywhere
     t = await off.text();

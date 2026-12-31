@@ -80,7 +80,7 @@ Project rules for the coding agent (Antigravity / Gemini, Claude Code, Cursor, C
 ## Git workflow
 - Always work on a branch: `feat/<short-name>` or `fix/<short-name>`, from an up-to-date `origin/main`.
 - Commit with clear messages, push the branch, and open a PR with `gh pr create`. The PR body ends with a **"How to check"** list (what to open on the Cloudflare preview).
-- Never push to `main` directly: it is protected and needs the `ci / test` and `ci / build` checks. The owner merges; admin bypass is for emergency hotfixes only, noted in the PR.
+- Never push to `main` directly: it is protected and needs the `ci / test`, `ci / build` and `e2e / smoke` checks. The owner merges; admin bypass is for emergency hotfixes only, noted in the PR.
 - Never apply database migrations from CI or a workflow. Migrations stay manual: dev first, then prod after a backup.
 
 ## Debug URL params (only with `?debug=1` or on localhost)

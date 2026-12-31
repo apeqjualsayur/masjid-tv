@@ -16,7 +16,7 @@
     "data:fetch": "tsx scripts/fetch-prayer-data.ts",
     "data:validate": "tsx scripts/validate-prayer-data.ts",
     "sample-slides": "tsx scripts/make-sample-slides.ts",
-    "e2e": "node scripts/e2e.mjs",
+    "e2e": "playwright test",
     "rls-check": "node --env-file-if-exists=.env.local --import tsx scripts/rls-check.ts",
     "restore-check": "tsx scripts/restore-check.ts",
     "og": "tsx scripts/og.ts",
@@ -25,7 +25,9 @@
     "qa:petugas": "node scripts/qa-petugas.mjs",
     "qa:notice": "node scripts/qa-notice.mjs",
     "qa:poster": "node scripts/qa-poster.mjs",
-    "qa:theme": "node scripts/qa-theme.mjs"
+    "qa:theme": "node scripts/qa-theme.mjs",
+    "e2e:update": "playwright test --update-snapshots",
+    "acceptance": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -39,6 +41,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@sentry/cli": "^4.9.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.5",

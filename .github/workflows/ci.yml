@@ -75,7 +75,7 @@ jobs:
           name: site
           path: out/
       - name: Browser checks
-        run: npm run e2e
+        run: npm run acceptance
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Upload screenshots and report

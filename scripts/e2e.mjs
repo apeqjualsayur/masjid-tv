@@ -1,5 +1,5 @@
 // Browser acceptance checks for PRD section 12 (see _specs/03-test-plan.md).
-//   npm run build && npm run e2e          (E2E_ONLY=12.5,12.7 to run some checks)
+//   npm run build && npm run acceptance          (E2E_ONLY=12.5,12.7 to run some checks)
 // Serves out/ on 127.0.0.1 (debug URL params are allowed on localhost), drives headless Chrome
 // over the DevTools protocol, prints PASS/FAIL per check and saves screenshots to e2e-output/.
 // Set CHROME_PATH if Chrome is not in a standard location.

@@ -13,8 +13,9 @@ Each criterion lists what is automated, what must be checked by a person, and ho
 |---|---|---|---|
 | Unit tests (engine, data, themes, service worker) | `npm test` | ~2 s | No network, no browser |
 | Type check | `npm run lint` | ~10 s | |
-| Browser acceptance checks | `npm run build` then `npm run e2e` | ~4 min | Needs Google Chrome (set `CHROME_PATH` if it is not found). Writes screenshots and `report.md` to `e2e-output/` |
-| One browser check only | `E2E_ONLY=12.5 npm run e2e` | | Comma-separate several ids |
+| Playwright smoke tests | `npm run build` then `npm run e2e` | ~1–2 min | Every theme × layout at four moments, pairing screen, admin sign-in, landing page, `/apk/latest.json` (`e2e/smoke.spec.ts`). Required PR check `e2e / smoke`; nightly against masjidview.my |
+| Browser acceptance checks | `npm run build` then `npm run acceptance` | ~4 min | Needs Google Chrome (set `CHROME_PATH` if it is not found). Writes screenshots and `report.md` to `e2e-output/` |
+| One browser check only | `E2E_ONLY=12.5 npm run acceptance` | | Comma-separate several ids |
 
 The browser checks serve the real static build on `http://127.0.0.1:4321`, where debug URL parameters work without `?debug=1`.
 

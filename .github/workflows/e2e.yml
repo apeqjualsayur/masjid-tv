@@ -1,0 +1,99 @@
+name: e2e
+
+# Playwright smoke tests (e2e/smoke.spec.ts, _specs/90-PRD-maintenance.md §8 M7).
+# - pull_request: job "smoke" against a fresh build (required check "e2e / smoke" on main).
+# - nightly 05:30 MYT and "Run workflow": the same tests, read-only, against https://masjidview.my.
+#   A failure sends a Telegram message; both outcomes go to ops-ingest as kind e2e_prod.
+# Optional secrets (their steps are skipped until set): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
+# OPS_INGEST_URL, OPS_INGEST_SECRET.
+on:
+  pull_request:
+  schedule:
+    - cron: "30 21 * * *" # 05:30 Malaysia time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  smoke:
+    name: smoke
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # Placeholder Supabase settings: the TV pairing screen and /admin need a configured client, and
+      # the tests answer every Supabase call themselves (no network). Not real keys.
+      - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://e2e-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: e2e-placeholder-key
+        run: |
+          npm run build || { echo "::warning::Build failed (often a Google Fonts download from the runner); retrying once in 30 s"; sleep 30; npm run build; }
+      - name: Smoke tests
+        run: npm run e2e
+      - name: Upload report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-smoke
+          path: e2e-output/
+          retention-days: 14
+
+  production:
+    name: production (masjidview.my)
+    if: github.event_name != 'pull_request' && github.repository == 'apeqjualsayur/masjid-tv'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_BASE_URL: https://masjidview.my
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      OPS_INGEST_URL: ${{ secrets.OPS_INGEST_URL }}
+      OPS_INGEST_SECRET: ${{ secrets.OPS_INGEST_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Smoke tests against masjidview.my
+        id: run
+        run: npm run e2e
+      - name: Upload report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-production
+          path: e2e-output/
+          retention-days: 14
+      - name: Telegram message on failure
+        if: failure() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          text=$(printf '⚠️ Masjid View: ujian malam pada masjidview.my GAGAL.\nNightly smoke tests on masjidview.my failed.\n%s' "$RUN_URL")
+          curl -fsS -m 15 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" >/dev/null \
+            || echo "::warning::Telegram message failed"
+      - name: Report to ops-ingest
+        if: always() && env.OPS_INGEST_URL != '' && env.OPS_INGEST_SECRET != ''
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ok=$([[ "$OUTCOME" == "success" ]] && echo true || echo false)
+          curl -fsS -m 15 -X POST "$OPS_INGEST_URL" -H "content-type: application/json" -H "x-ops-secret: $OPS_INGEST_SECRET" \
+            -d "{\"kind\":\"e2e_prod\",\"ok\":$ok,\"detail\":{\"outcome\":\"$OUTCOME\",\"run\":\"$RUN_URL\"}}" >/dev/null \
+            || echo "::warning::ops-ingest report failed"

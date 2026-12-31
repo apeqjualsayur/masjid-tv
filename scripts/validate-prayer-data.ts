@@ -1,6 +1,6 @@
 // Checks every zone's public/data/{ZONE}-{YEAR}.json (_specs/90-PRD-maintenance.md §12 step 2) and
 // prints a per-zone table plus a JSON summary line. Every JAKIM zone is expected: a missing file fails.
-//   npm run data:validate -- --year 2027                   (all 60 zones)
+//   npm run data:validate -- --year 2027                   (all zones)
 //   npm run data:validate -- --year 2026 --zones SGR01,WLY01
 //   … --manifest     also writes public/data/manifest.json with this year's zones_ok / zones_total (also
 //                    when some zones fail: the PR ships the zones that pass; owner decision 20 Dec 2026)
@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { YearFile } from "../src/data/types";
 import { ZONES } from "../src/data/zones";
-import { mergeManifest, summaryTable, validateYearFile } from "./prayer-data-lib";
+import { mergeManifest, rezoned, summaryTable, validateYearFile } from "./prayer-data-lib";
 
 const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "data");
 
@@ -38,7 +38,7 @@ if (!Number.isInteger(year) || year < 2000 || year > 2100) {
 const zonesArg = (arg("zones") ?? "all").toUpperCase();
 const zones = zonesArg === "ALL" ? ZONES.map((z) => z.jakimCode) : zonesArg.split(",").map((z) => z.trim()).filter(Boolean);
 
-const checks = zones.map((zone) => validateYearFile(read(zone, year), zone, year, read(zone, year - 1)));
+const checks = zones.map((zone) => validateYearFile(read(zone, year), zone, year, rezoned(zone, year) ? null : read(zone, year - 1)));
 const table = summaryTable(checks);
 console.log(table);
 const failing = checks.filter((c) => !c.ok).map((c) => c.zone);

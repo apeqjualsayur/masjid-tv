@@ -1,6 +1,6 @@
 // Downloads one year of prayer times for one, several or all JAKIM zones into
 // public/data/{ZONE}-{YEAR}.json (existing format).
-//   npm run data:fetch -- --year 2027              (all 60 zones)
+//   npm run data:fetch -- --year 2027              (all zones)
 //   npm run data:fetch -- --year 2027 --zones SGR01,WLY01 [--no-esolat]
 // Each month comes from both the API the app uses (api.waktusolat.app, src/data/api.ts) and JAKIM's own
 // e-Solat (scripts/jakim-esolat.ts; owner decision 20 Dec 2026). JAKIM's is used when waktusolat.app

@@ -2,7 +2,8 @@ name: Android TV app
 
 # Builds, signs and publishes the Android TV app (android-tv/, PRD enhancements §8.4):
 #   tag tv-v<VERSION_NAME> (or "Run workflow") → signed sideload APK + Play AAB → GitHub Release →
-#   public/apk/masjidview-tv.apk + public/apk/latest.json in a PR to main (auto-merges when ci passes)
+#   public/apk/masjidview-tv.apk + public/apk/latest.json in a PR to main (auto-merges once its checks,
+#   approved by the owner, pass)
 #   → Cloudflare Pages serves them at masjidview.my/apk. Secrets are only ever passed as environment
 #   variables. Needs repo settings: Actions → General → "Allow GitHub Actions to create and approve
 #   pull requests", and General → "Allow auto-merge".
@@ -19,7 +20,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write # start ci on the publish branch
 
 concurrency:
   group: android-tv-release
@@ -158,8 +158,8 @@ jobs:
           fi
 
       # main is protected (PR + ci / test + ci / build), so the APK goes in through a PR. A PR opened by
-      # GITHUB_TOKEN does not start ci by itself, so this step starts it on the branch, then turns on
-      # auto-merge (repo setting "Allow auto-merge"); without that setting the owner merges the PR.
+      # GITHUB_TOKEN waits for the owner's approval ("Approve workflows to run" on the PR); auto-merge
+      # (repo setting "Allow auto-merge") then merges it when they pass.
       - name: Publish to masjidview.my/apk (PR to main)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -179,12 +179,11 @@ jobs:
           if git diff --cached --quiet; then echo "main already has APK $NAME"; exit 0; fi
           git commit -q -m "apk $NAME"
           git push -f origin "$branch"
-          printf 'Publishes Masjid View TV **%s** at masjidview.my/apk (opened by the Android TV app workflow).\n\nThe ci checks start automatically; this PR merges itself when they pass if auto-merge is allowed in the repo settings, otherwise merge it once they are green.\n' "$NAME" > "$RUNNER_TEMP/apk-pr.md"
+          printf 'Publishes Masjid View TV **%s** at masjidview.my/apk (opened by the Android TV app workflow).\n\nThe checks wait for approval because a bot opened this PR: click **Approve workflows to run**. The PR then merges itself when they pass (auto-merge), or merge it once they are green.\n' "$NAME" > "$RUNNER_TEMP/apk-pr.md"
           num=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
           if [[ -z "$num" ]]; then
             gh pr create --base main --head "$branch" --title "Publish TV app $NAME" --body-file "$RUNNER_TEMP/apk-pr.md"
             num=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
           fi
-          gh workflow run ci.yml --ref "$branch"
           gh pr merge "$num" --auto --merge || echo "::notice::Auto-merge is off: merge PR #$num when its checks are green"
           echo "Opened PR #$num" >> "$GITHUB_STEP_SUMMARY"

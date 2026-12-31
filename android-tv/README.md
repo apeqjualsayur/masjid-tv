@@ -31,7 +31,8 @@ Never commit: `*.jks`, `*.keystore`, `keystore.properties`, `local.properties` (
   installs an update only when this number is higher. Never reuse or lower it.
 - Release: change both numbers in `gradle.properties`, commit, then create a tag `tv-v<VERSION_NAME>`
   (e.g. `tv-v1.0.1`). GitHub Actions builds and signs it, then opens a PR "Publish TV app <version>"
-  that merges itself once the `ci` checks pass (repo setting "Allow auto-merge"; otherwise merge it).
+  whose checks wait for your approval (open it, click "Approve workflows to run"); it then merges
+  itself when they pass (repo setting "Allow auto-merge"; otherwise merge it).
   After the merge it is at `masjidview.my/apk`; TVs with the pilot app offer the update within
   24 hours (or at once via Tetapan → Semak kemas kini).
 

@@ -8,8 +8,8 @@ name: Prayer data
 # On push to main touching public/data/manifest.json it reports the year as merged.
 # Optional secrets (steps are skipped until they exist, M1): OPS_INGEST_URL, OPS_INGEST_SECRET,
 # HC_PING_PRAYER_DATA. Needs repo setting: Actions → General → "Allow GitHub Actions to create and
-# approve pull requests". A PR opened by GITHUB_TOKEN does not start the ci workflow by itself, so
-# the PR step starts it on the branch (actions: write); main's branch rule needs its checks.
+# approve pull requests". GitHub holds the checks of a PR opened by GITHUB_TOKEN until someone
+# approves them: open the PR and click "Approve workflows to run" (main's branch rule needs them).
 
 on:
   schedule:
@@ -31,7 +31,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write # start ci on the data branch
 
 concurrency:
   group: prayer-data
@@ -127,13 +126,11 @@ jobs:
             if [[ "$ok" != "$total" ]]; then echo "Zones that do not pass yet are **not** in this PR; later runs add them here (or in a new PR after this one is merged)."; echo; fi
             cat summary.md
             echo
-            echo "Merge when the **ci / test** and **ci / build** checks are green (this workflow starts them)."
+            echo "The checks wait for approval (a bot opened this PR): click **Approve workflows to run** below, then merge when **ci / test**, **ci / build** and **e2e / smoke** are green."
           } > pr-body.md
           num=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
           if [[ -n "$num" ]]; then gh pr edit "$num" --body-file pr-body.md; echo "Updated PR #$num"
           else gh pr create --base main --head "$branch" --title "Data waktu solat $YEAR" --body-file pr-body.md; fi
-          # A PR pushed by GITHUB_TOKEN does not start ci by itself; main's branch rule needs its checks.
-          gh workflow run ci.yml --ref "$branch" || echo "::warning::Could not start ci on $branch: close and reopen the PR"
 
       - name: Report to ops-ingest
         if: always() && env.OPS_INGEST_URL != '' && env.OPS_INGEST_SECRET != ''

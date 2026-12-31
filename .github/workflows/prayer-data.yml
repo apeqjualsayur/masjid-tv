@@ -47,8 +47,8 @@ jobs:
       OPS_INGEST_SECRET: ${{ secrets.OPS_INGEST_SECRET }}
       HC_PING: ${{ secrets.HC_PING_PRAYER_DATA }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -153,7 +153,7 @@ jobs:
       OPS_INGEST_URL: ${{ secrets.OPS_INGEST_URL }}
       OPS_INGEST_SECRET: ${{ secrets.OPS_INGEST_SECRET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Report the newest year as merged
         if: env.OPS_INGEST_URL != '' && env.OPS_INGEST_SECRET != ''
         run: |

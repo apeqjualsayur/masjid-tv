@@ -113,10 +113,18 @@ test("landing page has a title, canonical link and JSON-LD", async ({ page }) =>
   for (const b of blocks) expect(() => JSON.parse(b), "JSON-LD parses").not.toThrow();
 });
 
-test("the TV page never loads Cloudflare Web Analytics", async ({ request }) => {
+test("the TV page never loads Cloudflare Web Analytics", async ({ page }) => {
   // Only the public pages and /admin carry the beacon (§9): TVs reload daily and would flood the numbers.
-  const html = await (await request.get("/tv/")).text();
-  expect(html).not.toContain("cloudflareinsights");
+  // Checked in a real browser: Cloudflare's automatic setup injects it only into browser page loads,
+  // so a plain HTTP fetch does not see it.
+  const beacons: string[] = [];
+  page.on("request", (r) => r.url().includes("cloudflareinsights") && beacons.push(r.url()));
+  const res = await page.goto("/tv/");
+  expect(await res?.text()).not.toContain("cloudflareinsights");
+  await expect(page.locator("body")).not.toBeEmpty();
+  await page.waitForTimeout(1500);
+  expect(await page.locator('script[src*="cloudflareinsights"]').count(), "no beacon script on /tv").toBe(0);
+  expect(beacons, "no request to cloudflareinsights from /tv").toEqual([]);
 });
 
 test("TV app update file /apk/latest.json", async ({ request }) => {

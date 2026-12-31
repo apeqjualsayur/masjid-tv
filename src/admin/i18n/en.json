@@ -37,7 +37,8 @@
     "feedback": "Feedback",
     "petugas": "Duty roster",
     "guide": "TV guide",
-    "newTab": "(opens in a new tab)"
+    "newTab": "(opens in a new tab)",
+    "status": "System status"
   },
   "account": {
     "menu": "Account",

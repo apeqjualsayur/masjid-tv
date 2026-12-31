@@ -12,6 +12,7 @@ import { Dialog } from "./Dialog";
 import { ICON, Icon, LogoMark } from "./icons";
 import { OrgAvatar } from "./OrgAvatar";
 import { UpdateNotice } from "../update/UpdateNotice";
+import { statusUrl } from "@/lib/analytics";
 
 export interface NavItem {
   key: "home" | "content" | "petugas" | "screens" | "settings" | "members" | "feedback" | "platform";
@@ -39,6 +40,8 @@ export function navItems(role: Membership["role"] | null, isPlatformAdmin: boole
   if (isPlatformAdmin) items.push({ key: "platform", route: ROUTES.platform, icon: ICON.platform, phone: !role });
   return items;
 }
+
+const sideLink = "flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-[#3A4E45] hover:bg-adm-ground focus-visible:outline-2 focus-visible:outline-adm-green";
 
 const isCurrent = (path: string | null, route: string) => (path ?? "").replace(/\/?$/, "/") === route;
 
@@ -84,7 +87,21 @@ export function GuideLink({ className, onClick }: { className: string; onClick?:
   );
 }
 
-/** Phone/tablet account sheet: user, language, guide, feedback, platform, sign out. */
+/** The public status page (UptimeRobot, NEXT_PUBLIC_STATUS_URL) in a new tab; nothing until it is set. */
+export function StatusLink({ className, onClick }: { className: string; onClick?: () => void }) {
+  const { t } = useT();
+  const url = statusUrl();
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener" onClick={onClick} className={className}>
+      <Icon d={ICON.status} size={20} />
+      {t("nav.status")}
+      <span className="sr-only"> {t("nav.newTab")}</span>
+    </a>
+  );
+}
+
+/** Phone/tablet account sheet: user, language, guide, status, feedback, platform, sign out. */
 function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const a = useAdmin();
   const { t } = useT();
@@ -104,6 +121,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
           </Link>
         )}
         <GuideLink onClick={onClose} className="flex h-12 items-center gap-3 rounded-[14px] border border-adm-line px-4 text-[15px] font-bold" />
+        <StatusLink onClick={onClose} className="flex h-12 items-center gap-3 rounded-[14px] border border-adm-line px-4 text-[15px] font-bold" />
         {a.isPlatformAdmin && (
           <Link href={ROUTES.platform} onClick={onClose} className="flex h-12 items-center rounded-[14px] border border-adm-line px-4 text-[15px] font-bold">
             {t("nav.platform")}
@@ -163,7 +181,10 @@ function Sidebar({ items, path }: { items: NavItem[]; path: string | null }) {
           );
         })}
       </nav>
-      <GuideLink className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-[#3A4E45] hover:bg-adm-ground focus-visible:outline-2 focus-visible:outline-adm-green" />
+      <div className="flex flex-col gap-1">
+        <GuideLink className={sideLink} />
+        <StatusLink className={sideLink} />
+      </div>
       <div className="mt-auto flex flex-col gap-2.5 border-t border-adm-hair p-3">
         <div className="truncate text-[13px] font-bold">{a.displayName ?? a.email}</div>
         <div className="flex items-center justify-between gap-2">

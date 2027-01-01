@@ -30,6 +30,7 @@ import {
   statusMessage,
   stripHtml,
   ticketLine,
+  autoOrgLine,
   weeklyDigest,
   type OpsReport,
   type ScanResult,
@@ -261,6 +262,38 @@ async function newTickets(db: SupabaseClient, nowMs: number): Promise<{ lines: s
   return { lines: list.map(ticketLine), keys: fresh.map((t) => `ticket:${t.id}`) };
 }
 
+/** Masjids approved automatically in the last 15 min, not announced yet (key org:<id>, once). E-mail domain only. */
+async function newAutoOrgs(db: SupabaseClient, nowMs: number): Promise<{ lines: string[]; keys: string[] }> {
+  const since = new Date(nowMs - 15 * 60_000).toISOString();
+  const { data, error } = await db
+    .from("organisations")
+    .select("id, short_name, zone, created_by")
+    .eq("status", "active")
+    .is("reviewed_by", null)
+    .not("reviewed_at", "is", null)
+    .gte("created_at", since)
+    .order("created_at")
+    .limit(30);
+  if (error) {
+    console.error("organisations", error.code);
+    return { lines: [], keys: [] };
+  }
+  const lines: string[] = [];
+  const keys: string[] = [];
+  for (const o of (data ?? []) as { id: string; short_name: string; zone: string; created_by: string | null }[]) {
+    const { data: first, error: e } = await db.rpc("ops_mark_alert", { p_key: `org:${o.id}`, p_level: "warn" });
+    if (e) {
+      console.error("ops_mark_alert", "org", e.code);
+      continue;
+    }
+    if (first !== true) continue;
+    const email = o.created_by ? ((await db.auth.admin.getUserById(o.created_by)).data.user?.email ?? null) : null;
+    lines.push(autoOrgLine({ name: o.short_name, zone: o.zone, email }));
+    keys.push(`org:${o.id}`);
+  }
+  return { lines, keys };
+}
+
 // ---------------------------------------------------------------------------- main
 
 Deno.serve(async (req) => {
@@ -331,6 +364,16 @@ Deno.serve(async (req) => {
     else {
       failed = true;
       await forget(db, tickets.keys); // try again next run
+    }
+  }
+
+  // 3c. Masjids approved automatically (_specs/95 §12.3)
+  const autoOrgs = await newAutoOrgs(db, nowMs);
+  if (autoOrgs.lines.length) {
+    if (await notify(chat, capLines(autoOrgs.lines, 20), `Masjid View: ${autoOrgs.lines.length} masjid baharu (automatik)`)) alertsSent++;
+    else {
+      failed = true;
+      await forget(db, autoOrgs.keys); // try again next run
     }
   }
 

@@ -208,3 +208,29 @@ export function taskPill(t: OpsTask, today: string): { tone: Level; key: "never"
   const days = (Date.parse(`${t.due_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
   return days <= 7 ? { tone: "warn", key: "soon" } : { tone: "ok", key: "ok" };
 }
+
+// ---------------------------------------------------------------------------- Baru didaftar — semak (_specs/95 §12.4)
+
+/** platform_new_unchecked() row (0019): approved automatically in the last 14 days, not checked yet. */
+export interface UncheckedOrg {
+  org_id: string;
+  name: string;
+  full_name: string;
+  zone: string;
+  state: string;
+  created_at: string;
+  zone_state_ok: boolean;
+  duplicates: { org_id: string; name: string; status: string; why: "phone" | "name" }[];
+  screens: number;
+}
+
+/** Notes under a row, as i18n keys (platform.ring.new.note.*). Empty = nothing suspicious. */
+export function uncheckedNotes(o: UncheckedOrg): { key: string; vars?: Record<string, string | number> }[] {
+  const out: { key: string; vars?: Record<string, string | number> }[] = [];
+  const phone = o.duplicates.filter((d) => d.why === "phone").map((d) => d.name);
+  const name = o.duplicates.filter((d) => d.why === "name").map((d) => d.name);
+  if (name.length) out.push({ key: "platform.ring.new.note.name", vars: { names: name.join(", ") } });
+  if (phone.length) out.push({ key: "platform.ring.new.note.phone", vars: { names: phone.join(", ") } });
+  if (!o.zone_state_ok) out.push({ key: "platform.ring.new.note.zone", vars: { zone: o.zone, state: o.state } });
+  return out;
+}

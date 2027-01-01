@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  autoOrgLine,
+  emailDomain,
   capLines,
   ticketLine,
   fmtDuration,
@@ -209,5 +211,19 @@ describe("ticketLine", () => {
   it("short message kept whole; no masjid; unknown category as is", () => {
     expect(ticketLine({ id: 7, category: "soalan", message: "Bagaimana tukar tema?", org: null })).toBe("🎫 MV-000007 · Tiada masjid · Soalan · Bagaimana tukar tema?");
     expect(ticketLine({ id: 8, category: "baru<x>", message: "abcdefghijk", org: "X" })).toBe("🎫 MV-000008 · X · baru&lt;x&gt; · abcdefghijk");
+  });
+});
+
+describe("auto-approved masjid line (_specs/95 §12.3)", () => {
+  it("name, zone and the e-mail domain only", () => {
+    const line = autoOrgLine({ name: "Al-Hidayah <Taman>", zone: "SGR01", email: "ajk.hidayah@Gmail.com" });
+    expect(line).toBe("🆕 Al-Hidayah &lt;Taman&gt; · SGR01 · diluluskan automatik · @gmail.com");
+    expect(line).not.toContain("ajk.hidayah");
+  });
+  it("no e-mail → ?", () => {
+    expect(emailDomain(null)).toBe("?");
+    expect(emailDomain("no-at-sign")).toBe("?");
+    expect(emailDomain("x@")).toBe("?");
+    expect(emailDomain("a@b@masjid.my")).toBe("masjid.my");
   });
 });

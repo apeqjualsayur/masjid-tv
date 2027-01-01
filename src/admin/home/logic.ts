@@ -77,3 +77,24 @@ export function targetCount(slide: Pick<SlideRow, "screen_ids">, screens: Pick<S
   if (!slide.screen_ids) return "all";
   return slide.screen_ids.filter((id) => screens.some((s) => s.id === id)).length;
 }
+// ---------------------------------------------------------------------------- Welcome card (_specs/95 §12.2)
+
+export const WELCOME_DAYS = 7;
+export const welcomeKey = (orgId: string) => `mv:welcome:${orgId}`;
+
+/** Approved automatically: register_org sets reviewed_at in the same transaction as created_at. */
+export function autoApproved(o: { createdAt?: string | null; reviewedAt?: string | null }): boolean {
+  if (!o.createdAt || !o.reviewedAt) return false;
+  const gap = Date.parse(o.reviewedAt) - Date.parse(o.createdAt);
+  return Number.isFinite(gap) && Math.abs(gap) < 60_000;
+}
+
+/** Show the one-time welcome: active, approved automatically in the last 7 days, not dismissed in this browser. */
+export function welcomeDue(
+  o: { status: string; createdAt?: string | null; reviewedAt?: string | null } | null,
+  now: number,
+  dismissed: boolean,
+): boolean {
+  if (!o || dismissed || o.status !== "active" || !autoApproved(o)) return false;
+  return now - Date.parse(o.createdAt!) < WELCOME_DAYS * 86_400_000;
+}

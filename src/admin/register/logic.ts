@@ -78,8 +78,28 @@ export interface LogoFile {
 }
 
 /** Everything registration needs from Supabase; an interface so the order can be tested. */
+/** register_org's answer: a bare uuid before migration 0019, {id, status, held_reason} after (_specs/95 §12.1). */
+export type RawRegisterAnswer = string | { id: string; status: string; held_reason: string | null };
+export type HeldReason = "off" | "duplicate" | "zone_state" | "daily_max";
+export interface RegisterAnswer {
+  orgId: string;
+  status: "active" | "pending";
+  heldReason: HeldReason | null;
+}
+
+/** Accepts both answers for one deploy; an old bare uuid means "pending" (no auto-approval yet). */
+export function registerAnswer(raw: RawRegisterAnswer): RegisterAnswer {
+  if (typeof raw === "string") return { orgId: raw, status: "pending", heldReason: null };
+  const held = raw.held_reason;
+  return {
+    orgId: raw.id,
+    status: raw.status === "active" ? "active" : "pending",
+    heldReason: held === "off" || held === "duplicate" || held === "zone_state" || held === "daily_max" ? held : null,
+  };
+}
+
 export interface RegisterBackend {
-  registerOrg(args: ReturnType<typeof registerArgs>): Promise<string>;
+  registerOrg(args: ReturnType<typeof registerArgs>): Promise<RawRegisterAnswer>;
   uploadObject(path: string, blob: Blob, contentType: string): Promise<void>;
   insertMedia(row: { org_id: string; path: string; kind: "logo"; width: number; height: number; bytes: number }): Promise<void>;
   setOrgLogo(orgId: string, path: string | null): Promise<void>;
@@ -99,23 +119,28 @@ export async function submitRegistration(
   form: RegisterForm & { zone: ZoneChoice },
   logo: LogoFile | null,
   newId: () => string,
-): Promise<{ orgId: string; logo: LogoOutcome }> {
-  const orgId = await backend.registerOrg(registerArgs(form));
-  if (!logo) return { orgId, logo: "none" };
+): Promise<RegisterAnswer & { logo: LogoOutcome }> {
+  const answer = registerAnswer(await backend.registerOrg(registerArgs(form)));
+  const r = await uploadLogo(backend, answer.orgId, logo, newId);
+  return { ...answer, logo: r };
+}
+
+async function uploadLogo(backend: RegisterBackend, orgId: string, logo: LogoFile | null, newId: () => string): Promise<LogoOutcome> {
+  if (!logo) return "none";
   const path = `${orgId}/${newId()}.${logo.ext}`;
   try {
     await backend.uploadObject(path, logo.blob, logo.ext === "webp" ? "image/webp" : "image/png");
   } catch {
-    return { orgId, logo: "failed" };
+    return "failed";
   }
   try {
     await backend.insertMedia({ org_id: orgId, path, kind: "logo", width: logo.width, height: logo.height, bytes: logo.blob.size });
     await backend.setOrgLogo(orgId, path);
-    return { orgId, logo: "ok" };
+    return "ok";
   } catch {
     await backend.deleteMedia(path).catch(() => undefined);
     await backend.removeObject(path).catch(() => undefined);
-    return { orgId, logo: "failed" };
+    return "failed";
   }
 }
 

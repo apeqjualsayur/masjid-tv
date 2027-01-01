@@ -99,6 +99,8 @@ const secret = () => {
 // 1x1 WebP
 const WEBP = Uint8Array.from(Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64"));
 const kuliahFields = { series: "Kuliah Maghrib", topic: "[RLS check]", speaker: "[Ustaz]", date: "[Tarikh]", time: "[Masa]", venue: "[Dewan]" };
+/** register_org answers a bare uuid before 0019 and {id, status, held_reason} after. */
+const orgIdOf = (d: unknown) => (typeof d === "string" ? d : ((d as { id?: string } | null)?.id ?? ""));
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
 /** Test takwim row: highest allowed Hijri year, Gregorian 2100, so no real TV ever shows it. */
 const TEST_HIJRI_YEAR = 1600;
@@ -179,8 +181,8 @@ async function run(orgIds: string[]) {
   const regB = await B.db.rpc("register_org", { p_kind: "surau", p_full_name: `RLS Check B ${RUN}`, p_short_name: "RB", p_state: "Selangor", p_district: "Gombak", p_zone: "SGR01" });
   expectOk("B registers org B (register_org)", regB);
   if (regA.error || regB.error) throw new Fatal("registration failed; later checks depend on it");
-  const orgA = regA.data as string;
-  const orgB = regB.data as string;
+  const orgA = orgIdOf(regA.data);
+  const orgB = orgIdOf(regB.data);
   orgIds.push(orgA, orgB);
   expectFail("A calls register_org a second time -> already_has_org",
     await A.db.rpc("register_org", { p_kind: "masjid", p_full_name: `RLS Check A2 ${RUN}`, p_short_name: "RA2", p_state: "Selangor", p_district: "Petaling", p_zone: "SGR01" }), "already_has_org");
@@ -340,7 +342,7 @@ async function run(orgIds: string[]) {
 
   // Extra (PRD §10): brute-force limit of 10 failed pair_claim attempts per user per hour.
   // Uses P (an active admin is needed) so A is unaffected.
-  const pReg = must("P registers an org for the limit check", await P.db.rpc("register_org", { p_kind: "surau", p_full_name: `RLS Check P ${RUN}`, p_short_name: "RP", p_state: "Selangor", p_district: "Klang", p_zone: "SGR01" })) as string;
+  const pReg = orgIdOf(must("P registers an org for the limit check", await P.db.rpc("register_org", { p_kind: "surau", p_full_name: `RLS Check P ${RUN}`, p_short_name: "RP", p_state: "Selangor", p_district: "Klang", p_zone: "SGR01" })));
   orgIds.push(pReg);
   must("P approves its own org", await P.db.rpc("review_org", { p_org: pReg, p_action: "approve" }));
   for (let i = 0; i < 10; i++) await P.db.rpc("pair_claim", { p_code: String(100000 + i), p_org: pReg, p_name: "x" });
@@ -366,6 +368,7 @@ async function run(orgIds: string[]) {
   await enhancementChecks(A, B, P, orgA, orgB, tvSecret, orgIds);
   await opsChecks(A, P);
   await ownerPanelChecks(A, B, P, orgA, tvSecret, screenA);
+  await autoApproveChecks(A, P, orgIds);
   const iq =await A.db.from("org_settings").update({ iqamah_min: { subuh: 10, zohor: 10, asar: 10, maghrib: 9, isyak: 10 } }).eq("org_id", orgA).select("org_id");
   report(!iq.error && (iq.data ?? []).length === 1, "A updates org A's iqamah minutes", fmt(iq.error));
   const b3 = await anon.rpc("screen_bundle", { p_secret: tvSecret, p_since: v1 });
@@ -405,7 +408,7 @@ async function run(orgIds: string[]) {
   const rej = await P.db.rpc("review_org", { p_org: orgB, p_action: "reject", p_reason: "[RLS check]" });
   report(rej.data === "rejected", "P rejects org B", fmt(rej.error));
   const reB = await B.db.rpc("register_org", { p_kind: "surau", p_full_name: `RLS Check B2 ${RUN}`, p_short_name: "RB2", p_state: "Selangor", p_district: "Gombak", p_zone: "SGR01" });
-  if (reB.data) orgIds.push(reB.data as string);
+  if (reB.data) orgIds.push(orgIdOf(reB.data));
   const oldB = await admin.from("organisations").select("id").eq("id", orgB);
   report(!reB.error && (oldB.data ?? []).length === 0, "B registers again -> succeeds and the rejected org is gone", reB.error ? fmt(reB.error) : `old org rows: ${(oldB.data ?? []).length}`);
 
@@ -596,7 +599,7 @@ async function enhancementChecks(A: TestUser, B: TestUser, P: TestUser, orgA: st
   const TEST_EVENT = { event_key: "awal_muharram", hijri_year: TEST_HIJRI_YEAR, greg_date: "2100-01-01", status: "jangkaan", note: `[${TAG} ${RUN}]` };
   expectFail("a masjid admin (A) cannot insert into islamic_events", await A.db.from("islamic_events").insert(TEST_EVENT).select("id"), "42501");
   const E = await makeUser("E");
-  const orgE = must("E registers a masjid (stays pending)", await E.db.rpc("register_org", { p_kind: "surau", p_full_name: `RLS Check E ${RUN}`, p_short_name: "RE", p_state: "Selangor", p_district: "Klang", p_zone: "SGR01" })) as string;
+  const orgE = orgIdOf(must("E registers a masjid (stays pending)", await E.db.rpc("register_org", { p_kind: "surau", p_full_name: `RLS Check E ${RUN}`, p_short_name: "RE", p_state: "Selangor", p_district: "Klang", p_zone: "SGR01" })));
   orgIds.push(orgE);
   const versions = async () =>
     Object.fromEntries(((await admin.from("organisations").select("id, bundle_version").in("id", [orgA, orgB, orgE])).data ?? []).map((r) => [r.id as string, Number(r.bundle_version)]));
@@ -846,15 +849,91 @@ async function usageChecks(A: TestUser, P: TestUser, screenA: string) {
     await P.db.rpc("usage_calibrate", { p_measured_on: tomorrow, p_egress_gb: 1 }), "bad_date");
 }
 
+// ---------------------------------------------------------------------------- auto-approval (0019, _specs/95 §12)
+/** The owner's auto-approval settings, put back after the run. null = migration 0019 not applied. */
+type AutoSettings = { auto_approve: boolean; auto_approve_daily_max: number };
+async function readAutoSettings(): Promise<AutoSettings | null> {
+  const { data, error } = await admin.from("ops_settings").select("auto_approve, auto_approve_daily_max").eq("id", true).maybeSingle();
+  return error || typeof data?.auto_approve !== "boolean" ? null : (data as AutoSettings);
+}
+const writeAutoSettings = (v: Partial<AutoSettings>) => admin.from("ops_settings").update(v).eq("id", true);
+
+async function autoApproveChecks(A: TestUser, P: TestUser, orgIds: string[]) {
+  console.log("\nAuto-approval (0019)");
+  if (!savedAuto) {
+    report(false, "migration 0019 (auto-approval) is applied", "ops_settings.auto_approve not found — apply supabase/migrations/0019_auto_approve.sql first");
+    return;
+  }
+  // The registrations earlier in this run were made with the switch off → held 'off'.
+  const heldOff = await admin.from("platform_audit").select("detail").eq("action", "org.register").in("org_id", orgIds.slice(0, 1));
+  report((heldOff.data?.[0]?.detail as { held?: string } | undefined)?.held === "off", "with the switch off, a registration stays pending (audit detail.held = off)", JSON.stringify(heldOff.data ?? heldOff.error));
+
+  must("switch auto-approval on for the test", await writeAutoSettings({ auto_approve: true, auto_approve_daily_max: 100 }));
+  const reg = async (u: TestUser, full: string, short: string, state = "Selangor") => {
+    const r = await u.db.rpc("register_org", { p_kind: "masjid", p_full_name: full, p_short_name: short, p_state: state, p_district: "Gombak", p_zone: "SGR01" });
+    const d = (r.data ?? null) as { id?: string; status?: string; held_reason?: string | null } | null;
+    if (d?.id) orgIds.push(d.id);
+    return { error: r.error, id: d?.id ?? "", status: d?.status, held: d?.held_reason ?? null };
+  };
+  const F = await makeUser("F");
+  const f = await reg(F, `RLS Check Auto ${RUN}`, `AU${RUN}`);
+  report(!f.error && f.status === "active" && f.held === null, "a unique registration is active straight away (held_reason null)", f.error ? fmt(f.error) : JSON.stringify(f));
+  const fRow = await admin.from("organisations").select("status, reviewed_at, reviewed_by").eq("id", f.id).maybeSingle();
+  report(fRow.data?.status === "active" && Boolean(fRow.data?.reviewed_at) && fRow.data?.reviewed_by === null, "…with reviewed_at set and reviewed_by null (approved automatically)", JSON.stringify(fRow.data ?? fRow.error));
+  const fAud = await admin.from("platform_audit").select("detail").eq("org_id", f.id).eq("action", "org.register");
+  report((fAud.data?.[0]?.detail as { auto?: boolean } | undefined)?.auto === true, "…and its org.register audit row has detail.auto = true", JSON.stringify(fAud.data ?? fAud.error));
+
+  const G = await makeUser("G");
+  const g = await reg(G, `Masjid RLS Check Auto ${RUN}`, `AG${RUN}`);
+  report(!g.error && g.status === "pending" && g.held === "duplicate", "the same name in the same zone stays pending (held duplicate)", g.error ? fmt(g.error) : JSON.stringify(g));
+  const H = await makeUser("H");
+  const h = await reg(H, `RLS Check Negeri ${RUN}`, `AH${RUN}`, "Johor");
+  report(!h.error && h.status === "pending" && h.held === "zone_state", "a zone from another state stays pending (held zone_state)", h.error ? fmt(h.error) : JSON.stringify(h));
+  must("set the daily maximum to 1", await writeAutoSettings({ auto_approve_daily_max: 1 }));
+  const I = await makeUser("I");
+  const i = await reg(I, `RLS Check Had ${RUN}`, `AI${RUN}`);
+  report(!i.error && i.status === "pending" && i.held === "daily_max", "over the daily maximum stays pending (held daily_max)", i.error ? fmt(i.error) : JSON.stringify(i));
+
+  // §12.5.6: only the owner can mark checked; a masjid admin cannot set their own org's status or reviewer.
+  expectFail("A (masjid admin) platform_mark_checked → not_allowed", await A.db.rpc("platform_mark_checked", { p_org: f.id }), "not_allowed");
+  expectFail("F (admin of the auto-approved masjid) platform_mark_checked on it → not_allowed", await F.db.rpc("platform_mark_checked", { p_org: f.id }), "not_allowed");
+  expectFail("anon cannot execute platform_mark_checked", await anon.rpc("platform_mark_checked", { p_org: f.id }), "42501");
+  expectFail("anon cannot execute platform_new_unchecked", await anon.rpc("platform_new_unchecked"), "42501");
+  expectFail("A (masjid admin) platform_new_unchecked → not_allowed", await A.db.rpc("platform_new_unchecked"), "not_allowed");
+  expectFail("F cannot set its own org's reviewed_by", await F.db.from("organisations").update({ reviewed_by: F.id }).eq("id", f.id).select("id"));
+  expectNoRows("G cannot set its own (held) org's status to active", await G.db.from("organisations").update({ status: "active" }).eq("id", g.id).select("id"));
+  const gRow = await admin.from("organisations").select("status").eq("id", g.id).maybeSingle();
+  report(gRow.data?.status === "pending", "G's org is still pending", JSON.stringify(gRow.data ?? gRow.error));
+
+  const listed = await P.db.rpc("platform_new_unchecked");
+  const row = ((listed.data ?? []) as { org_id: string }[]).find((x) => x.org_id === f.id);
+  report(!listed.error && Boolean(row), "P sees F's masjid under Baru didaftar — semak (platform_new_unchecked)", fmt(listed.error));
+  expectOk("P marks F's masjid checked (platform_mark_checked)", await P.db.rpc("platform_mark_checked", { p_org: f.id }));
+  const after = await P.db.rpc("platform_new_unchecked");
+  report(!((after.data ?? []) as { org_id: string }[]).some((x) => x.org_id === f.id), "…and it leaves the list", fmt(after.error));
+  expectFail("marking it checked again → not_unchecked", await P.db.rpc("platform_mark_checked", { p_org: f.id }), "not_unchecked");
+  const chk = await admin.from("platform_audit").select("actor").eq("org_id", f.id).eq("action", "org.checked");
+  report((chk.data ?? []).length === 1 && chk.data?.[0]?.actor === P.id, "platform_mark_checked wrote one org.checked audit row, actor P", JSON.stringify(chk.data ?? chk.error));
+}
+
+let savedAuto: AutoSettings | null = null;
+
 async function main() {
   const orgIds: string[] = [];
   let fatal: string | null = null;
   try {
+    // 0019: the checks before the auto-approval section expect registrations to stay pending.
+    savedAuto = await readAutoSettings();
+    if (savedAuto) await writeAutoSettings({ auto_approve: false });
     await run(orgIds);
   } catch (e) {
     fatal = e instanceof Fatal ? e.message : `unexpected error: ${(e as Error).message}`;
     console.log(`\nSTOPPED: ${fatal}`);
   } finally {
+    if (savedAuto) {
+      const back = await writeAutoSettings(savedAuto);
+      console.log(back.error ? `\nCOULD NOT RESTORE auto-approval settings (${fmt(back.error)}): set them back in Kawalan → Tetapan operasi` : "\nAuto-approval settings restored");
+    }
     await cleanup(orgIds);
   }
   console.log(`\n${passed} passed, ${failed} failed${fatal ? " (stopped early)" : ""}`);

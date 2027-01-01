@@ -350,3 +350,24 @@ export function ticketLine(t: NewTicket): string {
   const text = chars.length > 80 ? `${chars.slice(0, 80).join("").trimEnd()}…` : flat;
   return `🎫 ${ticketRef(t.id)} · ${escapeHtml(t.org ?? "Tiada masjid")} · ${TICKET_CATEGORY_MS[t.category] ?? escapeHtml(t.category)} · ${escapeHtml(text)}`;
 }
+
+// ---------------------------------------------------------------------------- auto-approved masjids (_specs/95 §12.3)
+
+export interface AutoOrg {
+  name: string;
+  zone: string;
+  /** The registrant's e-mail; only its domain is ever shown. */
+  email: string | null;
+}
+
+/** "gmail.com" from "someone@gmail.com"; "?" when there is none. Never the local part. */
+export function emailDomain(email: string | null): string {
+  const at = (email ?? "").lastIndexOf("@");
+  const d = at >= 0 ? (email ?? "").slice(at + 1).trim().toLowerCase() : "";
+  return d || "?";
+}
+
+/** "🆕 Al-Hidayah · SGR01 · diluluskan automatik · @gmail.com" (Telegram HTML, escaped). */
+export function autoOrgLine(o: AutoOrg): string {
+  return `🆕 ${escapeHtml(o.name)} · ${escapeHtml(o.zone)} · diluluskan automatik · @${escapeHtml(emailDomain(o.email))}`;
+}

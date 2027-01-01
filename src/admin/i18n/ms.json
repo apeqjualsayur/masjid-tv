@@ -82,7 +82,13 @@
     "allScreens": "Semua skrin",
     "nScreens": "{n} skrin",
     "oneScreen": "1 skrin",
-    "loadError": "Data tidak dapat dimuatkan: {message}"
+    "loadError": "Data tidak dapat dimuatkan: {message}",
+    "welcome": {
+      "title": "Masjid anda sudah aktif",
+      "body": "Seterusnya: pasang TV. Buka masjidview.my/tv pada TV masjid untuk mendapatkan kod, kemudian masukkan kod itu di sini.",
+      "pair": "Pasang TV",
+      "dismiss": "Tutup mesej alu-aluan"
+    }
   },
   "duration": {
     "hm": "{h} jam {m} minit",
@@ -370,6 +376,22 @@
           "usage": "Lihat tab Penggunaan untuk butiran had dan kos.",
           "dates": "Tarikh penting (seperti tamat domain) ditetapkan dalam Tetapan operasi. Perbaharui sebelum tarikh itu."
         }
+      },
+      "new": {
+        "heading": "Baru didaftar — semak ({n})",
+        "line": "{zone} · didaftar {date} · {n} TV",
+        "note": {
+          "name": "Nama hampir sama: {names}",
+          "phone": "Telefon sama: {names}",
+          "zone": "Zon {zone} bukan di {state}"
+        },
+        "ok": "OK",
+        "suspend": "Gantung",
+        "checked": "{name} ditanda sudah disemak.",
+        "error": "Tidak berjaya: {message}",
+        "suspendTitle": "Gantung {name}?",
+        "suspendHint": "TV masjid ini akan memaparkan skrin digantung dan adminnya tidak boleh menerbitkan kandungan. Anda boleh aktifkan semula kemudian.",
+        "suspendConfirm": "Gantung masjid"
       }
     },
     "title": "Pentadbir platform",
@@ -770,7 +792,8 @@
         "notesLong": "Paling panjang 4000 aksara.",
         "dateKey": "Kunci tarikh: huruf kecil, nombor dan _ (contoh domain_expiry).",
         "date": "Tarikh tidak sah.",
-        "dateDup": "Kunci tarikh berulang."
+        "dateDup": "Kunci tarikh berulang.",
+        "dailyMax": "Masukkan nombor 1 hingga 100."
       },
       "flags": "Ciri",
       "flagsHint": "Hidupkan ciri baharu untuk masjid perintis dahulu, kemudian untuk semua. Kod menyemak hasFlag('kunci').",
@@ -816,7 +839,11 @@
         "date": "Tarikh",
         "removeDate": "Buang tarikh",
         "addDate": "Tambah tarikh",
-        "notes": "Nota"
+        "notes": "Nota",
+        "auto_title": "Kelulusan automatik",
+        "auto_approve": "Luluskan pendaftaran baharu secara automatik",
+        "auto_hint": "Masjid baharu terus aktif. Yang mungkin pendua, zon tidak sepadan atau melebihi had harian tetap menunggu kelulusan anda.",
+        "auto_approve_daily_max": "Had sehari (24 jam)"
       }
     },
     "sokongan": {

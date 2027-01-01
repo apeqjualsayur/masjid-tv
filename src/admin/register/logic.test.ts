@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { monogram } from "../shell/monogram";
 import type { ZoneChoice } from "../ZonePicker/logic";
-import { errorKeyOf, fitWithin, registerArgs, submitRegistration, validateRegistration, type LogoFile, type RegisterBackend, type RegisterForm } from "./logic";
+import { errorKeyOf, fitWithin, registerAnswer, registerArgs, submitRegistration, validateRegistration, type LogoFile, type RegisterBackend, type RegisterForm } from "./logic";
 
 const zone: ZoneChoice = { zone: "SGR01", state: "Selangor", district: "Gombak", source: "area" };
 const good: RegisterForm & { zone: ZoneChoice } = {
@@ -92,13 +92,13 @@ const logo: LogoFile = { blob: new Blob([new Uint8Array(1234)], { type: "image/w
 describe("submitRegistration order", () => {
   it("without a logo only calls register_org", async () => {
     const { b, calls } = backend();
-    expect(await submitRegistration(b, good, null, () => "u1")).toEqual({ orgId: "org-1", logo: "none" });
+    expect(await submitRegistration(b, good, null, () => "u1")).toEqual({ orgId: "org-1", status: "pending", heldReason: null, logo: "none" });
     expect(calls).toEqual(["register_org"]);
   });
 
   it("register_org first, then upload, media row and set_org_logo", async () => {
     const { b, calls } = backend();
-    expect(await submitRegistration(b, good, logo, () => "u1")).toEqual({ orgId: "org-1", logo: "ok" });
+    expect(await submitRegistration(b, good, logo, () => "u1")).toEqual({ orgId: "org-1", status: "pending", heldReason: null, logo: "ok" });
     expect(calls).toEqual(["register_org", "upload org-1/u1.webp", "media org-1/u1.webp logo 512x384 1234", "set_org_logo org-1 org-1/u1.webp"]);
   });
 
@@ -110,13 +110,13 @@ describe("submitRegistration order", () => {
 
   it("a failed upload keeps the registration", async () => {
     const { b, calls } = backend({ uploadObject: vi.fn(async () => Promise.reject(new Error("413"))) });
-    expect(await submitRegistration(b, good, logo, () => "u1")).toEqual({ orgId: "org-1", logo: "failed" });
+    expect(await submitRegistration(b, good, logo, () => "u1")).toEqual({ orgId: "org-1", status: "pending", heldReason: null, logo: "failed" });
     expect(calls).toEqual(["register_org"]);
   });
 
   it("if the logo cannot be set, the row and file are removed again", async () => {
     const { b, calls } = backend({ setOrgLogo: vi.fn(async () => Promise.reject({ message: "not_allowed" })) });
-    expect(await submitRegistration(b, good, logo, () => "u1")).toEqual({ orgId: "org-1", logo: "failed" });
+    expect(await submitRegistration(b, good, logo, () => "u1")).toEqual({ orgId: "org-1", status: "pending", heldReason: null, logo: "failed" });
     expect(calls).toEqual(["register_org", "upload org-1/u1.webp", "media org-1/u1.webp logo 512x384 1234", "delete media org-1/u1.webp", "remove org-1/u1.webp"]);
   });
 
@@ -125,5 +125,23 @@ describe("submitRegistration order", () => {
     await submitRegistration(b, good, { ...logo, ext: "png" }, () => "u1");
     expect(calls[1]).toBe("upload org-1/u1.png");
     expect(b.uploadObject).toHaveBeenCalledWith("org-1/u1.png", logo.blob, "image/png");
+  });
+});
+
+describe("registerAnswer (_specs/95 §12.1)", () => {
+  it("reads the old bare uuid as pending", () => {
+    expect(registerAnswer("org-1")).toEqual({ orgId: "org-1", status: "pending", heldReason: null });
+  });
+  it("reads the new object", () => {
+    expect(registerAnswer({ id: "o", status: "active", held_reason: null })).toEqual({ orgId: "o", status: "active", heldReason: null });
+    expect(registerAnswer({ id: "o", status: "pending", held_reason: "duplicate" })).toEqual({ orgId: "o", status: "pending", heldReason: "duplicate" });
+    for (const h of ["off", "zone_state", "daily_max"]) expect(registerAnswer({ id: "o", status: "pending", held_reason: h }).heldReason).toBe(h);
+  });
+  it("anything unknown is pending with no reason", () => {
+    expect(registerAnswer({ id: "o", status: "weird", held_reason: "nope" })).toEqual({ orgId: "o", status: "pending", heldReason: null });
+  });
+  it("submitRegistration passes the status through", async () => {
+    const b = { registerOrg: async () => ({ id: "o", status: "active", held_reason: null }) } as unknown as RegisterBackend;
+    expect(await submitRegistration(b, good, null, () => "u")).toEqual({ orgId: "o", status: "active", heldReason: null, logo: "none" });
   });
 });

@@ -12,6 +12,7 @@ import { getSupabase } from "@/lib/supabase";
 import { useDuration } from "../home/HomeView";
 import { useClock } from "../home/useHomeData";
 import { useT } from "../i18n";
+import { ADD_PARAM } from "../routing";
 import { useAdmin } from "../session";
 import { Dialog } from "../shell/Dialog";
 import { ICON, Icon } from "../shell/icons";
@@ -75,6 +76,11 @@ export function ScreensView() {
       sessionStorage.removeItem(PENDING_PAIR_KEY);
     } catch {}
     if (code && canEdit) setAdding({ code });
+    // Utama's welcome card (_specs/95 §12.2): /admin/skrin/?tambah=1 opens an empty "Tambah skrin".
+    else if (canEdit && new URLSearchParams(window.location.search).has(ADD_PARAM)) {
+      setAdding({ code: "" });
+      window.history.replaceState(null, "", window.location.pathname);
+    }
   }, [canEdit]);
   useEffect(() => {
     const open = () => setAdding({ code: "" });

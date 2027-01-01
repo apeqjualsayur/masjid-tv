@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { localToEpoch } from "@/core";
-import { dbDaysToPlaylist, durationParts, isOnline, liveSlides, offlineFor, targetCount, type SlideRow } from "./logic";
+import { autoApproved, dbDaysToPlaylist, durationParts, isOnline, liveSlides, offlineFor, targetCount, welcomeDue, type SlideRow } from "./logic";
 
 const now = localToEpoch(2026, 10, 20, 10, 0, 0); // Selasa (Tuesday) 10:00 MYT
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -56,5 +56,23 @@ describe("helpers", () => {
   it("targetCount ignores screens that no longer exist", () => {
     expect(targetCount({ screen_ids: null }, [{ id: "x" }])).toBe("all");
     expect(targetCount({ screen_ids: ["x", "gone"] }, [{ id: "x" }, { id: "y" }])).toBe(1);
+  });
+});
+describe("welcomeDue (_specs/95 §12.2)", () => {
+  const now = Date.parse("2027-01-10T00:00:00Z");
+  const auto = { status: "active", createdAt: "2027-01-08T01:00:00.000Z", reviewedAt: "2027-01-08T01:00:00.000Z" };
+  it("shows for a masjid approved automatically in the last 7 days", () => {
+    expect(welcomeDue(auto, now, false)).toBe(true);
+  });
+  it("not when dismissed, not active, approved by hand, or older than 7 days", () => {
+    expect(welcomeDue(auto, now, true)).toBe(false);
+    expect(welcomeDue({ ...auto, status: "suspended" }, now, false)).toBe(false);
+    expect(welcomeDue({ ...auto, reviewedAt: "2027-01-08T09:00:00Z" }, now, false)).toBe(false);
+    expect(welcomeDue({ ...auto, reviewedAt: null }, now, false)).toBe(false);
+    expect(welcomeDue(auto, Date.parse("2027-01-15T01:00:01Z"), false)).toBe(false);
+    expect(welcomeDue(null, now, false)).toBe(false);
+  });
+  it("autoApproved ignores a missing date", () => {
+    expect(autoApproved({ createdAt: null, reviewedAt: "2027-01-08T01:00:00Z" })).toBe(false);
   });
 });

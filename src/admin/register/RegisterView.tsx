@@ -108,7 +108,8 @@ export function RegisterView() {
         if (r.logo === "failed") sessionStorage.setItem(LOGO_FAILED_KEY, r.orgId);
       } catch {}
       await a.refresh();
-      router.replace(ROUTES.pending);
+      // Auto-approved (_specs/95 §12.2) → Utama, like an approved admin; held → Menunggu.
+      router.replace(r.status === "active" ? ROUTES.home : ROUTES.pending);
     } catch (e) {
       setSubmitError(errorKeyOf(e));
       setSubmitting(false);

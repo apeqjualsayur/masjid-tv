@@ -31,7 +31,7 @@ describe("Log", () => {
     expect(needsMore(rows, "2026-12-01", true)).toBe(false);
   });
   it("labels for every action the database writes, in BM and EN; unknown ones stay raw", () => {
-    const actions = ["org.register", "org.approve", "org.reject", "org.suspend", "org.reactivate", "org.delete", "org.purge", "org.bump", "org.note",
+    const actions = ["org.register", "org.approve", "org.reject", "org.suspend", "org.reactivate", "org.delete", "org.purge", "org.checked", "org.bump", "org.note",
       "member.add", "member.replace", "member.remove", "screen.pair", "screen.revoke", "screen.remove", "screen.command",
       "broadcast.create", "broadcast.update", "broadcast.cancel", "flag.save", "flag.delete", "ops.settings", "ticket.update",
       "contribution.create", "contribution.update", "contribution.delete", "view_as.open"];

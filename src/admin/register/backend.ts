@@ -1,7 +1,7 @@
 // Supabase side of registration. Runs as the signed-in user: RLS and the schema functions decide.
 // Tetapan (2.5) must also set the logo through set_org_logo, not an organisations update.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { RegisterBackend } from "./logic";
+import type { RawRegisterAnswer, RegisterBackend } from "./logic";
 
 export function supabaseRegisterBackend(sb: SupabaseClient, userId: string): RegisterBackend {
   const media = () => sb.storage.from("media");
@@ -9,7 +9,7 @@ export function supabaseRegisterBackend(sb: SupabaseClient, userId: string): Reg
     async registerOrg(args) {
       const { data, error } = await sb.rpc("register_org", args);
       if (error) throw error;
-      return data as string;
+      return data as RawRegisterAnswer; // uuid before 0019, {id, status, held_reason} after
     },
     async uploadObject(path, blob, contentType) {
       const { error } = await media().upload(path, blob, { contentType, upsert: false, cacheControl: "31536000" });

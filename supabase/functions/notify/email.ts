@@ -18,7 +18,22 @@ export interface OrgForEmail {
   created_by: string | null;
   created_at: string;
   reviewed_at: string | null;
+  /** null on an active org = approved automatically by register_org (_specs/95 §12). */
+  reviewed_by?: string | null;
 }
+
+/** Approved automatically: active, with reviewed_at set but no reviewer. */
+export const autoApproved = (org: OrgForEmail) => org.status === "active" && !!org.reviewed_at && org.reviewed_by == null;
+
+export type HeldReason = "off" | "duplicate" | "zone_state" | "daily_max";
+/** Why register_org kept a registration pending (owner e-mail, BM). */
+export const HELD_TEXT: Record<HeldReason, string> = {
+  off: "Kelulusan automatik dimatikan",
+  duplicate: "Mungkin sama dengan masjid lain di zon yang sama",
+  zone_state: "Zon tidak sepadan dengan negeri",
+  daily_max: "Had kelulusan automatik harian dicapai",
+};
+export const heldText = (h: string | null | undefined) => (h && h in HELD_TEXT ? HELD_TEXT[h as HeldReason] : null);
 
 export interface Email {
   to: string[];
@@ -36,13 +51,14 @@ export type Decision = { ok: true } | { ok: false; status: number; error: string
 
 /**
  * Who may trigger what:
- * - registered: the user who created the org, while it is pending and was created in the last 15 min;
+ * - registered: the user who created the org, created in the last 15 min, while it is pending or was
+ *   approved automatically (_specs/95 §12.3);
  * - reviewed: a platform owner, for an org approved or rejected in the last 15 min.
  */
 export function mayNotify(type: NotifyType, org: OrgForEmail, callerId: string, callerIsOwner: boolean, now: number): Decision {
   if (type === "registered") {
     if (org.created_by !== callerId) return { ok: false, status: 403, error: "not_registrant" };
-    if (org.status !== "pending") return { ok: false, status: 409, error: "not_pending" };
+    if (org.status !== "pending" && !autoApproved(org)) return { ok: false, status: 409, error: "not_pending" };
     if (now - Date.parse(org.created_at) > FRESH_MS) return { ok: false, status: 409, error: "too_old" };
     return { ok: true };
   }
@@ -86,8 +102,9 @@ const p = (s: string) => `<p style="font-size:15px;line-height:1.55;margin:0 0 1
 const button = (href: string, label: string) =>
   `<p style="margin:18px 0 4px"><a href="${escapeHtml(href)}" style="display:inline-block;background:#146C4A;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px">${escapeHtml(label)}</a></p>`;
 
-/** (a) New registration → platform owners (BM). */
-export function ownerEmail(org: OrgForEmail, registrantEmail: string | null, ownerEmails: string[], appUrl: string): Email {
+/** (a) New registration → platform owners (BM). Auto-approved, or held with the reason (_specs/95 §12.3). */
+export function ownerEmail(org: OrgForEmail, registrantEmail: string | null, ownerEmails: string[], appUrl: string, held: string | null = null): Email {
+  const auto = autoApproved(org);
   const link = `${appUrl}/admin/platform/`;
   const kind = org.kind === "surau" ? "Surau" : "Masjid";
   const lines: [string, string][] = [
@@ -97,14 +114,18 @@ export function ownerEmail(org: OrgForEmail, registrantEmail: string | null, own
     ["Didaftar oleh", registrantEmail ?? "-"],
     ["Telefon", org.contact_phone ?? "-"],
   ];
+  const why = auto ? null : heldText(held);
+  if (why) lines.push(["Sebab menunggu", why]);
   const table = `<table style="font-size:14px;border-collapse:collapse;margin:0 0 6px">${lines
     .map(([k, v]) => `<tr><td style="color:#51655C;padding:3px 14px 3px 0;vertical-align:top">${k}</td><td style="font-weight:700;padding:3px 0">${escapeHtml(v)}</td></tr>`)
     .join("")}</table>`;
+  const title = auto ? "Masjid baharu diluluskan automatik" : "Pendaftaran baharu menunggu kelulusan";
+  const note = auto ? p("Semak di Ringkasan → Baru didaftar — semak. Tekan OK jika sah, atau Gantung.") : "";
   return {
     to: ownerEmails,
-    subject: `Pendaftaran baharu: ${org.full_name}`,
-    html: wrap("Pendaftaran baharu menunggu kelulusan", table + button(link, "Buka halaman Platform")),
-    text: `Pendaftaran baharu menunggu kelulusan.\n\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nBuka: ${link}`,
+    subject: auto ? `Masjid baharu (diluluskan automatik): ${org.full_name}` : `Pendaftaran baharu: ${org.full_name}`,
+    html: wrap(title, table + note + button(link, "Buka halaman Platform")),
+    text: `${title}.\n\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nBuka: ${link}`,
     idempotencyKey: `registered-${org.id}`,
   };
 }

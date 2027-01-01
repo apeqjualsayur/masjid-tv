@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { UsageModel } from "../usage/model";
-import { ACTIONS_MAX, actionItems, age, costSummary, funnelSteps, healthCards, taskPill, worst, type OpsReport, type OpsTask, type Overview } from "./model";
+import { ACTIONS_MAX, actionItems, age, costSummary, funnelSteps, healthCards, taskPill, uncheckedNotes, worst, type OpsReport, type UncheckedOrg, type OpsTask, type Overview } from "./model";
 
 const NOW = Date.parse("2027-01-01T04:00:00Z"); // 12:00 MYT
 const ago = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
@@ -149,5 +149,28 @@ describe("taskPill", () => {
     expect(taskPill(task({ last_done_at: ago(2000), due_on: "2026-12-31", level: "warn" }), "2027-01-01")).toEqual({ tone: "warn", key: "overdue" });
     expect(taskPill(task({ last_done_at: ago(24), due_on: "2027-01-06", level: "ok" }), "2027-01-01")).toEqual({ tone: "warn", key: "soon" });
     expect(taskPill(task({ last_done_at: ago(24), due_on: "2027-03-31", level: "ok" }), "2027-01-01")).toEqual({ tone: "ok", key: "ok" });
+  });
+});
+
+describe("uncheckedNotes (_specs/95 §12.4)", () => {
+  const base: UncheckedOrg = { org_id: "o", name: "Hidayah", full_name: "Masjid Hidayah", zone: "SGR01", state: "Selangor", created_at: "2027-01-01T00:00:00Z", zone_state_ok: true, duplicates: [], screens: 0 };
+  it("nothing to note", () => {
+    expect(uncheckedNotes(base)).toEqual([]);
+  });
+  it("duplicates by name and phone, and a zone/state mismatch", () => {
+    const notes = uncheckedNotes({
+      ...base,
+      zone_state_ok: false,
+      duplicates: [
+        { org_id: "a", name: "Al-Hidayah", status: "active", why: "name" },
+        { org_id: "b", name: "Nur", status: "pending", why: "phone" },
+        { org_id: "c", name: "Hidayah 2", status: "active", why: "name" },
+      ],
+    });
+    expect(notes).toEqual([
+      { key: "platform.ring.new.note.name", vars: { names: "Al-Hidayah, Hidayah 2" } },
+      { key: "platform.ring.new.note.phone", vars: { names: "Nur" } },
+      { key: "platform.ring.new.note.zone", vars: { zone: "SGR01", state: "Selangor" } },
+    ]);
   });
 });

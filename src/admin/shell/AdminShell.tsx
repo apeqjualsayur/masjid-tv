@@ -91,11 +91,15 @@ export function GuideLink({ className, onClick }: { className: string; onClick?:
   );
 }
 
-/** The public status page (UptimeRobot, NEXT_PUBLIC_STATUS_URL) in a new tab; nothing until it is set. */
+/**
+ * The public status page (UptimeRobot, NEXT_PUBLIC_STATUS_URL) in a new tab. Platform owners only (owner's
+ * decision, 2027-01-01): masjid admins report problems through Lapor masalah instead. Nothing until it is set.
+ */
 export function StatusLink({ className, onClick }: { className: string; onClick?: () => void }) {
   const { t } = useT();
+  const { isPlatformAdmin } = useAdmin();
   const url = statusUrl();
-  if (!url) return null;
+  if (!url || !isPlatformAdmin) return null;
   return (
     <a href={url} target="_blank" rel="noopener" onClick={onClick} className={className}>
       <Icon d={ICON.status} size={20} />
@@ -177,32 +181,35 @@ function Sidebar({ items, path }: { items: NavItem[]; path: string | null }) {
           </span>
         </div>
       )}
-      <nav aria-label={t("nav.main")} className="flex flex-col gap-1">
-        {items.map((n) => {
-          const cur = isCurrent(path, n.route);
-          return (
-            <Link
-              key={n.key}
-              href={n.route}
-              aria-current={cur ? "page" : undefined}
-              className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] focus-visible:outline-2 focus-visible:outline-adm-green ${cur ? "bg-adm-soft font-extrabold text-adm-green-dark" : "font-semibold text-[#3A4E45] hover:bg-adm-ground"}`}
-            >
-              <Icon d={n.icon} size={20} />
-              {t(`nav.${n.key}`)}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="flex flex-col gap-1">
-        <ReportButton className={`${sideLink} text-left`} />
-        <Link href={ROUTES.tickets} aria-current={isCurrent(path, ROUTES.tickets) ? "page" : undefined} className={sideLink}>
-          <Icon d={ICON.ticket} size={20} />
-          {t("support.myTickets")}
-        </Link>
-        <GuideLink className={sideLink} />
-        <StatusLink className={sideLink} />
+      {/* The menu scrolls on a short screen; the account box below (Log keluar) stays in view. */}
+      <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-1">
+        <nav aria-label={t("nav.main")} className="flex flex-col gap-1">
+          {items.map((n) => {
+            const cur = isCurrent(path, n.route);
+            return (
+              <Link
+                key={n.key}
+                href={n.route}
+                aria-current={cur ? "page" : undefined}
+                className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] focus-visible:outline-2 focus-visible:outline-adm-green ${cur ? "bg-adm-soft font-extrabold text-adm-green-dark" : "font-semibold text-[#3A4E45] hover:bg-adm-ground"}`}
+              >
+                <Icon d={n.icon} size={20} />
+                {t(`nav.${n.key}`)}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex flex-col gap-1">
+          <ReportButton className={`${sideLink} text-left`} />
+          <Link href={ROUTES.tickets} aria-current={isCurrent(path, ROUTES.tickets) ? "page" : undefined} className={sideLink}>
+            <Icon d={ICON.ticket} size={20} />
+            {t("support.myTickets")}
+          </Link>
+          <GuideLink className={sideLink} />
+          <StatusLink className={sideLink} />
+        </div>
       </div>
-      <div className="mt-auto flex flex-col gap-2.5 border-t border-adm-hair p-3">
+      <div className="flex flex-none flex-col gap-2.5 border-t border-adm-hair p-3">
         <div className="truncate text-[13px] font-bold">{a.displayName ?? a.email}</div>
         <div className="flex items-center justify-between gap-2">
           <LangToggle compact />

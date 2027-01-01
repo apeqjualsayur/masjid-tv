@@ -445,14 +445,9 @@ function NoticeMenuItems({ row, onOpen, onWithdraw }: { row: ContentRow; onOpen:
 export function ContentActions() {
   const { t } = useT();
   return (
-    <>
-      <Link href={ROUTES.poster} className="flex h-11 items-center rounded-xl border-[1.5px] border-adm-green bg-white px-4 text-[14px] font-bold text-adm-green">
-        {t("content.newPoster")}
-      </Link>
-      <Link href={ROUTES.picker} className="flex h-11 items-center rounded-xl bg-adm-green px-4 text-[14px] font-bold text-white hover:bg-adm-green-dark">
-        {t("content.newAnnouncement")}
-      </Link>
-    </>
+    <Link href={ROUTES.picker} className="flex h-11 items-center rounded-xl bg-adm-green px-4 text-[14px] font-bold text-white hover:bg-adm-green-dark">
+      {t("content.newAnnouncement")}
+    </Link>
   );
 }
 

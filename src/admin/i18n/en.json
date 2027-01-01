@@ -62,7 +62,6 @@
     "noTimes": "Prayer times could not be loaded.",
     "newAnnouncement": "New announcement",
     "newAnnouncementShort": "+ New announcement",
-    "uploadPoster": "Upload poster",
     "screens": "Screens",
     "manage": "Manage",
     "addScreen": "+ Add screen",
@@ -1487,7 +1486,6 @@
     "search": "Search titles…",
     "screenFilter": "Filter by screen",
     "allScreens": "All screens",
-    "newPoster": "Upload poster",
     "newAnnouncement": "+ New announcement",
     "add": "Add content",
     "col": {

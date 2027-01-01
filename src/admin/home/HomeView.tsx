@@ -118,18 +118,12 @@ function QuickActions() {
   const { t } = useT();
   const tile = `${card} flex h-[92px] flex-col justify-center gap-2 px-4 text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-green`;
   return (
-    <div className="grid grid-cols-2 gap-3 lg:hidden">
+    <div className="lg:hidden">
       <Link href={ROUTES.picker} className={tile}>
         <span className="text-adm-green">
           <Icon d={ICON.announcement} size={26} />
         </span>
         <span className="text-[15px] font-bold">{t("home.newAnnouncement")}</span>
-      </Link>
-      <Link href={ROUTES.poster} className={tile}>
-        <span className="text-adm-green">
-          <Icon d={ICON.poster} size={26} />
-        </span>
-        <span className="text-[15px] font-bold">{t("home.uploadPoster")}</span>
       </Link>
     </div>
   );
@@ -138,14 +132,9 @@ function QuickActions() {
 export function DesktopActions() {
   const { t } = useT();
   return (
-    <>
-      <Link href={ROUTES.poster} className="flex h-11 items-center rounded-xl border-[1.5px] border-adm-green px-[18px] text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-green">
-        {t("home.uploadPoster")}
-      </Link>
-      <Link href={ROUTES.picker} className="flex h-11 items-center rounded-xl bg-adm-green px-[18px] text-[14px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-green">
-        {t("home.newAnnouncementShort")}
-      </Link>
-    </>
+    <Link href={ROUTES.picker} className="flex h-11 items-center rounded-xl bg-adm-green px-[18px] text-[14px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-green">
+      {t("home.newAnnouncementShort")}
+    </Link>
   );
 }
 

@@ -1,10 +1,9 @@
 "use client";
 // Lapor masalah (_specs/95 §6.3): category, message, optional screen, contact checkbox, the context
-// that goes with it (shown before sending), status page and WhatsApp links → support_submit → MV-ref.
+// that goes with it (shown before sending), WhatsApp link → support_submit → MV-ref.
 // Works without a masjid too (pending registration): then there is no screen picker.
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
-import { statusUrl } from "@/lib/analytics";
 import { getSupabase } from "@/lib/supabase";
 import { useT } from "../i18n";
 import { ROUTES } from "../routing";
@@ -93,7 +92,6 @@ export function ReportSheet({ screenId, onSent, onClose }: { screenId?: string; 
       }),
     [lang, chosen, now],
   );
-  const status = statusUrl();
   const wa = supportWaUrl(process.env.NEXT_PUBLIC_SUPPORT_WA, t("support.waText", { name: orgName || t("app.name") }));
 
   const submit = async () => {
@@ -240,22 +238,13 @@ export function ReportSheet({ screenId, onSent, onClose }: { screenId?: string; 
             {busy ? t("support.sending") : t("support.send")}
           </button>
 
-          {(status || wa) && (
+          {wa && (
             <div className="flex flex-col gap-1 border-t border-adm-hair pt-3">
-              {status && (
-                <a href={status} target="_blank" rel="noopener" className={linkCls}>
-                  <Icon d={ICON.status} size={18} />
-                  {t("nav.status")}
-                  <span className="sr-only"> {t("nav.newTab")}</span>
-                </a>
-              )}
-              {wa && (
-                <a href={wa} target="_blank" rel="noopener" className={linkCls}>
-                  <Icon d={ICON.feedback} size={18} />
-                  {t("support.whatsapp")}
-                  <span className="sr-only"> {t("nav.newTab")}</span>
-                </a>
-              )}
+              <a href={wa} target="_blank" rel="noopener" className={linkCls}>
+                <Icon d={ICON.feedback} size={18} />
+                {t("support.whatsapp")}
+                <span className="sr-only"> {t("nav.newTab")}</span>
+              </a>
             </div>
           )}
         </form>

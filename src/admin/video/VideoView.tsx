@@ -150,6 +150,11 @@ export function VideoView({ editIdParam }: { editIdParam: string | null }) {
         </Link>
       )}
       <h1 className="flex-1 text-[22px] font-extrabold lg:text-[26px]">{existing ? t("video.editTitle") : t("video.title")}</h1>
+      {step === "video" && quota !== null && (existing || editId || (quota !== "missing" && quota.enabled)) && (
+        <button type="button" disabled={!clip || busy} onClick={() => setStep("schedule")} className={`${primary} hidden h-11 lg:block`}>
+          {t("video.next")}
+        </button>
+      )}
     </div>
   );
 
@@ -190,11 +195,18 @@ export function VideoView({ editIdParam }: { editIdParam: string | null }) {
     return (
       <>
         {header}
-        <section className={`${card} p-4 lg:max-w-[560px] lg:p-5`} aria-label={t("schedule.title")}>
-          <h2 className="mb-4 text-[17px] font-extrabold">{t("schedule.title")}</h2>
-          <ScheduleFields value={schedule} onChange={setSchedule} errors={schedErrors} screens={screens} fixedDurationS={seconds} />
-        </section>
-        <div className="sticky bottom-[86px] z-10 grid grid-cols-2 gap-2 bg-adm-ground py-2 lg:static lg:flex lg:max-w-[560px] lg:justify-end">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[460px_minmax(0,1fr)] lg:gap-8">
+          <section className={`${card} p-4 lg:p-5`} aria-label={t("schedule.title")}>
+            <h2 className="mb-4 text-[17px] font-extrabold">{t("schedule.title")}</h2>
+            <ScheduleFields value={schedule} onChange={setSchedule} errors={schedErrors} screens={screens} fixedDurationS={seconds} />
+          </section>
+          {clip && (
+            <div className="relative hidden aspect-video w-full overflow-hidden rounded-[18px] bg-black lg:block">
+              <video src={clip.url} controls muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-contain" />
+            </div>
+          )}
+        </div>
+        <div className="sticky bottom-[86px] z-10 grid grid-cols-2 gap-2 bg-adm-ground py-2 lg:static lg:flex lg:justify-end">
           <button type="button" disabled={Boolean(saving)} onClick={() => save("draft")} className="h-[52px] rounded-[14px] border border-adm-line bg-white px-5 text-[15px] font-bold disabled:opacity-50">
             {saving === "draft" ? t("video.saving") : t("video.saveDraft")}
           </button>
@@ -211,29 +223,31 @@ export function VideoView({ editIdParam }: { editIdParam: string | null }) {
   return (
     <>
       {header}
-      <div className="flex flex-col gap-4 lg:max-w-[760px]">
-        <section className={`${card} flex flex-col gap-2 p-4`} aria-labelledby="video-rules">
-          <h2 id="video-rules" className="text-[15px] font-extrabold">{t("video.rulesTitle")}</h2>
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] leading-[1.5] text-[#3A4E45]">
-            <li>{t("video.rule1")}</li>
-            <li>{t("video.rule2")}</li>
-            <li>{t("video.rule3")}</li>
-          </ul>
-          {q && <p className="text-[12px] font-semibold text-adm-muted">{t("video.usage", { n: q.count, max: q.maxCount, used: formatBytes(q.bytes, locale), limit: formatBytes(q.maxBytes, locale) })}</p>}
-        </section>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[460px_minmax(0,1fr)] lg:gap-8">
+        <div className="flex flex-col gap-4">
+          <section className={`${card} flex flex-col gap-2 p-4`} aria-labelledby="video-rules">
+            <h2 id="video-rules" className="text-[15px] font-extrabold">{t("video.rulesTitle")}</h2>
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] leading-[1.5] text-[#3A4E45]">
+              <li>{t("video.rule1")}</li>
+              <li>{t("video.rule2")}</li>
+              <li>{t("video.rule3")}</li>
+            </ul>
+            {q && <p className="text-[12px] font-semibold text-adm-muted">{t("video.usage", { n: q.count, max: q.maxCount, used: formatBytes(q.bytes, locale), limit: formatBytes(q.maxBytes, locale) })}</p>}
+          </section>
 
-        <input ref={fileRef} type="file" accept="video/mp4" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy}
-          className={`${card} flex flex-col items-center gap-2 border-[1.5px] border-dashed border-[#A9C2B5] px-4 py-6 text-center disabled:opacity-60`}
-        >
-          <Icon d={UPLOAD_ICON} size={30} className="text-adm-green" />
-          <span className="text-[16px] font-extrabold">{busy ? t("video.checking") : clip ? t("video.change") : t("video.pick")}</span>
-          <span className="text-[12px] text-adm-muted">{t("video.pickHint")}</span>
-        </button>
-        {clipError && <p role="alert" className="rounded-xl bg-[#FDECE8] px-3.5 py-3 text-[14px] leading-[1.5] text-adm-danger">{t(clipError)}</p>}
+          <input ref={fileRef} type="file" accept="video/mp4" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={busy}
+            className={`${card} flex flex-col items-center gap-2 border-[1.5px] border-dashed border-[#A9C2B5] px-4 py-6 text-center disabled:opacity-60`}
+          >
+            <Icon d={UPLOAD_ICON} size={30} className="text-adm-green" />
+            <span className="text-[16px] font-extrabold">{busy ? t("video.checking") : clip ? t("video.change") : t("video.pick")}</span>
+            <span className="text-[12px] text-adm-muted">{t("video.pickHint")}</span>
+          </button>
+          {clipError && <p role="alert" className="rounded-xl bg-[#FDECE8] px-3.5 py-3 text-[14px] leading-[1.5] text-adm-danger">{t(clipError)}</p>}
+        </div>
 
         {clip && (
           <section aria-label={clip.name} className={`${card} flex flex-col gap-3 p-3.5`}>
@@ -251,8 +265,8 @@ export function VideoView({ editIdParam }: { editIdParam: string | null }) {
           </section>
         )}
       </div>
-      <div className="sticky bottom-[86px] z-10 bg-adm-ground py-2 lg:static lg:max-w-[760px]">
-        <button type="button" disabled={!clip || busy} onClick={() => setStep("schedule")} className={`${primary} w-full lg:w-auto`}>
+      <div className="sticky bottom-[86px] z-10 bg-adm-ground py-2 lg:hidden">
+        <button type="button" disabled={!clip || busy} onClick={() => setStep("schedule")} className={`${primary} w-full`}>
           {t("video.next")}
         </button>
       </div>

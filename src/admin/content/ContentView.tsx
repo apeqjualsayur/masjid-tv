@@ -27,6 +27,7 @@ import { removeSlide } from "./remove";
 
 const card = "rounded-[16px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)]";
 const POSTER_STYLE = { code: "IMG", bg: "#E6EEF8", fg: "#1F4E8A" };
+const VIDEO_STYLE = { code: "VID", bg: "#E8E6F8", fg: "#3D2F8A" };
 const GRIP = "M9 6h.01 M15 6h.01 M9 12h.01 M15 12h.01 M9 18h.01 M15 18h.01";
 const DOTS = "M12 6h.01 M12 12h.01 M12 18h.01";
 const COLS = "grid-cols-[44px_120px_minmax(0,1fr)_150px_64px_130px_150px_72px_52px]";
@@ -42,7 +43,7 @@ function useContent(orgId: string) {
   const load = useCallback(async () => {
     const sb = getSupabase();
     const [s, sc] = await Promise.all([
-      sb.from("slides").select("id, type, template_key, fields, media_id, status, starts_at, ends_at, duration_s, days_of_week, priority, sort_order, screen_ids, created_at, media:media_id(path)").eq("org_id", orgId),
+      sb.from("slides").select("id, type, template_key, fields, media_id, status, starts_at, ends_at, duration_s, days_of_week, priority, sort_order, screen_ids, created_at, media:media_id(*)").eq("org_id", orgId),
       sb.from("screens").select("id, name").eq("org_id", orgId).is("revoked_at", null).order("name"),
     ]);
     if (s.error) setError(s.error.message);
@@ -84,13 +85,17 @@ export function ContentView() {
   const [noticeFor, setNoticeFor] = useState<{ row: ContentRow; kind: NoticeKind } | null>(null);
   const withdraw = useWithdrawNotice(toast, () => reload());
 
-  const typeName = useCallback((r: ContentRow) => (r.type === "poster" ? t("template.poster") : t(`template.${r.template_key}`)), [t]);
+  const typeName = useCallback((r: ContentRow) => (r.type === "template" ? t(`template.${r.template_key}`) : t(`template.${r.type}`)), [t]);
   const all = rows ?? [];
   const counts = countTabs(all, now);
   const list = useMemo(() => visibleRows(all, tab, now, query, screenId, typeName), [all, tab, now, query, screenId, typeName]);
   const canReorder = tab !== "tamat";
-  const title = (r: ContentRow) => titleOf(r) || (r.type === "poster" ? `${t("template.poster")} · ${shortDate(r.starts_at, lang)}` : t("content.untitled"));
-  const thumb = (r: ContentRow) => (r.type === "poster" && r.media?.path ? getSupabase().storage.from("media").getPublicUrl(r.media.path).data.publicUrl : null);
+  const title = (r: ContentRow) => titleOf(r) || (r.type !== "template" ? `${t(`template.${r.type}`)} · ${shortDate(r.starts_at, lang)}` : t("content.untitled"));
+  const thumbPath = (r: ContentRow) => (r.type === "poster" ? r.media?.path : r.type === "video" ? r.media?.thumb_path : null);
+  const thumb = (r: ContentRow) => {
+    const p = thumbPath(r);
+    return p ? getSupabase().storage.from("media").getPublicUrl(p).data.publicUrl : null;
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -196,8 +201,8 @@ export function ContentView() {
     ];
     return parts.filter(Boolean).join(" · ");
   };
-  const editHref = (r: ContentRow) => `${r.type === "poster" ? ROUTES.poster : ROUTES.template}?id=${r.id}`;
-  const style = (r: ContentRow) => (r.type === "poster" ? POSTER_STYLE : r.template_key ? TEMPLATES[r.template_key] : POSTER_STYLE);
+  const editHref = (r: ContentRow) => `${r.type === "poster" ? ROUTES.poster : r.type === "video" ? ROUTES.video : ROUTES.template}?id=${r.id}`;
+  const style = (r: ContentRow) => (r.type === "poster" ? POSTER_STYLE : r.type === "video" ? VIDEO_STYLE : r.template_key ? TEMPLATES[r.template_key] : POSTER_STYLE);
 
   const badges = (r: ContentRow) => (
     <>

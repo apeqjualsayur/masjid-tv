@@ -128,7 +128,8 @@
     "senarai_ajk": "Committee list",
     "jadual_kuliah": "Lecture schedule",
     "jadual_petugas": "Duty roster",
-    "sistem": "System notice"
+    "sistem": "System notice",
+    "video": "Video"
   },
   "placeholder": {
     "soon": "This page is being built.",
@@ -843,7 +844,10 @@
         "auto_title": "Automatic approval",
         "auto_approve": "Approve new registrations automatically",
         "auto_hint": "New masjids go live straight away. Possible duplicates, zone mismatches and anything over the daily limit still wait for your approval.",
-        "auto_approve_daily_max": "Daily limit (24 hours)"
+        "auto_approve_daily_max": "Daily limit (24 hours)",
+        "video_title": "Video",
+        "video_enabled": "Let masjids upload videos",
+        "video_hint": "Each masjid can have 3 videos (60 MB). Switch off if storage or traffic climbs too high; video slides stop showing."
       }
     },
     "sokongan": {
@@ -1286,14 +1290,17 @@
     "screenOption": "{name} · {layout}",
     "noSlidesWarning": "These screens do not show announcements.",
     "noSlidesHint": "The Full layout shows prayer times only. Choose another screen, or change its layout on the Screens page.",
-    "recurringNote": "Recurring lecture: the display days and end date follow the recurring details above."
+    "recurringNote": "Recurring lecture: the display days and end date follow the recurring details above.",
+    "durationVideo": "follows the video's length"
   },
   "picker": {
     "title": "New content",
     "close": "Close",
     "poster": "Upload poster",
     "posterHint": "Recommended sizes shown for your screens",
-    "orTemplate": "Or choose a template"
+    "orTemplate": "Or choose a template",
+    "video": "Upload a video",
+    "videoHint": "MP4 up to 60 seconds, no sound"
   },
   "editor": {
     "back": "Back",
@@ -2224,5 +2231,57 @@
     "bar": "View-only mode — {name}",
     "exit": "Exit",
     "tooltip": "View-only mode"
+  },
+  "video": {
+    "title": "Upload a video",
+    "editTitle": "Edit video",
+    "back": "Back to Content",
+    "backToVideo": "Back to the video",
+    "notFound": "This video was not found.",
+    "loadError": "Could not load: {message}",
+    "current": "Current video",
+    "off": "Video is not open for your masjid yet. Use a poster for now.",
+    "rulesTitle": "Video rules",
+    "rule1": "An MP4 file (H.264), up to 60 seconds and 25 MB.",
+    "rule2": "Plays without sound on the TV.",
+    "rule3": "iPhone videos: send through WhatsApp first, or export as H.264 (Settings → Camera → Formats → Most Compatible).",
+    "usage": "This masjid's videos: {n} / {max} · {used} / {limit}",
+    "pick": "Choose a video",
+    "change": "Change video",
+    "checking": "Checking the video…",
+    "pickHint": "MP4 · up to 60 seconds · up to 25 MB",
+    "meta": "{len} · {w}×{h} · {size}",
+    "muted": "No sound on the TV. This slide shows for {n} seconds (the length of the video).",
+    "next": "Next",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "saving": "Saving…",
+    "done": "Video published.",
+    "doneDraft": "Video saved as a draft.",
+    "updated": "Video updated.",
+    "toContent": "Go to Content",
+    "oldKept": "The old video could not be deleted. It is no longer shown.",
+    "saveError": "Could not save: {message}",
+    "err": {
+      "type": "Only MP4 video files are accepted.",
+      "mov": ".MOV files (iPhone) are not accepted. Send it through WhatsApp first, or export as MP4 (H.264).",
+      "empty": "This file is empty.",
+      "tooBig": "The video is over 25 MB. Shorten or shrink it first (for example by sending it through WhatsApp).",
+      "hevc": "This video is HEVC (common on iPhone), which most TV boxes cannot play. Send it through WhatsApp first, or export as H.264.",
+      "codec": "This video format is not supported. Use MP4 (H.264).",
+      "decode": "This video could not be read. Try exporting it again as MP4 (H.264).",
+      "tooShort": "The video is too short (at least 2 seconds).",
+      "tooLong": "The video is over 60 seconds. Trim it first.",
+      "tooLarge": "The video is larger than 1080p (for example 4K). Export it again at 1080p or less.",
+      "disabled": "Video is not open for your masjid yet.",
+      "platformFull": "The system's video space is full for now. Try again later.",
+      "quotaCount": "Your masjid already has 3 videos. Delete one in Content first.",
+      "quotaBytes": "Your masjid's videos would go over 60 MB. Delete one first, or choose a smaller video.",
+      "video_disabled": "Video has been switched off for now. Try again later.",
+      "video_quota": "Your masjid's video limit is full. Delete a video first.",
+      "video_missing": "The upload did not finish. Try again.",
+      "video_media_kind": "This file is not a valid video. Try again.",
+      "rls": "Not allowed: the video limit is full or video is switched off. Try again later."
+    }
   }
 }

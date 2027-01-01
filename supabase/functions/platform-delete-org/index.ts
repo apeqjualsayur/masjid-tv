@@ -2,7 +2,8 @@
 //   POST { "org_id": "<uuid>", "confirm": "<short name>", "delete_accounts": false }
 //   1. platform_delete_org_prepare(org, confirm) AS THE CALLER (their JWT): proves they are a platform owner,
 //      checks the typed short name, returns the media paths, admins and counts.
-//   2. Service role: removes those paths and anything still under "<org_id>/" from bucket media, 100 at a time.
+//   2. Service role: removes those paths and anything still under "<org_id>/" from buckets media and video
+//      (videos, migration 0020), 100 at a time.
 //   3. Service role: platform_delete_org_finish(org, actor) writes org.purge and deletes the masjid (cascade).
 //   4. If delete_accounts: deletes each former admin's auth user, only if they are no longer in any masjid
 //      and are not a platform owner.
@@ -11,7 +12,7 @@
 // Deployed with --no-verify-jwt so the browser's CORS preflight works; the caller's JWT is checked here.
 // Never logs e-mails or tokens.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { accountsToDelete, chunks, parseBody, pathsToRemove, prepareError, type Step } from "./plan.ts";
+import { BUCKETS, accountsToDelete, chunks, knownIn, parseBody, pathsToRemove, prepareError, type Bucket, type Step } from "./plan.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -24,19 +25,18 @@ const fail = (status: number, step: Step, error: string) => json(status, { delet
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const BUCKET = "media";
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 
 /** Every object path under a folder (Storage list is one level; folders come back without an id). */
-async function listAll(admin: ReturnType<typeof createClient>, folder: string, depth = 0): Promise<string[]> {
+async function listAll(admin: ReturnType<typeof createClient>, bucket: Bucket, folder: string, depth = 0): Promise<string[]> {
   if (depth > 4) return [];
   const out: string[] = [];
   for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await admin.storage.from(BUCKET).list(folder, { limit: 1000, offset });
+    const { data, error } = await admin.storage.from(bucket).list(folder, { limit: 1000, offset });
     if (error) throw new Error(`list: ${error.message}`);
     for (const e of data ?? []) {
       const path = `${folder}/${e.name}`;
-      if (e.id === null) out.push(...(await listAll(admin, path, depth + 1)));
+      if (e.id === null) out.push(...(await listAll(admin, bucket, path, depth + 1)));
       else out.push(path);
     }
     if (!data || data.length < 1000) break;
@@ -75,11 +75,15 @@ Deno.serve(async (req) => {
   // 2. Storage files (database rows stay until step 3, so a failure here can simply be retried).
   let removed = 0;
   try {
-    const paths = pathsToRemove(body.org_id, p.paths ?? [], await listAll(admin, body.org_id));
-    for (const batch of chunks(paths, 100)) {
-      const { error } = await admin.storage.from(BUCKET).remove(batch);
-      if (error) throw new Error(`remove: ${error.message}`);
-      removed += batch.length;
+    for (const bucket of BUCKETS) {
+      // A bucket that does not exist yet (video, before 0020) lists as an error: nothing to remove there.
+      const listed = await listAll(admin, bucket, body.org_id).catch((e) => (bucket === "video" ? [] : Promise.reject(e)));
+      const paths = pathsToRemove(body.org_id, knownIn(bucket, p.paths ?? []), listed);
+      for (const batch of chunks(paths, 100)) {
+        const { error } = await admin.storage.from(bucket).remove(batch);
+        if (error) throw new Error(`remove ${bucket}: ${error.message}`);
+        removed += batch.length;
+      }
     }
   } catch (e) {
     console.error("storage", (e as Error).message);

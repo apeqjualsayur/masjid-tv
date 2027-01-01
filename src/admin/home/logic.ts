@@ -14,7 +14,7 @@ export interface ScreenRow {
 
 export interface SlideRow {
   id: string;
-  type: "poster" | "template";
+  type: "poster" | "template" | "video";
   template_key: string | null;
   fields: Record<string, unknown>;
   status: "draft" | "published" | "paused";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   STATES, changedSettings, confirmed, draftErrors, draftFromRow, draftPayload, flagErrors, isoToMyt, mytInput, mytToIso, newDraft, settingsErrors, sortBroadcasts, toForm,
-  hasAutoApprove, type BroadcastDraft, type BroadcastRow, type OpsSettings,
+  hasAutoApprove, hasVideo, type BroadcastDraft, type BroadcastRow, type OpsSettings,
 } from "./model";
 
 const NOW = Date.parse("2027-01-01T04:00:00Z"); // 12:00 in Malaysia
@@ -103,6 +103,15 @@ describe("ops settings", () => {
     expect(settingsErrors({ ...f, dates: [{ key: "Bad Key", date: "2027-01-01" }] }).dates).toBe("dateKey");
     expect(settingsErrors({ ...f, dates: [{ key: "x_key", date: "" }] }).dates).toBe("date");
     expect(settingsErrors({ ...f, dates: [{ key: "x_key", date: "2027-01-01" }, { key: "x_key", date: "2027-01-02" }] }).dates).toBe("dateDup");
+  });
+  it("video switch (_specs/98): hidden and never sent before 0020; sent when changed", () => {
+    expect(hasVideo(orig)).toBe(false);
+    expect(changedSettings(orig, toForm(orig))).toEqual({});
+    const with0020: OpsSettings = { ...orig, video_enabled: false };
+    expect(hasVideo(with0020)).toBe(true);
+    const f = toForm(with0020);
+    f.video_enabled = true;
+    expect(changedSettings(with0020, f)).toEqual({ video_enabled: true });
   });
   it("auto-approval (_specs/95 §12): hidden and never sent before 0019; sent only when changed after", () => {
     expect(hasAutoApprove(orig)).toBe(false);

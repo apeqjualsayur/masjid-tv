@@ -85,6 +85,17 @@ describe("mapping helpers", () => {
     expect(referencedMedia(okBundle(), SB)).toEqual([`${SB}/storage/v1/object/public/media/${ORG}/logo.webp`, `${SB}/storage/v1/object/public/media/${ORG}/poster%20one.webp`]);
     expect(referencedMedia(okBundle({ org: { ...answer().org, logoPath: null }, slides: [] }), SB)).toEqual([]);
   });
+  it("video slides (0020) are skipped until the TV plays them: no download, no warning", () => {
+    const video = {
+      id: "s-video", type: "video", templateKey: null, fields: {}, startsAt: "2026-10-22T02:00:00+00:00", endsAt: null, durationS: 45, daysOfWeek: null, priority: false, sortOrder: 4,
+      media: { path: `${ORG}/clip.mp4`, width: 1920, height: 1080, kind: "video", durationS: 44.3, thumbPath: `${ORG}/clip.webp` },
+    };
+    const b = okBundle({ slides: [...answer().slides, video] });
+    expect(referencedMedia(b, SB).some((u) => u.includes("clip"))).toBe(false);
+    const { items, warnings } = bundleSlides(b, SB);
+    expect(items.map((i) => i.id)).toEqual(["s-kuliah", "s-poster"]);
+    expect(warnings.some((w) => w.includes("s-video"))).toBe(false);
+  });
 });
 
 describe("bundleSlides", () => {

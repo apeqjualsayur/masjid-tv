@@ -192,11 +192,12 @@ function ScreensCard({ screens, now }: { screens: ScreenRow[]; now: number }) {
   );
 }
 
-const CHIP: Partial<Record<TemplateKey | "poster", { code: string; bg: string; fg: string }>> = {
+const CHIP: Partial<Record<TemplateKey | "poster" | "video", { code: string; bg: string; fg: string }>> = {
   kuliah: { code: "KUL", bg: "#E3F1EA", fg: "#146C4A" },
   kematian: { code: "KEM", bg: "#ECECEC", fg: "#3A3A3A" },
   infaq: { code: "INF", bg: "#FFF1D6", fg: "#8A5300" },
   poster: { code: "IMG", bg: "#E6EEF8", fg: "#1F4E8A" },
+  video: { code: "VID", bg: "#E8E6F8", fg: "#3D2F8A" },
   pengumuman: { code: "PNG", bg: "#E3F1EA", fg: "#146C4A" },
   program: { code: "PRG", bg: "#E6EEF8", fg: "#1F4E8A" },
   mesyuarat: { code: "MSY", bg: "#EEE9F8", fg: "#4B3A8A" },
@@ -225,9 +226,9 @@ function LiveCard({ slides, screens, now }: { slides: SlideRow[]; screens: Scree
       <ul className="rounded-[18px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)] lg:rounded-none lg:bg-transparent lg:shadow-none">
         {live.length === 0 && <li className="p-4 text-[14px] text-adm-muted lg:px-0">{t("home.noLive")}</li>}
         {live.map((s, i) => {
-          const key = (s.type === "poster" ? "poster" : s.template_key) as TemplateKey | "poster";
-          const chip = CHIP[key] ?? { code: key.slice(0, 3).toUpperCase(), bg: "#E3F1EA", fg: "#146C4A" };
-          const title = slideTitle(key, s.fields) || t(`template.${key}`);
+          const key = (s.type === "template" ? s.template_key : s.type) as TemplateKey | "poster" | "video";
+          const chip = CHIP[key] ?? { code: String(key).slice(0, 3).toUpperCase(), bg: "#E3F1EA", fg: "#146C4A" };
+          const title = (key === "video" ? "" : slideTitle(key, s.fields)) || t(`template.${key}`);
           const until = s.ends_at ? t("home.until", { date: fmtDate.format(new Date(s.ends_at)) }) : t("home.ongoing");
           const extra = [s.priority ? t("home.priority") : null, t("home.seconds", { n: s.duration_s })].filter(Boolean).join(" · ");
           const target = targetCount(s, screens);

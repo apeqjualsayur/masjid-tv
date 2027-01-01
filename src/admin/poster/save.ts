@@ -2,14 +2,28 @@
 // slide (type poster). Edit: new image replaces the old one (old row + file deleted afterwards),
 // or only the schedule/status changes. Order is unit-tested (save.test.ts).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { bucketOf } from "@/lib/media-bucket";
 import type { SlideScheduleRow } from "../schedule/logic";
 import type { Encoded } from "./encode";
 
 export type SlideStatus = "draft" | "published";
 
+export interface MediaRow {
+  org_id: string;
+  path: string;
+  kind: "poster" | "qr" | "photo" | "video";
+  width: number;
+  height: number;
+  bytes: number;
+  /** Video only (migration 0020). */
+  duration_s?: number;
+  thumb_path?: string;
+}
+
+/** Storage calls go to the bucket the path belongs to ('video' for .mp4, else 'media'). */
 export interface PosterBackend {
   uploadObject(path: string, blob: Blob, contentType: string): Promise<void>;
-  insertMedia(row: { org_id: string; path: string; kind: "poster" | "qr" | "photo"; width: number; height: number; bytes: number }): Promise<string>;
+  insertMedia(row: MediaRow): Promise<string>;
   insertSlide(row: Record<string, unknown>): Promise<string>;
   updateSlide(id: string, patch: Record<string, unknown>): Promise<void>;
   deleteMedia(path: string): Promise<void>;
@@ -61,10 +75,10 @@ export async function savePoster(b: PosterBackend, input: SaveInput, newId: () =
 }
 
 export function supabasePosterBackend(sb: SupabaseClient, userId: string): PosterBackend {
-  const media = () => sb.storage.from("media");
+  const bucket = (path: string) => sb.storage.from(bucketOf(path));
   return {
     async uploadObject(path, blob, ct) {
-      const { error } = await media().upload(path, blob, { contentType: ct, upsert: false, cacheControl: "31536000" });
+      const { error } = await bucket(path).upload(path, blob, { contentType: ct, upsert: false, cacheControl: "31536000" });
       if (error) throw error;
     },
     async insertMedia(row) {
@@ -87,7 +101,7 @@ export function supabasePosterBackend(sb: SupabaseClient, userId: string): Poste
       if (!data || data.length === 0) throw new Error("not_removed");
     },
     async removeObject(path) {
-      const { data, error } = await media().remove([path]);
+      const { data, error } = await bucket(path).remove([path]);
       if (error) throw error;
       if (!data || data.length === 0) throw new Error("not_removed");
     },

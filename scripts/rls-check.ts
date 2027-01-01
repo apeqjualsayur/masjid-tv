@@ -114,6 +114,9 @@ async function cleanup(orgIds: string[]) {
   for (const id of ids) {
     const { data: files } = await admin.storage.from("media").list(id, { limit: 1000 });
     if (files?.length) await admin.storage.from("media").remove(files.map((f) => `${id}/${f.name}`));
+    // Bucket 'video' (migration 0020); an error before it exists is harmless.
+    const { data: vids } = await admin.storage.from("video").list(id, { limit: 1000 });
+    if (vids?.length) await admin.storage.from("video").remove(vids.map((f) => `${id}/${f.name}`));
   }
   if (ids.length) {
     // Order matters: slides reference media (on delete restrict); members must go with their org.
@@ -369,6 +372,7 @@ async function run(orgIds: string[]) {
   await opsChecks(A, P);
   await ownerPanelChecks(A, B, P, orgA, tvSecret, screenA);
   await autoApproveChecks(A, P, orgIds);
+  await videoChecks(A, B, P, orgA, orgB, tvSecret);
   const iq =await A.db.from("org_settings").update({ iqamah_min: { subuh: 10, zohor: 10, asar: 10, maghrib: 9, isyak: 10 } }).eq("org_id", orgA).select("org_id");
   report(!iq.error && (iq.data ?? []).length === 1, "A updates org A's iqamah minutes", fmt(iq.error));
   const b3 = await anon.rpc("screen_bundle", { p_secret: tvSecret, p_since: v1 });
@@ -917,6 +921,68 @@ async function autoApproveChecks(A: TestUser, P: TestUser, orgIds: string[]) {
 }
 
 let savedAuto: AutoSettings | null = null;
+/** video_enabled before the run (null before migration 0020). */
+let savedVideo: boolean | null = null;
+
+// ---------------------------------------------------------------------------- video (0020)
+const MP4 = new Uint8Array(64).fill(7); // content is not inspected; the bucket checks the type and size
+
+async function videoChecks(A: TestUser, B: TestUser, P: TestUser, orgA: string, orgB: string, tvSecret: string) {
+  console.log("\nVideo slides (0020)");
+  if (savedVideo === null) {
+    report(false, "migration 0020 (video) is applied", "ops_settings.video_enabled not found — apply supabase/migrations/0020_video.sql first");
+    return;
+  }
+  const vPath = `${orgA}/v-${RUN}.mp4`;
+  const tPath = `${orgA}/v-${RUN}.webp`;
+  // Switch off (set by main()): nothing can be uploaded.
+  const q0 = await A.db.rpc("video_quota", { p_org: orgA });
+  report(!q0.error && (q0.data as { enabled?: boolean } | null)?.enabled === false, "video_quota: off by default for the run", JSON.stringify(q0.data ?? q0.error));
+  expectFail("with video off, A cannot upload a video file", await A.db.storage.from("video").upload(`${orgA}/off-${RUN}.mp4`, MP4, { contentType: "video/mp4" }));
+  expectFail("B cannot read org A's video quota", await B.db.rpc("video_quota", { p_org: orgA }), "not_allowed");
+  expectFail("anon cannot execute video_quota", await anon.rpc("video_quota", { p_org: orgA }), "42501");
+  expectFail("A cannot switch video on (ops_update_settings is owner only)", await A.db.rpc("ops_update_settings", { p: { video_enabled: true } }), "not_allowed");
+
+  expectOk("P switches video on (ops_update_settings video_enabled)", await P.db.rpc("ops_update_settings", { p: { video_enabled: true } }));
+  expectOk("A uploads an MP4 to video/A/…", await A.db.storage.from("video").upload(vPath, MP4, { contentType: "video/mp4" }));
+  expectFail("A cannot upload a PNG to bucket video", await A.db.storage.from("video").upload(`${orgA}/x-${RUN}.png`, WEBP, { contentType: "image/png" }));
+  expectFail("A cannot upload a video into org B's folder", await A.db.storage.from("video").upload(`${orgB}/x-${RUN}.mp4`, MP4, { contentType: "video/mp4" }));
+  const bList = await B.db.storage.from("video").list(orgA);
+  report((bList.data ?? []).length === 0, "B cannot list org A's videos", `${(bList.data ?? []).length} file(s)`);
+  must("A uploads the thumbnail to media/A/…", await A.db.storage.from("media").upload(tPath, WEBP, { contentType: "image/webp" }));
+
+  const row = { org_id: orgA, kind: "video", width: 1920, height: 1080, created_by: A.id, thumb_path: tPath };
+  const m = await A.db.from("media").insert({ ...row, path: vPath, bytes: 999, duration_s: 30.4 }).select("id, bytes").single();
+  report(!m.error && (m.data as { bytes?: number } | null)?.bytes === MP4.length, "A adds the video's media row; the real file size is stored", m.error ? fmt(m.error) : JSON.stringify(m.data));
+  expectFail("a video row without an uploaded file → video_missing", await A.db.from("media").insert({ ...row, path: `${orgA}/none-${RUN}.mp4`, bytes: 10, duration_s: 10 }).select("id"), "video_missing");
+  expectFail("a video longer than 60 s is refused", await A.db.from("media").insert({ ...row, path: vPath.replace(".mp4", "b.mp4"), bytes: 10, duration_s: 75 }).select("id"));
+  expectFail("a video row without a thumbnail is refused", await A.db.from("media").insert({ ...row, thumb_path: null, path: vPath.replace(".mp4", "c.mp4"), bytes: 10, duration_s: 10 }).select("id"));
+  const mediaId = (m.data as { id?: string } | null)?.id ?? "";
+
+  const s = await A.db.from("slides").insert({ org_id: orgA, type: "video", media_id: mediaId, status: "published", duration_s: 15 }).select("id, duration_s").single();
+  report(!s.error && (s.data as { duration_s?: number } | null)?.duration_s === 31, "A creates a video slide; its length is the video's (31 s)", s.error ? fmt(s.error) : JSON.stringify(s.data));
+  expectFail("a poster slide cannot use a video file", await A.db.from("slides").insert({ org_id: orgA, type: "poster", media_id: mediaId, status: "draft" }).select("id"), "video_media_kind");
+  expectFail("B cannot use org A's video in org B", await B.db.from("slides").insert({ org_id: orgB, type: "video", media_id: mediaId, status: "draft" }).select("id"));
+
+  const bundleVideo = async () => {
+    const r = await anon.rpc("screen_bundle", { p_secret: tvSecret, p_since: 0 });
+    const list = ((r.data as { slides?: { type?: string; media?: { kind?: string; thumbPath?: string } | null }[] } | null)?.slides ?? []).filter((x) => x.type === "video");
+    return list[0] ?? null;
+  };
+  const inOn = await bundleVideo();
+  report(inOn?.media?.kind === "video" && inOn.media.thumbPath === tPath, "with video on, the bundle carries the video slide (media.kind, thumbPath)", JSON.stringify(inOn));
+  expectOk("P switches video off again", await P.db.rpc("ops_update_settings", { p: { video_enabled: false } }));
+  report((await bundleVideo()) === null, "with video off, the bundle leaves video slides out");
+  expectFail("with video off, a new video row is refused (video_disabled)", await A.db.from("media").insert({ ...row, path: vPath, bytes: 10, duration_s: 10 }).select("id"));
+
+  // Storage cap: 4 files per masjid (3 in use + 1 while replacing).
+  must("switch video on for the cap check", await admin.from("ops_settings").update({ video_enabled: true }).eq("id", true));
+  for (const n of [2, 3, 4]) must(`A uploads video ${n}`, await A.db.storage.from("video").upload(`${orgA}/v${n}-${RUN}.mp4`, MP4, { contentType: "video/mp4" }));
+  expectFail("a 5th video file for one masjid is refused", await A.db.storage.from("video").upload(`${orgA}/v5-${RUN}.mp4`, MP4, { contentType: "video/mp4" }));
+  const q1 = await A.db.rpc("video_quota", { p_org: orgA });
+  report((q1.data as { count?: number; maxCount?: number } | null)?.count === 1 && (q1.data as { maxCount?: number }).maxCount === 3, "video_quota counts the masjid's video rows (1 of 3)", JSON.stringify(q1.data ?? q1.error));
+  must("switch video off", await admin.from("ops_settings").update({ video_enabled: false }).eq("id", true));
+}
 
 async function main() {
   const orgIds: string[] = [];
@@ -925,6 +991,9 @@ async function main() {
     // 0019: the checks before the auto-approval section expect registrations to stay pending.
     savedAuto = await readAutoSettings();
     if (savedAuto) await writeAutoSettings({ auto_approve: false });
+    const v = await admin.from("ops_settings").select("video_enabled").eq("id", true).maybeSingle();
+    savedVideo = !v.error && typeof v.data?.video_enabled === "boolean" ? v.data.video_enabled : null;
+    if (savedVideo !== null) await admin.from("ops_settings").update({ video_enabled: false }).eq("id", true);
     await run(orgIds);
   } catch (e) {
     fatal = e instanceof Fatal ? e.message : `unexpected error: ${(e as Error).message}`;
@@ -933,6 +1002,10 @@ async function main() {
     if (savedAuto) {
       const back = await writeAutoSettings(savedAuto);
       console.log(back.error ? `\nCOULD NOT RESTORE auto-approval settings (${fmt(back.error)}): set them back in Kawalan → Tetapan operasi` : "\nAuto-approval settings restored");
+    }
+    if (savedVideo !== null) {
+      const back = await admin.from("ops_settings").update({ video_enabled: savedVideo }).eq("id", true);
+      console.log(back.error ? `\nCOULD NOT RESTORE the video switch (${fmt(back.error)}): set it back in Kawalan → Tetapan operasi` : "Video switch restored");
     }
     await cleanup(orgIds);
   }

@@ -33,6 +33,19 @@ describe("removeSlide", () => {
     expect(calls).toEqual(["delete slide s1", "delete media org/p.webp", "remove org/p.webp"]);
   });
 
+  it("video: its row and file, then the thumbnail", async () => {
+    const { b, calls } = backend();
+    const r = await removeSlide(b, { ...base, type: "video", template_key: null, fields: {}, media_id: "m1", media: { path: "org/v.mp4", thumb_path: "org/v.webp" } }, KEYS);
+    expect(r).toEqual({ filesRemoved: 1, filesKept: false });
+    expect(calls).toEqual(["delete slide s1", "delete media org/v.mp4", "remove org/v.mp4", "remove org/v.webp"]);
+  });
+
+  it("video shared with a duplicate: video and thumbnail are kept", async () => {
+    const { b, calls } = backend({ deleteMedia: vi.fn(async () => Promise.reject({ code: "23503" })) });
+    await removeSlide(b, { ...base, type: "video", template_key: null, fields: {}, media_id: "m1", media: { path: "org/v.mp4", thumb_path: "org/v.webp" } }, KEYS);
+    expect(calls).toEqual(["delete slide s1"]);
+  });
+
   it("poster shared with a duplicate: the database refuses (23503) and the file is kept, no warning", async () => {
     const { b, calls } = backend({ deleteMedia: vi.fn(async () => Promise.reject({ code: "23503", message: "violates foreign key" })) });
     expect(await removeSlide(b, { ...base, type: "poster", template_key: null, fields: {}, media_id: "m1", media: { path: "org/p.webp" } }, KEYS)).toEqual({ filesRemoved: 0, filesKept: false });

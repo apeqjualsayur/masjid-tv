@@ -32,6 +32,7 @@ export function ScheduleFields({
   screens,
   rules = {},
   recurring = false,
+  fixedDurationS = null,
 }: {
   value: Schedule;
   onChange: (s: Schedule) => void;
@@ -40,6 +41,8 @@ export function ScheduleFields({
   rules?: ScheduleRules;
   /** Kuliah berulang: the series decides its days and end (80-PRD §4.1), so those controls are hidden. */
   recurring?: boolean;
+  /** Video: the slide lasts as long as the video, so the length is shown, not chosen. */
+  fixedDurationS?: number | null;
 }) {
   const { t } = useT();
   const id = useId();
@@ -78,15 +81,22 @@ export function ScheduleFields({
 
       <div className="flex items-center justify-between gap-3">
         <span id={`${id}-dur`} className="text-[15px] font-semibold">{t("schedule.duration")}</span>
-        <div className="flex items-center gap-1" role="group" aria-labelledby={`${id}-dur`}>
-          <button type="button" aria-label={t("schedule.less")} disabled={value.durationS <= DURATION.min} onClick={() => set({ durationS: Math.max(DURATION.min, value.durationS - 5) })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-adm-line bg-white text-[20px] disabled:opacity-40">
-            −
-          </button>
-          <output aria-live="polite" className="w-[78px] text-center text-[15px] font-extrabold">{t("schedule.durationValue", { n: value.durationS })}</output>
-          <button type="button" aria-label={t("schedule.more")} disabled={value.durationS >= DURATION.max} onClick={() => set({ durationS: Math.min(DURATION.max, value.durationS + 5) })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-adm-line bg-white text-[20px] disabled:opacity-40">
-            +
-          </button>
-        </div>
+        {fixedDurationS !== null ? (
+          <span className="flex flex-col items-end">
+            <output className="text-[15px] font-extrabold">{t("schedule.durationValue", { n: fixedDurationS })}</output>
+            <span className="text-[12px] text-adm-muted">{t("schedule.durationVideo")}</span>
+          </span>
+        ) : (
+          <div className="flex items-center gap-1" role="group" aria-labelledby={`${id}-dur`}>
+            <button type="button" aria-label={t("schedule.less")} disabled={value.durationS <= DURATION.min} onClick={() => set({ durationS: Math.max(DURATION.min, value.durationS - 5) })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-adm-line bg-white text-[20px] disabled:opacity-40">
+              −
+            </button>
+            <output aria-live="polite" className="w-[78px] text-center text-[15px] font-extrabold">{t("schedule.durationValue", { n: value.durationS })}</output>
+            <button type="button" aria-label={t("schedule.more")} disabled={value.durationS >= DURATION.max} onClick={() => set({ durationS: Math.min(DURATION.max, value.durationS + 5) })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-adm-line bg-white text-[20px] disabled:opacity-40">
+              +
+            </button>
+          </div>
+        )}
       </div>
       {errors.duration && <p className={err}>{t(errors.duration)}</p>}
 

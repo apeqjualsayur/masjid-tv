@@ -246,7 +246,8 @@
       "feedback": "Feedback",
       "takwim": "Calendar",
       "badgePending": "{n} pending",
-      "skrin": "Screens"
+      "skrin": "Screens",
+      "kawalan": "Controls"
     },
     "statusTabs": "Masjid status",
     "ring": {
@@ -665,6 +666,126 @@
         "hour": "{h} h {m} min"
       },
       "tip": "The list refreshes every 2 minutes. TVs follow a command within about a minute; commands expire after 10 minutes. \"Received\" means the TV contacted the server after the command was sent."
+    },
+    "kawalan": {
+      "loadError": "Could not load: {message}",
+      "actionError": "Failed: {message}",
+      "save": "Save",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "go": "Continue",
+      "broadcasts": "Notices",
+      "broadcastsHint": "A message to masjids: in the admin panel, on TVs, or both. TVs show and end it on time by themselves, even offline.",
+      "newBroadcast": "New notice",
+      "editBroadcast": "Edit notice",
+      "noBroadcasts": "No notices yet.",
+      "state": {
+        "active": "Active",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "cancelled": "Cancelled"
+      },
+      "level": {
+        "info": "Info",
+        "penting": "Important"
+      },
+      "audience": {
+        "admin": "Admin panel",
+        "tv": "TV screens",
+        "both": "Both"
+      },
+      "targetAll": "All active masjids",
+      "targetOrgs": "{names} ({n} masjids)",
+      "cancelTitle": "Cancel notice?",
+      "cancelBody": "\"{title}\" disappears from admin panels at once, and from TVs on their next sync (about a minute).",
+      "cancelled": "Notice cancelled.",
+      "saved": "Notice saved.",
+      "audienceLabel": "To",
+      "levelLabel": "Level",
+      "levelHint": "Important: shown first on TVs, and cannot be closed in the admin panel until it ends.",
+      "titleLabel": "Title ({n}/{max})",
+      "bodyLabel": "Message ({n}/{max})",
+      "starts": "Starts",
+      "ends": "Ends",
+      "timeHint": "Malaysia time. At most 14 days.",
+      "targetLabel": "Masjids",
+      "target": {
+        "all": "All",
+        "states": "States",
+        "orgs": "Choose masjids"
+      },
+      "orgSearch": "Search masjids",
+      "orgSelected": "{n} selected",
+      "preview": "View on TV",
+      "previewTitle": "Notice title",
+      "previewBody": "Notice message.",
+      "err": {
+        "required": "Required.",
+        "titleLong": "At most {max} characters.",
+        "bodyLong": "At most {max} characters.",
+        "time": "Not a valid time.",
+        "endBeforeStart": "The end must be after the start.",
+        "tooLong": "At most 14 days.",
+        "endPast": "The end time has passed.",
+        "pickState": "Pick at least one state.",
+        "pickOrg": "Pick at least one masjid.",
+        "flagKey": "Lower-case letters, digits and _ only; starts with a letter (2–40 characters).",
+        "descLong": "At most 200 characters.",
+        "chatId": "A Telegram chat ID is a number (groups start with -) or an @name.",
+        "offlineMin": "5 to 1440 minutes.",
+        "hour": "Hour 0 to 23.",
+        "burst": "2 to 50 masjids.",
+        "notesLong": "At most 4000 characters.",
+        "dateKey": "Date key: lower-case letters, digits and _ (e.g. domain_expiry).",
+        "date": "Not a valid date.",
+        "dateDup": "Repeated date key."
+      },
+      "flags": "Features",
+      "flagsHint": "Turn a new feature on for the pilot masjid first, then for everyone. Code checks hasFlag('key').",
+      "newFlag": "New feature",
+      "noFlags": "No features yet.",
+      "flagAll": "All masjids",
+      "flagOrgs": "{n} masjids",
+      "flagOff": "Off",
+      "flagKey": "Key",
+      "flagDesc": "Description",
+      "flagAllLabel": "On for every masjid",
+      "flagUse": "In code: hasFlag('{key}'). TVs get it within about a minute.",
+      "flagSaved": "Feature {key} saved.",
+      "flagDeleted": "Feature {key} deleted.",
+      "flagDelete": "Delete feature",
+      "flagDeleteSure": "Press again to delete",
+      "refresh": "Refresh",
+      "refreshHint": "For after a data problem or a big update. Both need you to type SEMUA.",
+      "bumpAll": "Refresh every masjid",
+      "reloadAll": "Reload every TV",
+      "bumpAllBody": "Every TV of an active masjid downloads its full content on the next sync. This adds traffic for a moment.",
+      "reloadAllBody": "Every TV seen in the last 7 days reloads its page within about a minute. Screens flicker briefly.",
+      "typeConfirm": "Type {word} to confirm",
+      "bumpAllDone": "{n} masjids refreshed.",
+      "reloadAllDone": "Command sent to {n} TVs.",
+      "ops": "Ops settings",
+      "opsHint": "Telegram alerts, quiet hours and important dates (domain, subscriptions). Only changes are saved.",
+      "opsSave": "Save settings",
+      "opsSaved": "Settings saved ({n} changes).",
+      "f": {
+        "telegram_chat_id": "Telegram chat ID",
+        "alert_mode": "Alerts",
+        "instant": "Instant",
+        "digest": "Daily digest only",
+        "offline_after_min": "TV offline after (minutes)",
+        "burst_orgs": "Burst alert (masjids)",
+        "quiet_from": "Quiet hours from",
+        "quiet_to": "Quiet hours to",
+        "digest_hour": "Daily digest hour",
+        "dates": "Important dates",
+        "dateKey": "Key",
+        "dateKeyExample": "domain_expiry",
+        "date": "Date",
+        "removeDate": "Remove date",
+        "addDate": "Add date",
+        "notes": "Notes"
+      }
     }
   },
   "settings": {
@@ -1775,5 +1896,10 @@
       }
     },
     "minutesAfter": "minutes after the prayer (optional)"
+  },
+  "broadcast": {
+    "eyebrow": "Notice from Masjid View",
+    "eyebrowPenting": "Important · Notice from Masjid View",
+    "dismiss": "Close notice"
   }
 }

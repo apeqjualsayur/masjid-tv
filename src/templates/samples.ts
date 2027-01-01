@@ -2,7 +2,8 @@
 import { localDateKey, type IslamicEvent, type KuliahEntry, type Roster } from "@/core";
 import type { SlideView, TemplateFields, TemplateKey } from "./types";
 
-export const SAMPLE_FIELDS: TemplateFields = {
+/** Masjid templates only: the built-in sistem slide comes from owner broadcasts, never a sample. */
+export const SAMPLE_FIELDS: Omit<TemplateFields, "sistem"> = {
   pengumuman: {
     title: "[Tajuk pengumuman]",
     body: "[Isi pengumuman ringkas dalam dua atau tiga baris. Ruang lapang dibiarkan supaya mudah dibaca dari jauh.]",

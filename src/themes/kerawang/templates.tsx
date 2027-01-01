@@ -7,6 +7,7 @@ import { APPROVED_TRANSLATION_SOURCES, OCCASION_LABEL, formatRinggit, infaqProgr
 import type { CSSProperties, ReactNode } from "react";
 import { CountdownLine, NoticeStamp, kuliahWhen } from "../shared/notice-stamp";
 import { KEBESARAN_EYEBROW, KebesaranBody } from "../shared/kebesaran";
+import { SISTEM_EYEBROW, SistemBody } from "../shared/sistem";
 import { ROSTER_EYEBROW, RosterBody } from "../shared/roster";
 import { AJK_EYEBROW, AjkBody } from "../shared/ajk";
 import { KULIAH_SCHEDULE_EYEBROW, KuliahScheduleBody } from "../shared/kuliah-schedule";
@@ -334,6 +335,18 @@ function HariKebesaran({ live }: P<"hari_kebesaran">) {
   );
 }
 
+/** Makluman daripada Masjid View (_specs/95 §6.5): the shared sistem body in this theme's colours. */
+function Sistem({ fields }: P<"sistem">) {
+  return (
+    <SistemBody
+      fields={fields}
+      area={useArea()}
+      eyebrow={<Label>{SISTEM_EYEBROW}</Label>}
+      s={{ ink: K.cardInk, muted: K.cardLabel, accent: K.cardInk, line: K.cardLine, titleFont: serif.fontFamily }}
+    />
+  );
+}
+
 /** Jadual Imam & Bilal (PRD enhancements §6.4, contract rule 25): the shared roster body on the card. */
 function JadualPetugas({ live }: P<"jadual_petugas">) {
   return <RosterBody live={live?.roster} area={useArea()} eyebrow={<Label>{ROSTER_EYEBROW}</Label>} s={{ ink: K.cardInk, muted: K.cardLabel, accent: K.cardInk, line: K.cardLine, todayFill: "rgba(46,27,15,0.08)", titleFont: serif.fontFamily }} />;
@@ -360,6 +373,7 @@ export const kerawangTemplates: TemplateComponents = {
   ucapan: Ucapan,
   penangguhan: Penangguhan,
   hari_kebesaran: HariKebesaran,
+  sistem: Sistem,
   jadual_petugas: JadualPetugas,
   senarai_ajk: SenaraiAjk,
   jadual_kuliah: JadualKuliah,

@@ -3,7 +3,7 @@
 // Boots from the stored bundle at once; network errors never blank the screen.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { nowMs } from "@/core";
-import { bundleIntervalAt, bundleSlides, createCommandGate, createFallbackLoader, createPrayerData, idbBundleStore, idbMonthStore, referencedMedia, startBundleSync, type BundleState } from "@/data";
+import { broadcastSlides, bundleIntervalAt, bundleSlides, createCommandGate, setTvFlags, createFallbackLoader, createPrayerData, idbBundleStore, idbMonthStore, referencedMedia, startBundleSync, type BundleState } from "@/data";
 import { setMonitoringContext } from "@/lib/monitoring";
 import { getTvSupabase } from "@/lib/supabase";
 import { bundleToScreenConfig } from "../bundle-config";
@@ -55,6 +55,7 @@ export function BundleDisplay({ secret, onRevoked }: { secret: string; onRevoked
       reload: () => window.location.reload(),
       onState: (s) => {
         zone.current = s.bundle?.org.zone ?? zone.current;
+        if (s.bundle) setTvFlags(s.bundle.flags ?? []);
         if (s.bundle) setMonitoringContext({ screen_id: s.bundle.screen.id, zone: s.bundle.org.zone });
         setSt(s);
       },
@@ -74,7 +75,8 @@ export function BundleDisplay({ secret, onRevoked }: { secret: string; onRevoked
     if (!bundle) return null;
     const c = bundleToScreenConfig(bundle, supabaseUrl);
     const s = bundleSlides(bundle, supabaseUrl);
-    return { config: c.config, slides: s.items, warnings: [...c.warnings, ...s.warnings] };
+    // Owner broadcasts (_specs/95 §6.5) go in front of the masjid's slides; the playlist applies their window.
+    return { config: c.config, slides: [...broadcastSlides(bundle.broadcasts ?? []), ...s.items], warnings: [...c.warnings, ...s.warnings] };
   }, [bundle, supabaseUrl]);
 
   useEffect(() => {

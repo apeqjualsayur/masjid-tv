@@ -246,7 +246,8 @@
       "feedback": "Maklum balas",
       "takwim": "Takwim",
       "badgePending": "{n} menunggu",
-      "skrin": "Skrin"
+      "skrin": "Skrin",
+      "kawalan": "Kawalan"
     },
     "statusTabs": "Status masjid",
     "ring": {
@@ -665,6 +666,126 @@
         "hour": "{h} j {m} min"
       },
       "tip": "Senarai dimuat semula setiap 2 minit. TV mengikut arahan dalam masa kira-kira seminit; arahan tamat selepas 10 minit. \"Diterima\" bermaksud TV telah menghubungi pelayan selepas arahan dihantar."
+    },
+    "kawalan": {
+      "loadError": "Tidak dapat memuatkan: {message}",
+      "actionError": "Tidak berjaya: {message}",
+      "save": "Simpan",
+      "edit": "Ubah",
+      "cancel": "Batal",
+      "go": "Teruskan",
+      "broadcasts": "Makluman",
+      "broadcastsHint": "Mesej kepada masjid: di panel admin, di TV, atau kedua-duanya. TV memaparkan dan menamatkannya sendiri mengikut masa, walaupun tanpa internet.",
+      "newBroadcast": "Makluman baharu",
+      "editBroadcast": "Ubah makluman",
+      "noBroadcasts": "Belum ada makluman.",
+      "state": {
+        "active": "Aktif",
+        "scheduled": "Dijadualkan",
+        "ended": "Tamat",
+        "cancelled": "Dibatalkan"
+      },
+      "level": {
+        "info": "Info",
+        "penting": "Penting"
+      },
+      "audience": {
+        "admin": "Panel admin",
+        "tv": "Skrin TV",
+        "both": "Kedua-dua"
+      },
+      "targetAll": "Semua masjid aktif",
+      "targetOrgs": "{names} ({n} masjid)",
+      "cancelTitle": "Batalkan makluman?",
+      "cancelBody": "\"{title}\" akan hilang dari panel admin serta-merta, dan dari TV pada penyegerakan seterusnya (kira-kira seminit).",
+      "cancelled": "Makluman dibatalkan.",
+      "saved": "Makluman disimpan.",
+      "audienceLabel": "Kepada",
+      "levelLabel": "Tahap",
+      "levelHint": "Penting: dipaparkan dahulu di TV, dan tidak boleh ditutup di panel admin sehingga tamat.",
+      "titleLabel": "Tajuk ({n}/{max})",
+      "bodyLabel": "Mesej ({n}/{max})",
+      "starts": "Mula",
+      "ends": "Tamat",
+      "timeHint": "Waktu Malaysia. Paling lama 14 hari.",
+      "targetLabel": "Masjid",
+      "target": {
+        "all": "Semua",
+        "states": "Negeri",
+        "orgs": "Pilih masjid"
+      },
+      "orgSearch": "Cari masjid",
+      "orgSelected": "{n} dipilih",
+      "preview": "Lihat di TV",
+      "previewTitle": "Tajuk makluman",
+      "previewBody": "Mesej makluman.",
+      "err": {
+        "required": "Wajib diisi.",
+        "titleLong": "Paling panjang {max} aksara.",
+        "bodyLong": "Paling panjang {max} aksara.",
+        "time": "Masa tidak sah.",
+        "endBeforeStart": "Tamat mesti selepas mula.",
+        "tooLong": "Paling lama 14 hari.",
+        "endPast": "Masa tamat sudah lepas.",
+        "pickState": "Pilih sekurang-kurangnya satu negeri.",
+        "pickOrg": "Pilih sekurang-kurangnya satu masjid.",
+        "flagKey": "Huruf kecil, nombor dan _ sahaja; bermula dengan huruf (2–40 aksara).",
+        "descLong": "Paling panjang 200 aksara.",
+        "chatId": "ID sembang Telegram ialah nombor (kumpulan bermula dengan -) atau @nama.",
+        "offlineMin": "5 hingga 1440 minit.",
+        "hour": "Jam 0 hingga 23.",
+        "burst": "2 hingga 50 masjid.",
+        "notesLong": "Paling panjang 4000 aksara.",
+        "dateKey": "Kunci tarikh: huruf kecil, nombor dan _ (contoh domain_expiry).",
+        "date": "Tarikh tidak sah.",
+        "dateDup": "Kunci tarikh berulang."
+      },
+      "flags": "Ciri",
+      "flagsHint": "Hidupkan ciri baharu untuk masjid perintis dahulu, kemudian untuk semua. Kod menyemak hasFlag('kunci').",
+      "newFlag": "Ciri baharu",
+      "noFlags": "Belum ada ciri.",
+      "flagAll": "Semua masjid",
+      "flagOrgs": "{n} masjid",
+      "flagOff": "Tutup",
+      "flagKey": "Kunci",
+      "flagDesc": "Keterangan",
+      "flagAllLabel": "Hidupkan untuk semua masjid",
+      "flagUse": "Dalam kod: hasFlag('{key}'). TV menerimanya dalam masa kira-kira seminit.",
+      "flagSaved": "Ciri {key} disimpan.",
+      "flagDeleted": "Ciri {key} dipadam.",
+      "flagDelete": "Padam ciri",
+      "flagDeleteSure": "Tekan sekali lagi untuk memadam",
+      "refresh": "Segar semula",
+      "refreshHint": "Untuk selepas masalah data atau kemas kini besar. Kedua-duanya perlu anda taip SEMUA.",
+      "bumpAll": "Segar semula semua masjid",
+      "reloadAll": "Muat semula semua TV",
+      "bumpAllBody": "Setiap TV masjid aktif akan memuat turun kandungan penuh pada penyegerakan seterusnya. Ini menambah trafik seketika.",
+      "reloadAllBody": "Setiap TV yang dilihat dalam 7 hari lepas akan memuat semula halaman dalam masa kira-kira seminit. Skrin berkelip sebentar.",
+      "typeConfirm": "Taip {word} untuk mengesahkan",
+      "bumpAllDone": "{n} masjid disegarkan.",
+      "reloadAllDone": "Arahan dihantar kepada {n} TV.",
+      "ops": "Tetapan operasi",
+      "opsHint": "Amaran Telegram, waktu senyap dan tarikh penting (domain, langganan). Hanya perubahan yang disimpan.",
+      "opsSave": "Simpan tetapan",
+      "opsSaved": "Tetapan disimpan ({n} perubahan).",
+      "f": {
+        "telegram_chat_id": "ID sembang Telegram",
+        "alert_mode": "Amaran",
+        "instant": "Serta-merta",
+        "digest": "Ringkasan harian sahaja",
+        "offline_after_min": "TV luar talian selepas (minit)",
+        "burst_orgs": "Amaran serentak (masjid)",
+        "quiet_from": "Waktu senyap dari",
+        "quiet_to": "Waktu senyap hingga",
+        "digest_hour": "Jam ringkasan harian",
+        "dates": "Tarikh penting",
+        "dateKey": "Kunci",
+        "dateKeyExample": "domain_expiry",
+        "date": "Tarikh",
+        "removeDate": "Buang tarikh",
+        "addDate": "Tambah tarikh",
+        "notes": "Nota"
+      }
     }
   },
   "settings": {
@@ -1775,5 +1896,10 @@
       }
     },
     "minutesAfter": "minit selepas solat (pilihan)"
+  },
+  "broadcast": {
+    "eyebrow": "Makluman daripada Masjid View",
+    "eyebrowPenting": "Penting · Makluman daripada Masjid View",
+    "dismiss": "Tutup makluman"
   }
 }

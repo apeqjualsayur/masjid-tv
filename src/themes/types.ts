@@ -2,7 +2,7 @@
 // (src/core) computes everything they show.
 import type { FC } from "react";
 import type { DisplayState, LayoutKey, ThemeId } from "@/core";
-import type { SlideView, TemplateFields, TemplateKey, TemplateLive } from "@/templates";
+import type { SlideView, TemplateFields, TemplateLive } from "@/templates";
 
 export type { SlideView, TemplateLive };
 
@@ -32,10 +32,11 @@ export interface UnavailableState {
 export type TemplateArea = "bottom" | "side" | "poster";
 
 /** Props of one template. `live` (contract rule 21): countdown / notice, computed in core; may be missing. */
-export type TemplateProps<K extends TemplateKey> = { s: DisplayState; fields: TemplateFields[K]; area: TemplateArea; live?: TemplateLive };
+export type TemplateProps<K extends keyof TemplateFields> = { s: DisplayState; fields: TemplateFields[K]; area: TemplateArea; live?: TemplateLive };
 
+/** Every template key, plus the built-in sistem broadcast slide. */
 export type TemplateComponents = {
-  [K in TemplateKey]: FC<TemplateProps<K>>;
+  [K in keyof TemplateFields]: FC<TemplateProps<K>>;
 };
 
 /** Renders a template slide's component with its fields and `live` (used by every theme's slide body). */

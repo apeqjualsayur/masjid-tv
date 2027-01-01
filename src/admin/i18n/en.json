@@ -1691,7 +1691,9 @@
       "rps": "Now {rps} requests/s · compute {compute}",
       "emailDay": "Exact · today {n}",
       "emailMonth": "Exact · counted from Resend",
-      "mau": "Exact · AJK accounts that signed in"
+      "mau": "Exact · AJK accounts that signed in",
+      "videoCached": "video ~{size}",
+      "storageVideo": "video {n} files, {size}"
     },
     "actions": {
       "title": "Recommended actions",

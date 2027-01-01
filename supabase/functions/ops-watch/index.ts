@@ -31,6 +31,7 @@ import {
   stripHtml,
   ticketLine,
   autoOrgLine,
+  videoLine,
   weeklyDigest,
   type OpsReport,
   type ScanResult,
@@ -294,6 +295,40 @@ async function newAutoOrgs(db: SupabaseClient, nowMs: number): Promise<{ lines: 
   return { lines, keys };
 }
 
+/** Videos uploaded in the last 15 min, not announced yet (key video:<id>, once), with the platform total. */
+async function newVideos(db: SupabaseClient, nowMs: number): Promise<{ lines: string[]; keys: string[] }> {
+  const since = new Date(nowMs - 15 * 60_000).toISOString();
+  const { data, error } = await db
+    .from("media")
+    .select("id, bytes, duration_s, org:organisations(short_name)")
+    .eq("kind", "video")
+    .gte("created_at", since)
+    .order("created_at")
+    .limit(30);
+  if (error) {
+    // Before migration 0020 there is no kind 'video': nothing to announce.
+    console.error("media", error.code);
+    return { lines: [], keys: [] };
+  }
+  const rows = (data ?? []) as unknown as { id: string; bytes: number; duration_s: number | string; org: { short_name: string } | null }[];
+  if (!rows.length) return { lines: [], keys: [] };
+  const { data: all } = await db.from("media").select("bytes").eq("kind", "video");
+  const totalBytes = ((all ?? []) as { bytes: number }[]).reduce((n, x) => n + Number(x.bytes || 0), 0);
+  const lines: string[] = [];
+  const keys: string[] = [];
+  for (const v of rows) {
+    const { data: first, error: e } = await db.rpc("ops_mark_alert", { p_key: `video:${v.id}`, p_level: "warn" });
+    if (e) {
+      console.error("ops_mark_alert", "video", e.code);
+      continue;
+    }
+    if (first !== true) continue;
+    lines.push(videoLine({ org: v.org?.short_name ?? "?", bytes: Number(v.bytes), durationS: Number(v.duration_s), totalBytes }));
+    keys.push(`video:${v.id}`);
+  }
+  return { lines, keys };
+}
+
 // ---------------------------------------------------------------------------- main
 
 Deno.serve(async (req) => {
@@ -374,6 +409,16 @@ Deno.serve(async (req) => {
     else {
       failed = true;
       await forget(db, autoOrgs.keys); // try again next run
+    }
+  }
+
+  // 3d. New videos (_specs/98 V3): size, length and how full the platform's video space is
+  const videos = await newVideos(db, nowMs);
+  if (videos.lines.length) {
+    if (await notify(chat, capLines(videos.lines, 20), `Masjid View: ${videos.lines.length} video baharu`)) alertsSent++;
+    else {
+      failed = true;
+      await forget(db, videos.keys); // try again next run
     }
   }
 

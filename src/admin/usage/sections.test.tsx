@@ -56,6 +56,16 @@ describe("Penggunaan sections", () => {
     expect(out).toContain("Disyorkan: Pro");
   });
 
+  it("video (0021): storage and cached meters show the video share; nothing extra without videos", () => {
+    const r = structuredClone(base);
+    r.live = { ...r.live, video_bytes: 45e6, video_files: 2 };
+    r.cycle_to_date = { ...r.cycle_to_date, video_cached_est_bytes: 90e6 };
+    const out = all(r);
+    expect(out).toContain("video 2 fail, 45.0 MB");
+    expect(out).toMatch(/video ~\d/);
+    expect(all(base)).not.toContain("video ");
+  });
+
   it("every meter bar has an aria-label with used and projected %", () => {
     const out = all(base);
     expect(out.match(/role="img" aria-label="[^"]+: [\d.]+% digunakan, unjuran [\d.]+%"/g)?.length).toBe(model(base).metrics.length);

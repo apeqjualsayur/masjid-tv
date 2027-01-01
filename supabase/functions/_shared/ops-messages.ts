@@ -371,3 +371,31 @@ export function emailDomain(email: string | null): string {
 export function autoOrgLine(o: AutoOrg): string {
   return `🆕 ${escapeHtml(o.name)} · ${escapeHtml(o.zone)} · diluluskan automatik · @${escapeHtml(emailDomain(o.email))}`;
 }
+
+// ---------------------------------------------------------------------------- new videos (_specs/98 V3)
+
+/** The platform guard in migration 0020 (storage insert policy): no new video past this. */
+export const VIDEO_PLATFORM_MAX_BYTES = 600_000_000;
+/** From here the line says the video space is nearly full. */
+export const VIDEO_PLATFORM_WARN_BYTES = 450_000_000;
+
+export interface NewVideo {
+  /** The masjid's short name. */
+  org: string;
+  bytes: number;
+  durationS: number;
+  /** Every video on the platform right now, this one included. */
+  totalBytes: number;
+}
+
+const mb = (b: number) => `${(b / 1e6).toFixed(b >= 1e8 ? 0 : 1)} MB`;
+const mmss = (s: number) => {
+  const t = Math.max(0, Math.round(s));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
+
+/** "🎬 Video baharu · Al-Hidayah · 12.3 MB · 0:45 · semua video 123 MB / 600 MB" (+ ⚠️ when nearly full). */
+export function videoLine(v: NewVideo): string {
+  const full = v.totalBytes >= VIDEO_PLATFORM_WARN_BYTES ? " ⚠️ hampir penuh (matikan Video di Kawalan atau naik taraf)" : "";
+  return `🎬 Video baharu · ${escapeHtml(v.org)} · ${mb(v.bytes)} · ${mmss(v.durationS)} · semua video ${mb(v.totalBytes)} / ${mb(VIDEO_PLATFORM_MAX_BYTES)}${full}`;
+}

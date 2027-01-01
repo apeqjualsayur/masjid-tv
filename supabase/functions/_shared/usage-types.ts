@@ -66,6 +66,9 @@ export interface UsageLive {
   db_bytes: number;
   storage_bytes: number;
   storage_objects: number;
+  /** Bucket 'video' (migration 0021; absent before it). storage_bytes already includes it. */
+  video_bytes?: number;
+  video_files?: number;
   mau_30d: number;
   screens_total: number;
   screens_online: number;
@@ -83,6 +86,8 @@ export interface UsageCycleToDate {
   admin_est_bytes: number;
   egress_est_bytes: number;
   cached_est_bytes: number;
+  /** The video share of cached_est_bytes (migration 0021; absent before it). */
+  video_cached_est_bytes?: number;
   emails_sent: number;
   emails_peak_day: number;
   emails_today: number;

@@ -61,7 +61,7 @@ export const LANDING_ROSTER = [
   { hari: "Jumaat", imam: "Imam B", bilal: "Bilal B", today: false },
 ] as const;
 
-export const LANDING_SAMPLES: Omit<TemplateFields, "kematian" | "ayat" | "imam_bilal" | "penangguhan" | "hari_kebesaran" | "jadual_petugas" | "senarai_ajk" | "jadual_kuliah"> = {
+export const LANDING_SAMPLES: Omit<TemplateFields, "sistem" | "kematian" | "ayat" | "imam_bilal" | "penangguhan" | "hari_kebesaran" | "jadual_petugas" | "senarai_ajk" | "jadual_kuliah"> = {
   pengumuman: {
     title: "Gotong-royong perdana",
     body: "Semua ahli kariah dijemput membersihkan kawasan masjid. Sarapan disediakan untuk peserta.",

@@ -237,7 +237,22 @@ export interface JadualKuliahFields {
   maxRows?: number;
 }
 
+/**
+ * Built-in "Makluman daripada Masjid View" slide (_specs/95-PRD-owner-panel.md §6.5): an owner
+ * broadcast. Not a TemplateKey: masjids cannot create it (not in TEMPLATE_KEYS, so parseSlides rejects
+ * it from the database); the TV makes it from bundle.broadcasts.
+ */
+export interface SistemFields {
+  /** ≤ 60 */
+  title: string;
+  /** ≤ 280 */
+  body: string;
+  level: "info" | "penting";
+}
+export const SISTEM_KEY = "sistem" as const;
+
 export interface TemplateFields {
+  sistem: SistemFields;
   pengumuman: PengumumanFields;
   kuliah: KuliahFields & ActivityExtras;
   kematian: KematianFields;
@@ -261,4 +276,4 @@ export interface TemplateFields {
  */
 export type SlideView =
   | { kind: "poster"; imageUrl: string }
-  | { [K in TemplateKey]: { kind: "template"; template: K; fields: TemplateFields[K]; live?: TemplateLive } }[TemplateKey];
+  | { [K in keyof TemplateFields]: { kind: "template"; template: K; fields: TemplateFields[K]; live?: TemplateLive } }[keyof TemplateFields];

@@ -10,4 +10,5 @@ export * from "./zones";
 export * from "./slides";
 export * from "./bundle";
 export * from "./tv-command";
+export * from "./broadcasts";
 export * from "./night-sync";

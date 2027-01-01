@@ -12,6 +12,8 @@ import { Dialog } from "./Dialog";
 import { ICON, Icon, LogoMark } from "./icons";
 import { OrgAvatar } from "./OrgAvatar";
 import { UpdateNotice } from "../update/UpdateNotice";
+import { BroadcastBanner } from "../broadcasts/BroadcastBanner";
+import { useFlags } from "../flags";
 import { statusUrl } from "@/lib/analytics";
 
 export interface NavItem {
@@ -261,12 +263,14 @@ export function AdminShell({ children, title, subtitle, actions }: { children: R
   const path = usePathname();
   const [account, setAccount] = useState(false);
   const items = navItems(a.role, a.isPlatformAdmin);
+  useFlags(); // my_flags() once per session; hasFlag(key) anywhere after (src/admin/flags.ts)
   return (
     <div className="min-h-full">
       <Sidebar items={items} path={path} />
       <div className="lg:pl-[248px]">
         <PhoneHeader onAccount={() => setAccount(true)} />
         <main className="mx-auto flex w-full max-w-[640px] flex-col gap-5 px-5 pt-5 pb-[110px] lg:max-w-none lg:gap-6 lg:px-10 lg:py-8">
+          <BroadcastBanner />
           <UpdateNotice />
           {(title || actions) && (
             <div className="hidden items-center justify-between gap-4 lg:flex">

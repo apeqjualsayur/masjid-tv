@@ -9,6 +9,7 @@ import {
 import type { SlideView } from "@/templates";
 import { IMAGE_FIELD_KEYS } from "@/templates/schema";
 import { parseSlides, type RawSlide } from "./slides";
+import { parseBroadcasts, parseFlags, type BundleBroadcast } from "./broadcasts";
 import { parseTvCommand, type TvCommand } from "./tv-command";
 
 export interface BundleScreen {
@@ -84,6 +85,10 @@ export interface Bundle {
   roster: Roster;
   /** Every published kuliah of the masjid, whatever its screen targeting (80-PRD §5.2, D9). Missing = []. */
   kuliahSchedule: KuliahEntry[];
+  /** Owner broadcasts for TVs (migration 0017, _specs/95 §7.5). Missing = []. */
+  broadcasts: BundleBroadcast[];
+  /** Feature flags on for this masjid (0017). Missing = []. */
+  flags: string[];
   /**
    * The answer had no islamicEvents/roster/kuliahSchedule keys: a bundle stored by an older app (or a
    * server before 0012/0013). The sync asks once with since = 0 so it does not wait for the next
@@ -221,6 +226,8 @@ export function parseBundleAnswer(raw: unknown): BundleAnswer {
       islamicEvents: bundleIslamicEvents(raw.islamicEvents),
       roster: bundleRoster(raw.roster),
       kuliahSchedule: parseKuliahEntries(raw.kuliahSchedule),
+      broadcasts: parseBroadcasts(raw.broadcasts),
+      flags: parseFlags(raw.flags),
       ...("islamicEvents" in raw && "roster" in raw && "kuliahSchedule" in raw ? {} : { lacksEnhancements: true as const }),
     },
     ...withCmd,

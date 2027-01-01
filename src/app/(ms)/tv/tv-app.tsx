@@ -24,11 +24,13 @@ import {
   type TemplateContext,
 } from "@/core";
 import {
+  broadcastPreviewSlide,
   createFallbackLoader,
   createPrayerData,
   idbMonthStore,
   loadPrayerLookup,
   loadSlides,
+  parsePreviewHash,
   restoreClockOffset,
   startSync,
   UNAVAILABLE_MESSAGE,
@@ -142,7 +144,12 @@ function TvApp() {
     let cancelled = false;
     (async () => {
       const [{ config, warnings, source: configSource }, slides] = await Promise.all([loadScreenConfig(), loadSlides()]);
-      if (!cancelled) setSource({ config, configSource, slides: slides.items, warnings: [...warnings, ...slides.warnings], templateData: sampleTemplateData() });
+      // "Lihat di TV" from the owner panel (_specs/95 §6.5): #preview=… puts that broadcast first, with no
+      // database read. The full layout has no slide area, so the preview uses the bottom layout.
+      const preview = parsePreviewHash(window.location.hash);
+      const items = preview ? [broadcastPreviewSlide(preview), ...slides.items] : slides.items;
+      const shown = preview && config.layout === "full" ? { ...config, layout: "bottom" as const } : config;
+      if (!cancelled) setSource({ config: shown, configSource, slides: items, warnings: [...warnings, ...slides.warnings], templateData: sampleTemplateData() });
     })().catch((e) => !cancelled && setBootError(e));
     return () => {
       cancelled = true;

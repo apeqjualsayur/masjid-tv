@@ -379,7 +379,9 @@
       "suspended": "Suspended",
       "usage": "Usage",
       "feedback": "Feedback",
-      "takwim": "Calendar"
+      "takwim": "Calendar",
+      "rejected": "Rejected",
+      "all": "All"
     },
     "tabCount": "{label} ({n})",
     "tabs": "Masjid status",
@@ -413,7 +415,9 @@
     "empty": {
       "pending": "No registrations waiting.",
       "active": "No active masjids.",
-      "suspended": "No suspended or rejected masjids."
+      "suspended": "No suspended masjids.",
+      "rejected": "No rejected registrations.",
+      "all": "No masjids yet."
     },
     "noMatch": "Nothing matches.",
     "tip": "Tip: contact the registrant if details are unclear before approving. Rejected or suspended masjids see the reason when they sign in.",
@@ -478,6 +482,105 @@
           "required": "Choose a date to save.",
           "invalid": "The date is not valid."
         }
+      }
+    },
+    "masjid": {
+      "view": "View",
+      "views": {
+        "kad": "Cards",
+        "jadual": "Table"
+      },
+      "staleChip": "Stale ({n})",
+      "emptyStale": "No masjids with stale content.",
+      "loadError": "Could not load the extra details: {message}",
+      "actionError": "Failed: {message}",
+      "never": "never",
+      "waitingToday": "Waiting since today",
+      "waitingDays": "Waiting {n} days",
+      "dupTitle": "Possible duplicate:",
+      "dupWhy": {
+        "name": "same name",
+        "phone": "same phone"
+      },
+      "zoneMismatch": "Zone {zone} is in {zoneState}, but the chosen state is {state}. Check before approving.",
+      "stale": "Stale content",
+      "contactWa": "Contact (WhatsApp)",
+      "contactEmail": "Contact (email)",
+      "contactSubject": "Masjid View: {name}",
+      "contactText": "Assalamualaikum, kami dari Masjid View. Kami perasan paparan TV {name} belum dikemas kini sejak beberapa lama. Perlukan bantuan untuk menambah pengumuman atau slaid baharu? Kami sedia membantu.",
+      "csv": "Download CSV ({n})",
+      "csvEmails": "Include admin emails",
+      "col": {
+        "name": "Name",
+        "kind": "Type",
+        "state": "State / District",
+        "zone": "Zone",
+        "status": "Status",
+        "created": "Registered",
+        "admins": "Admins",
+        "screens": "TVs",
+        "slides": "Live slides",
+        "updated": "Updated",
+        "theme": "Theme",
+        "tags": "Tags"
+      },
+      "d": {
+        "kind": "Type",
+        "area": "Area",
+        "admins": "Admins ({n})",
+        "noAdmins": "No admins.",
+        "lastSignIn": "Last sign-in: {when}",
+        "screens": "TVs ({n})",
+        "noScreens": "No TV paired yet.",
+        "lastSeen": "seen {when}",
+        "audit": "Recent activity",
+        "noAudit": "No activity recorded yet.",
+        "system": "system",
+        "actions": "Actions"
+      },
+      "screen": {
+        "online": "Online",
+        "quiet": "Quiet",
+        "offline": "Offline",
+        "never": "Never"
+      },
+      "viewAs": "View as this masjid",
+      "viewAsLater": "Coming soon: see this masjid's panel without changing anything.",
+      "bump": "Refresh content",
+      "bumpConfirm": "Every TV of {name} will reload its full content on the next sync. Continue?",
+      "bumpDone": "Content refreshed ({n} masjid).",
+      "reload": "Reload all TVs",
+      "reloadConfirm": "Send a reload command to {n} TVs of {name}? The command expires after 10 minutes.",
+      "reloadDone": "Command sent to {n} TVs.",
+      "reloadHint": "TVs start following this command after the coming TV update.",
+      "delete": "Delete masjid",
+      "deleteLater": "Coming soon, with a confirmation step.",
+      "note": "Owner note",
+      "noteLabel": "Note (only you can see it)",
+      "tagsLabel": "Tags (comma separated)",
+      "noteHint": "Up to 8 tags, e.g. pilot, rural.",
+      "noteSave": "Save note",
+      "noteSaved": "Note saved.",
+      "transfer": "Change account",
+      "transferEmail": "New account's email",
+      "transferMode": "How",
+      "transferAdd": "Add as admin",
+      "transferReplace": "Replace {email}",
+      "transferHint": "The account must have signed in to Masjid View at least once and have no masjid yet.",
+      "transferNext": "Next",
+      "transferConfirm": "Confirm",
+      "transferSureAdd": "{email} will become an admin of {name}. Press Confirm.",
+      "transferSureReplace": "{email} will replace {old} as admin of {name}. {old} will no longer manage this masjid. Press Confirm.",
+      "transferDone": "Account updated: {email}.",
+      "transferErr": {
+        "email": "Enter a valid email.",
+        "not_allowed": "Only the platform owner can do this.",
+        "org_not_found": "Masjid not found.",
+        "user_not_found": "No account with this email. Ask them to sign in once first.",
+        "user_has_org": "This account already manages another masjid.",
+        "member_not_found": "The admin to replace was not found.",
+        "org_full": "This masjid already has 2 admins. Pick one to replace.",
+        "other": "Failed: {message}"
       }
     }
   },

@@ -42,11 +42,17 @@ function org(over: Partial<PlatformOrg>): PlatformOrg {
 }
 
 describe("platform tabs and actions", () => {
-  it("rejected registrations are listed with suspended ones", () => {
+  it("each status has its own filter (Ditolak is separate from Digantung)", () => {
     expect(tabOf("pending")).toBe("pending");
     expect(tabOf("active")).toBe("active");
     expect(tabOf("suspended")).toBe("suspended");
-    expect(tabOf("rejected")).toBe("suspended");
+    expect(tabOf("rejected")).toBe("rejected");
+    expect(TABS).toEqual(["pending", "active", "suspended", "rejected", "all"]);
+  });
+  it("?tab=ditolak and ?tab=semua open the Masjid tab", () => {
+    expect(tabFromQuery("ditolak")).toEqual({ tab: "masjid", filter: "rejected" });
+    expect(tabFromQuery("all")).toEqual({ tab: "masjid", filter: "all" });
+    expect(tabQuery({ tab: "masjid", filter: "all" })).toBe("all");
   });
   it("actions per status (PRD §4.3)", () => {
     expect(actionsFor("pending")).toEqual(["reject", "approve"]);
@@ -77,7 +83,7 @@ describe("header totals", () => {
     expect(totals(list)).toEqual({ active: 2, pending: 2, screensOnline: 2, screensTotal: 4, storageBytes: 1_775_000 });
   });
   it("counts per tab", () => {
-    expect(countByTab(list)).toEqual({ pending: 2, active: 2, suspended: 2 });
+    expect(countByTab(list)).toEqual({ pending: 2, active: 2, suspended: 1, rejected: 1, all: 6 });
   });
   it("empty list", () => {
     expect(totals([])).toEqual({ active: 0, pending: 0, screensOnline: 0, screensTotal: 0, storageBytes: 0 });

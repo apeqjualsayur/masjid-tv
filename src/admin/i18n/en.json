@@ -239,6 +239,132 @@
     }
   },
   "platform": {
+    "top": {
+      "ringkasan": "Overview",
+      "masjid": "Masjid",
+      "usage": "Usage",
+      "feedback": "Feedback",
+      "takwim": "Calendar",
+      "badgePending": "{n} pending"
+    },
+    "statusTabs": "Masjid status",
+    "ring": {
+      "updated": "Updated {time}",
+      "needsMigration": "The owner console functions are not in the database yet (migration 0017).",
+      "loadError": "The overview could not be loaded: {message}",
+      "retry": "Try again",
+      "level": {
+        "ok": "Healthy",
+        "warn": "Attention",
+        "crit": "Action"
+      },
+      "health": {
+        "heading": "Health",
+        "title": {
+          "backup": "Backups",
+          "tv": "TVs",
+          "errors": "Errors",
+          "prayer": "Prayer data",
+          "usage": "Usage",
+          "dates": "Key dates"
+        },
+        "dbAge": {
+          "never": "Database: never",
+          "min": "Database: {n} min ago",
+          "hour": "Database: {n} h ago",
+          "day": "Database: {n} days ago"
+        },
+        "mediaAge": {
+          "never": "Media: never",
+          "min": "Media: {n} min ago",
+          "hour": "Media: {n} h ago",
+          "day": "Media: {n} days ago"
+        },
+        "tvLine": "{online} / {tracked} online",
+        "tvOff": "{n} offline now",
+        "tvAllOff": "{n} masjids with every TV offline",
+        "errorsUnknown": "No Sentry data yet",
+        "errorsLine": "{n} unresolved issues (24 h)",
+        "errorsTop": "Top: {title}",
+        "prayerReady": "{year} is ready",
+        "prayerMissing": "{year} is not complete",
+        "eventsUntil": "Islamic events until {date}",
+        "eventsNone": "No Islamic event dates",
+        "usage": {
+          "ok": "Within limits",
+          "warn": "Near a limit",
+          "crit": "Over a limit"
+        },
+        "usageLoading": "Loading…",
+        "dateLine": "{days} days left",
+        "dateNone": "No dates set"
+      },
+      "dateKey": {
+        "domain_expiry": "Domain expires {date}",
+        "ssl_expiry": "SSL certificate expires {date}",
+        "other": "{key}: {date}"
+      },
+      "action": {
+        "heading": "Needs action",
+        "none": "Nothing needs doing right now.",
+        "all": "See all ({n})",
+        "less": "Show less",
+        "review": "Review",
+        "open": "Open",
+        "pending": "{name} ({zone}) waiting for approval, {days} days",
+        "tickets": "{n} new support tickets",
+        "accounts": "{n} account requests (change or delete)",
+        "allOffline": "Every TV of {name} offline, {hours} h",
+        "tasks": "{n} recurring tasks due",
+        "health": "{card} needs action"
+      },
+      "funnel": {
+        "heading": "Registration funnel",
+        "hint": "Masjids registered in the last {days} days.",
+        "registered": "Registered",
+        "approved": "Approved",
+        "first_tv": "First TV",
+        "active": "Active this week",
+        "pct": "{pct}% of the previous step"
+      },
+      "cost": {
+        "heading": "Cost",
+        "error": "Usage data could not be loaded. Open the Usage tab for details.",
+        "month": "Per month now",
+        "rm": "RM {rm}",
+        "perMasjid": "Per active masjid",
+        "perTv": "Per online TV",
+        "first": "First limit reached",
+        "firstNone": "Not in range",
+        "firstAt": "{n} masjids ({name})"
+      },
+      "tasks": {
+        "heading": "Tasks",
+        "hint": "Recurring tasks that keep the platform safe. Press Done after doing one.",
+        "last": "Last {date} · next {due}",
+        "every": "Every {days} days · never done",
+        "pill": {
+          "never": "Never done",
+          "overdue": "Overdue",
+          "soon": "Due soon",
+          "ok": "OK"
+        },
+        "mark": "Done",
+        "done": "Task marked as done.",
+        "error": "Could not mark the task: {message}"
+      },
+      "sheet": {
+        "offlineRow": "{org} · {screen} · since {since}",
+        "fix": {
+          "backup": "The database backup runs every night and media every week (GitHub Actions). If one is late, open GitHub → Actions → Nightly backup and check the last run.",
+          "tv": "A TV counts as offline after the time set in Ops settings. Contact a masjid if all its TVs have been offline for long; usually the TV is off or the Internet is down.",
+          "errors": "Errors come from Sentry. Open the top issue in Sentry to see the cause.",
+          "prayer": "Next year's prayer data is built by the Prayer data workflow. Islamic event dates are entered in the Calendar tab.",
+          "usage": "See the Usage tab for the limits and costs.",
+          "dates": "Key dates (such as the domain expiry) are set in Ops settings. Renew before that date."
+        }
+      }
+    },
     "title": "Platform admin",
     "owner": "Owner",
     "stat": {

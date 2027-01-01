@@ -1,7 +1,7 @@
 "use client";
 // Platform (PRD Phase 2 §4.3, designs/admin/Admin; computer = table with filters, §5.1).
 // Data: platform_org_list() (migration 0003, platform owners only). Decisions: review_org().
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { useT } from "../i18n";
 import { notify } from "../notify";
@@ -11,8 +11,9 @@ import { OrgAvatar } from "../shell/OrgAvatar";
 import { useIsDesktop } from "../shell/useIsDesktop";
 import { UsageView } from "../usage/UsageView";
 import { PlatformFeedback } from "../feedback/PlatformFeedback";
+import { RingkasanView } from "./ringkasan/RingkasanView";
 import { TakwimView } from "./TakwimView";
-import { REASON_MAX, TAB_QUERY, VIEW_TABS, actionsFor, isToolTab, countByTab, filterOrgs, formatBytes, needsReason, reasonError, tabFromQuery, totals, type PlatformOrg, type PlatformTab, type ReviewAction, type ViewTab } from "./logic";
+import { REASON_MAX, TABS, TOP_TABS, actionsFor, countByTab, filterOrgs, formatBytes, needsReason, reasonError, tabFromQuery, tabQuery, totals, type PlatformOrg, type PlatformTab, type ReviewAction, type TabState } from "./logic";
 
 const card = "rounded-[18px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)]";
 const badge: Record<PlatformOrg["status"], string> = {
@@ -44,22 +45,25 @@ function usePlatformOrgs() {
   return { orgs, error, loading, reload: load };
 }
 
-/** `tabParam` = ?tab= (pending | active | suspended | penggunaan); Penggunaan = PRD usage §7. */
+/** `tabParam` = ?tab= (ringkasan | pending | active | suspended | penggunaan | …), see logic.tabFromQuery. */
 export function PlatformView({ tabParam }: { tabParam: string | null }) {
   const a = useAdmin();
   const { t, locale } = useT();
   const desktop = useIsDesktop();
   const { orgs, error, loading, reload } = usePlatformOrgs();
-  const [view, setView] = useState<ViewTab>(() => tabFromQuery(tabParam));
-  useEffect(() => setView(tabFromQuery(tabParam)), [tabParam]);
-  /** Penggunaan, Maklum balas and Takwim replace the masjid list. */
-  const usage = isToolTab(view);
-  const tab: PlatformTab = usage ? "pending" : view;
-  const choose = (k: ViewTab) => {
-    setView(k);
+  const [state, setState] = useState<TabState>(() => tabFromQuery(tabParam));
+  useEffect(() => setState(tabFromQuery(tabParam)), [tabParam]);
+  const top = state.tab;
+  const tab: PlatformTab = state.filter;
+  const go = (s: TabState) => {
+    setState(s);
     // Keep the tab in the URL so it can be bookmarked; the usage-digest email links ?tab=penggunaan.
-    window.history.replaceState(null, "", `?tab=${TAB_QUERY[k]}`);
+    window.history.replaceState(null, "", `?tab=${tabQuery(s)}`);
   };
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    chips.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [top]);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -122,7 +126,38 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
         <span className="rounded-full bg-adm-ink px-2.5 py-1.5 text-[12px] font-extrabold text-adm-gold-soft lg:hidden">{t("platform.owner")}</span>
       </div>
 
-      {!usage && (
+      <div
+        ref={chips}
+        role="tablist"
+        aria-label={t("platform.tabs")}
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:gap-0 lg:self-start lg:overflow-visible lg:rounded-[14px] lg:bg-[#E3ECE7] lg:p-1"
+      >
+        {TOP_TABS.map((k) => {
+          const on = top === k;
+          const badge = k === "masjid" && orgs ? sum.pending : 0;
+          return (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => go({ tab: k, filter: state.filter })}
+              className={`flex h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green lg:rounded-[11px] ${
+                on ? "bg-adm-ink text-white lg:bg-white lg:text-adm-ink lg:shadow-[0_1px_3px_rgba(18,38,30,0.12)]" : "bg-white text-adm-muted shadow-[0_1px_2px_rgba(18,38,30,0.08)] lg:bg-transparent lg:shadow-none"
+              }`}
+            >
+              {t(`platform.top.${k}`)}
+              {badge > 0 && (
+                <span className="rounded-full bg-[#FFF1D6] px-1.5 text-[12px] font-extrabold text-[#8A5300] tabular-nums" aria-label={t("platform.top.badgePending", { n: badge })}>
+                  {badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {top === "masjid" && (
         <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
           {stats.map((s) => (
             <div key={s.key} className={`flex flex-col-reverse gap-1 rounded-[14px] p-3 lg:p-4 ${s.tone === "warn" ? "bg-[#FFF4DF]" : "bg-white shadow-[0_1px_3px_rgba(18,38,30,0.08)]"}`}>
@@ -133,26 +168,25 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
         </dl>
       )}
 
+      {top === "masjid" && (
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div role="tablist" aria-label={t("platform.tabs")} className="grid grid-cols-2 gap-1 rounded-[14px] bg-[#E3ECE7] p-1 min-[480px]:grid-cols-3 min-[720px]:grid-cols-6 min-[720px]:gap-0 lg:w-[900px]">
-          {VIEW_TABS.map((k) => {
-            const on = view === k;
+        <div role="tablist" aria-label={t("platform.statusTabs")} className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#E3ECE7] p-1 lg:w-[480px] lg:gap-0">
+          {TABS.map((k) => {
+            const on = tab === k;
             return (
               <button
                 key={k}
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => choose(k)}
+                onClick={() => go({ tab: "masjid", filter: k })}
                 className={`h-11 rounded-[11px] px-1 text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green ${on ? "bg-white text-adm-ink shadow-[0_1px_3px_rgba(18,38,30,0.12)]" : "text-adm-muted"}`}
               >
-                {isToolTab(k) ? t(`platform.tab.${k}`) : t("platform.tabCount", { label: t(`platform.tab.${k}`), n: counts[k as keyof typeof counts] })}
+                {t("platform.tabCount", { label: t(`platform.tab.${k}`), n: counts[k] })}
               </button>
             );
           })}
         </div>
-        {!usage && (
-        <>
         <input
           type="search"
           value={query}
@@ -164,15 +198,16 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
         <button type="button" onClick={reload} disabled={loading} className="hidden h-11 rounded-xl px-3 text-[14px] font-bold text-adm-green hover:bg-adm-soft disabled:opacity-60 lg:ml-auto lg:block">
           {t("platform.refresh")}
         </button>
-        </>
-        )}
       </div>
+      )}
 
-      {view === "usage" ? (
+      {top === "ringkasan" ? (
+        <RingkasanView onOpen={go} />
+      ) : top === "usage" ? (
         <UsageView />
-      ) : view === "feedback" ? (
+      ) : top === "feedback" ? (
         <PlatformFeedback />
-      ) : view === "takwim" ? (
+      ) : top === "takwim" ? (
         <TakwimView />
       ) : (
       <>

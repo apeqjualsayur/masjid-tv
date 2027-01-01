@@ -379,7 +379,9 @@
       "suspended": "Digantung",
       "usage": "Penggunaan",
       "feedback": "Maklum balas",
-      "takwim": "Takwim"
+      "takwim": "Takwim",
+      "rejected": "Ditolak",
+      "all": "Semua"
     },
     "tabCount": "{label} ({n})",
     "tabs": "Status masjid",
@@ -413,7 +415,9 @@
     "empty": {
       "pending": "Tiada pendaftaran menunggu.",
       "active": "Tiada masjid aktif.",
-      "suspended": "Tiada masjid digantung atau ditolak."
+      "suspended": "Tiada masjid digantung.",
+      "rejected": "Tiada pendaftaran ditolak.",
+      "all": "Belum ada masjid."
     },
     "noMatch": "Tiada padanan.",
     "tip": "Tip: hubungi pendaftar jika butiran tidak jelas sebelum meluluskan. Masjid yang ditolak atau digantung melihat sebabnya apabila log masuk.",
@@ -478,6 +482,105 @@
           "required": "Pilih tarikh untuk menyimpan.",
           "invalid": "Tarikh tidak sah."
         }
+      }
+    },
+    "masjid": {
+      "view": "Paparan",
+      "views": {
+        "kad": "Kad",
+        "jadual": "Jadual"
+      },
+      "staleChip": "Lapuk ({n})",
+      "emptyStale": "Tiada masjid dengan kandungan lapuk.",
+      "loadError": "Tidak dapat memuatkan butiran tambahan: {message}",
+      "actionError": "Tidak berjaya: {message}",
+      "never": "belum pernah",
+      "waitingToday": "Menunggu sejak hari ini",
+      "waitingDays": "Menunggu {n} hari",
+      "dupTitle": "Kemungkinan pendua:",
+      "dupWhy": {
+        "name": "nama sama",
+        "phone": "telefon sama"
+      },
+      "zoneMismatch": "Zon {zone} ialah zon {zoneState}, tetapi negeri yang dipilih ialah {state}. Semak sebelum meluluskan.",
+      "stale": "Kandungan lapuk",
+      "contactWa": "Hubungi (WhatsApp)",
+      "contactEmail": "Hubungi (emel)",
+      "contactSubject": "Masjid View: {name}",
+      "contactText": "Assalamualaikum, kami dari Masjid View. Kami perasan paparan TV {name} belum dikemas kini sejak beberapa lama. Perlukan bantuan untuk menambah pengumuman atau slaid baharu? Kami sedia membantu.",
+      "csv": "Muat turun CSV ({n})",
+      "csvEmails": "Sertakan emel admin",
+      "col": {
+        "name": "Nama",
+        "kind": "Jenis",
+        "state": "Negeri / Daerah",
+        "zone": "Zon",
+        "status": "Status",
+        "created": "Daftar",
+        "admins": "Admin",
+        "screens": "TV",
+        "slides": "Slaid aktif",
+        "updated": "Kemas kini",
+        "theme": "Tema",
+        "tags": "Tag"
+      },
+      "d": {
+        "kind": "Jenis",
+        "area": "Kawasan",
+        "admins": "Admin ({n})",
+        "noAdmins": "Tiada admin.",
+        "lastSignIn": "Log masuk terakhir: {when}",
+        "screens": "TV ({n})",
+        "noScreens": "Belum ada TV dipasangkan.",
+        "lastSeen": "dilihat {when}",
+        "audit": "Aktiviti terkini",
+        "noAudit": "Belum ada aktiviti direkod.",
+        "system": "sistem",
+        "actions": "Tindakan"
+      },
+      "screen": {
+        "online": "Dalam talian",
+        "quiet": "Senyap",
+        "offline": "Luar talian",
+        "never": "Belum pernah"
+      },
+      "viewAs": "Lihat sebagai masjid ini",
+      "viewAsLater": "Akan datang: lihat panel masjid ini tanpa mengubah apa-apa.",
+      "bump": "Segar semula kandungan",
+      "bumpConfirm": "Semua TV {name} akan memuat semula kandungan penuh pada penyegerakan seterusnya. Teruskan?",
+      "bumpDone": "Kandungan disegarkan ({n} masjid).",
+      "reload": "Muat semula semua TV",
+      "reloadConfirm": "Hantar arahan muat semula kepada {n} TV {name}? Arahan tamat selepas 10 minit.",
+      "reloadDone": "Arahan dihantar kepada {n} TV.",
+      "reloadHint": "TV mula mengikut arahan ini selepas kemas kini TV yang akan datang.",
+      "delete": "Padam masjid",
+      "deleteLater": "Akan datang, dengan langkah pengesahan.",
+      "note": "Nota pemilik",
+      "noteLabel": "Nota (hanya anda nampak)",
+      "tagsLabel": "Tag (pisahkan dengan koma)",
+      "noteHint": "Sehingga 8 tag, contoh: perintis, kampung.",
+      "noteSave": "Simpan nota",
+      "noteSaved": "Nota disimpan.",
+      "transfer": "Tukar akaun",
+      "transferEmail": "Emel akaun baharu",
+      "transferMode": "Cara",
+      "transferAdd": "Tambah sebagai admin",
+      "transferReplace": "Ganti {email}",
+      "transferHint": "Akaun itu mesti sudah log masuk ke Masjid View sekurang-kurangnya sekali dan belum ada masjid.",
+      "transferNext": "Seterusnya",
+      "transferConfirm": "Sahkan",
+      "transferSureAdd": "{email} akan menjadi admin {name}. Tekan Sahkan.",
+      "transferSureReplace": "{email} akan menggantikan {old} sebagai admin {name}. {old} tidak lagi boleh mengurus masjid ini. Tekan Sahkan.",
+      "transferDone": "Akaun dikemas kini: {email}.",
+      "transferErr": {
+        "email": "Masukkan emel yang sah.",
+        "not_allowed": "Hanya pemilik platform boleh berbuat begini.",
+        "org_not_found": "Masjid tidak dijumpai.",
+        "user_not_found": "Tiada akaun dengan emel ini. Minta mereka log masuk sekali dahulu.",
+        "user_has_org": "Akaun ini sudah mengurus masjid lain.",
+        "member_not_found": "Admin yang hendak diganti tidak dijumpai.",
+        "org_full": "Masjid ini sudah ada 2 admin. Pilih seorang untuk diganti.",
+        "other": "Tidak berjaya: {message}"
       }
     }
   },

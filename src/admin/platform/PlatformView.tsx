@@ -8,11 +8,17 @@ import { notify } from "../notify";
 import { useAdmin } from "../session";
 import { Dialog } from "../shell/Dialog";
 import { OrgAvatar } from "../shell/OrgAvatar";
+import { useToasts } from "../shell/Toast";
 import { useIsDesktop } from "../shell/useIsDesktop";
 import { UsageView } from "../usage/UsageView";
 import { PlatformFeedback } from "../feedback/PlatformFeedback";
 import { RingkasanView } from "./ringkasan/RingkasanView";
 import { TakwimView } from "./TakwimView";
+import { ContactButton, PendingContext, StalePill } from "./masjid/Extras";
+import { JadualView } from "./masjid/JadualView";
+import { MasjidDrawer } from "./masjid/MasjidDrawer";
+import { filterOwnerOrgs, loadView, saveView, type MasjidView, type OwnerOrg } from "./masjid/model";
+import { usePlatformData } from "./usePlatformData";
 import { REASON_MAX, TABS, TOP_TABS, actionsFor, countByTab, filterOrgs, formatBytes, needsReason, reasonError, tabFromQuery, tabQuery, totals, type PlatformOrg, type PlatformTab, type ReviewAction, type TabState } from "./logic";
 
 const card = "rounded-[18px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)]";
@@ -50,7 +56,26 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
   const a = useAdmin();
   const { t, locale } = useT();
   const desktop = useIsDesktop();
-  const { orgs, error, loading, reload } = usePlatformOrgs();
+  const { orgs, error, loading, reload: reloadList } = usePlatformOrgs();
+  // Owner-only extras per masjid (admins, stale, duplicates, note, tags), migration 0017.
+  const owner = usePlatformData<OwnerOrg[]>("platform_orgs");
+  const reloadOwner = owner.reload;
+  const reload = useCallback(async () => {
+    await Promise.all([reloadList(), reloadOwner()]);
+  }, [reloadList, reloadOwner]);
+  const ownerById = useMemo(() => new Map((owner.data ?? []).map((o) => [o.id, o])), [owner.data]);
+  const baseById = useMemo(() => new Map((orgs ?? []).map((o) => [o.id, o])), [orgs]);
+  const now = useMemo(() => owner.updatedAt ?? Date.now(), [owner.updatedAt]);
+  const { toast, node: toasts } = useToasts();
+  const [view, setView] = useState<MasjidView>("kad");
+  useEffect(() => setView(loadView(typeof window === "undefined" ? undefined : window.localStorage)), []);
+  const pickView = (v: MasjidView) => {
+    setView(v);
+    saveView(window.localStorage, v);
+  };
+  const [staleOnly, setStaleOnly] = useState(false);
+  const [drawerId, setDrawerId] = useState<string | null>(null);
+  const drawerOrg = drawerId ? ownerById.get(drawerId) : undefined;
   const [state, setState] = useState<TabState>(() => tabFromQuery(tabParam));
   useEffect(() => setState(tabFromQuery(tabParam)), [tabParam]);
   const top = state.tab;
@@ -69,7 +94,12 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [asking, setAsking] = useState<{ org: PlatformOrg; action: ReviewAction } | null>(null);
 
-  const list = useMemo(() => filterOrgs(orgs ?? [], tab, query), [orgs, tab, query]);
+  const list = useMemo(
+    () => filterOrgs(orgs ?? [], tab, query).filter((o) => !staleOnly || ownerById.get(o.id)?.stale),
+    [orgs, tab, query, staleOnly, ownerById],
+  );
+  const table = useMemo(() => filterOwnerOrgs(owner.data ?? [], tab, staleOnly, query), [owner.data, tab, staleOnly, query]);
+  const staleCount = useMemo(() => (owner.data ?? []).filter((o) => o.stale).length, [owner.data]);
   const sum = useMemo(() => totals(orgs ?? []), [orgs]);
   const counts = useMemo(() => countByTab(orgs ?? []), [orgs]);
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
@@ -90,6 +120,33 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
     return true;
   };
   const start = (org: PlatformOrg, action: ReviewAction) => (needsReason(action) ? setAsking({ org, action }) : review(org, action));
+  const fromDrawer = (org: PlatformOrg, action: ReviewAction) => {
+    if (needsReason(action)) setDrawerId(null); // the reason dialog replaces the drawer
+    start(org, action);
+  };
+  const extras = (id: string) => {
+    const x = ownerById.get(id);
+    if (!x) return null;
+    return (
+      <div className="flex flex-col items-start gap-2">
+        {x.stale && (
+          <div className="flex flex-wrap items-center gap-2">
+            <StalePill o={x} />
+            <ContactButton o={x} compact />
+          </div>
+        )}
+        <PendingContext o={x} now={now} onOpenOrg={setDrawerId} />
+      </div>
+    );
+  };
+  const nameButton = (o: PlatformOrg, cls: string) =>
+    ownerById.has(o.id) ? (
+      <button type="button" onClick={() => setDrawerId(o.id)} className={`${cls} text-left underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-adm-green`}>
+        {o.full_name}
+      </button>
+    ) : (
+      <span className={cls}>{o.full_name}</span>
+    );
 
   const actionButtons = (o: PlatformOrg, compact = false) =>
     actionsFor(o.status).map((act) => {
@@ -170,7 +227,7 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
 
       {top === "masjid" && (
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div role="tablist" aria-label={t("platform.statusTabs")} className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#E3ECE7] p-1 lg:w-[480px] lg:gap-0">
+        <div role="tablist" aria-label={t("platform.statusTabs")} className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-none lg:rounded-[14px] lg:bg-[#E3ECE7] lg:p-1">
           {TABS.map((k) => {
             const on = tab === k;
             return (
@@ -180,12 +237,35 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
                 role="tab"
                 aria-selected={on}
                 onClick={() => go({ tab: "masjid", filter: k })}
-                className={`h-11 rounded-[11px] px-1 text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green ${on ? "bg-white text-adm-ink shadow-[0_1px_3px_rgba(18,38,30,0.12)]" : "text-adm-muted"}`}
+                className={`h-11 flex-none whitespace-nowrap rounded-[11px] px-3 text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green ${on ? "bg-white text-adm-ink shadow-[0_1px_3px_rgba(18,38,30,0.12)]" : "bg-[#E3ECE7] text-adm-muted lg:bg-transparent"}`}
               >
                 {t("platform.tabCount", { label: t(`platform.tab.${k}`), n: counts[k] })}
               </button>
             );
           })}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={staleOnly}
+            onClick={() => setStaleOnly((v) => !v)}
+            className={`h-11 whitespace-nowrap rounded-full px-4 text-[14px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green ${staleOnly ? "bg-[#8A5300] text-white" : "bg-[#FFF1D6] text-[#8A5300]"}`}
+          >
+            {t("platform.masjid.staleChip", { n: staleCount })}
+          </button>
+          <div role="group" aria-label={t("platform.masjid.view")} className="flex rounded-[14px] bg-[#E3ECE7] p-1">
+            {(["kad", "jadual"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => pickView(v)}
+                className={`h-9 rounded-[11px] px-3 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green ${view === v ? "bg-white text-adm-ink shadow-[0_1px_3px_rgba(18,38,30,0.12)]" : "text-adm-muted"}`}
+              >
+                {t(`platform.masjid.views.${v}`)}
+              </button>
+            ))}
+          </div>
         </div>
         <input
           type="search"
@@ -222,10 +302,24 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
         </p>
       )}
 
-      {!orgs && !error ? (
+      {owner.error && !owner.error.missing && (
+        <p role="alert" className="rounded-xl bg-[#FDECE8] px-3.5 py-3 text-[14px] text-adm-danger">
+          {t("platform.masjid.loadError", { message: owner.error.message })}
+        </p>
+      )}
+
+      {view === "jadual" ? (
+        !owner.data ? (
+          <p className={`${card} p-5 text-[14px] text-adm-muted`}>{owner.error?.missing ? t("platform.ring.needsMigration") : t("app.loading")}</p>
+        ) : table.length === 0 ? (
+          <p className={`${card} p-5 text-[14px] text-adm-muted`}>{query.trim() ? t("platform.noMatch") : staleOnly ? t("platform.masjid.emptyStale") : t(`platform.empty.${tab}`)}</p>
+        ) : (
+          <JadualView list={table} now={now} onOpen={setDrawerId} />
+        )
+      ) : !orgs && !error ? (
         <p className={`${card} p-5 text-[14px] text-adm-muted`}>{t("app.loading")}</p>
       ) : orgs && list.length === 0 ? (
-        <p className={`${card} p-5 text-[14px] text-adm-muted`}>{query.trim() ? t("platform.noMatch") : t(`platform.empty.${tab}`)}</p>
+        <p className={`${card} p-5 text-[14px] text-adm-muted`}>{query.trim() ? t("platform.noMatch") : staleOnly ? t("platform.masjid.emptyStale") : t(`platform.empty.${tab}`)}</p>
       ) : desktop ? (
         <div className={`${card} overflow-x-auto`}>
           <table className="w-full min-w-[960px] border-collapse text-left text-[14px]">
@@ -243,7 +337,7 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
                     <div className="flex items-center gap-3">
                       <OrgAvatar org={{ shortName: o.short_name, logoPath: o.logo_path, accentColor: o.accent_color }} size={36} />
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="font-bold">{o.full_name}</span>
+                        {nameButton(o, "font-bold")}
                         <span className="flex items-center gap-2 text-[12px] text-adm-muted">
                           {t(`register.${o.kind}`)}
                           {o.status !== tab && <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${badge[o.status]}`}>{t(`pending.badge.${o.status}`)}</span>}
@@ -251,6 +345,7 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
                         {o.status_reason && o.status !== "active" && (
                           <span className="text-[12px] text-adm-muted">{t("pending.reason", { reason: o.status_reason })}</span>
                         )}
+                        {extras(o.id)}
                       </div>
                     </div>
                   </td>
@@ -284,13 +379,14 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
               <div className="flex items-center gap-3">
                 <OrgAvatar org={{ shortName: o.short_name, logoPath: o.logo_path, accentColor: o.accent_color }} size={48} />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-[16px] font-extrabold break-words">{o.full_name}</span>
+                  {nameButton(o, "text-[16px] font-extrabold break-words")}
                   <span className="text-[13px] text-adm-muted">
                     {o.district}, {o.state} · {o.zone}
                   </span>
                 </div>
                 {o.status !== tab && <span className={`flex-none rounded-full px-2.5 py-1 text-[12px] font-extrabold ${badge[o.status]}`}>{t(`pending.badge.${o.status}`)}</span>}
               </div>
+              {extras(o.id)}
               <dl className="grid grid-cols-[100px_minmax(0,1fr)] gap-y-1.5 text-[13px]">
                 <dt className="text-adm-muted">{t("platform.registeredBy")}</dt>
                 <dd className="font-semibold break-all">{o.registrant_email ?? t("platform.unknown")}</dd>
@@ -337,6 +433,20 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
       </>
       )}
 
+      {drawerOrg && (
+        <MasjidDrawer
+          key={drawerOrg.id}
+          org={drawerOrg}
+          base={baseById.get(drawerOrg.id)}
+          now={now}
+          onClose={() => setDrawerId(null)}
+          onChanged={reload}
+          onAction={fromDrawer}
+          onOpenOrg={setDrawerId}
+          toast={toast}
+        />
+      )}
+      {toasts}
       {asking && <ReasonDialog key={`${asking.org.id}-${asking.action}`} org={asking.org} action={asking.action} onClose={() => setAsking(null)} onSubmit={(r) => review(asking.org, asking.action, r)} />}
     </div>
   );

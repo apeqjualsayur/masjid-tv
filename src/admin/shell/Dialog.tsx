@@ -5,7 +5,8 @@ import { useT } from "../i18n";
 import { ICON, Icon } from "./icons";
 import { useIsDesktop } from "./useIsDesktop";
 
-export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/** `side`: on computer a full-height panel on the right (a drawer) instead of a centred modal. */
+export function Dialog({ open, onClose, title, children, side = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: boolean }) {
   const { t } = useT();
   const desktop = useIsDesktop();
   const panel = useRef<HTMLDivElement>(null);
@@ -28,7 +29,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
+    <div className={`fixed inset-0 z-50 flex items-end justify-center ${side ? "lg:items-stretch lg:justify-end" : "lg:items-center"}`}>
       <div className="absolute inset-0 bg-[rgba(18,38,30,0.45)]" onClick={onClose} aria-hidden="true" />
       <div
         ref={panel}
@@ -36,7 +37,9 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative max-h-[85vh] w-full max-w-[640px] overflow-y-auto rounded-t-[22px] bg-adm-card px-5 pt-3 pb-8 outline-none lg:max-w-[440px] lg:rounded-[20px] lg:p-6"
+        className={`relative max-h-[85vh] w-full max-w-[640px] overflow-y-auto rounded-t-[22px] bg-adm-card px-5 pt-3 pb-8 outline-none ${
+          side ? "lg:max-h-none lg:max-w-[520px] lg:rounded-none lg:rounded-l-[20px] lg:p-6" : "lg:max-w-[440px] lg:rounded-[20px] lg:p-6"
+        }`}
       >
         {!desktop && <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-adm-line" />}
         <div className="mb-3 flex items-center justify-between gap-3">

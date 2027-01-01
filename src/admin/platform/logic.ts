@@ -24,8 +24,9 @@ export interface PlatformOrg {
   storage_bytes: number;
 }
 
-export type PlatformTab = "pending" | "active" | "suspended";
-export const TABS: PlatformTab[] = ["pending", "active", "suspended"];
+/** Status filter of the Masjid tab (PRD §4: Menunggu · Aktif · Digantung · Ditolak · Semua). */
+export type PlatformTab = "pending" | "active" | "suspended" | "rejected" | "all";
+export const TABS: PlatformTab[] = ["pending", "active", "suspended", "rejected", "all"];
 
 /**
  * Top-level tabs of /admin/platform (owner panel, _specs/95-PRD-owner-panel.md §2). Ringkasan is the
@@ -60,13 +61,16 @@ export function tabFromQuery(value: string | null | undefined): TabState {
   if (v === "masjid" || v === "pending" || v === "menunggu") return masjid("pending");
   if (v === "active" || v === "aktif") return masjid("active");
   if (v === "suspended" || v === "digantung") return masjid("suspended");
+  if (v === "rejected" || v === "ditolak") return masjid("rejected");
+  if (v === "all" || v === "semua") return masjid("all");
   return { tab: "ringkasan", filter: "pending" };
 }
 
-/** Rejected registrations sit with the suspended ones: both can be reactivated. */
-export function tabOf(status: OrgStatus): PlatformTab {
-  return status === "pending" ? "pending" : status === "active" ? "active" : "suspended";
+/** The status filter an org belongs to (besides Semua). */
+export function tabOf(status: OrgStatus): Exclude<PlatformTab, "all"> {
+  return status;
 }
+const inTab = (status: OrgStatus, tab: PlatformTab) => tab === "all" || tabOf(status) === tab;
 
 export type ReviewAction = "approve" | "reject" | "suspend" | "reactivate";
 
@@ -113,8 +117,11 @@ export function totals(orgs: PlatformOrg[]): PlatformTotals {
 }
 
 export function countByTab(orgs: PlatformOrg[]): Record<PlatformTab, number> {
-  const c: Record<PlatformTab, number> = { pending: 0, active: 0, suspended: 0 };
-  for (const o of orgs) c[tabOf(o.status)]++;
+  const c: Record<PlatformTab, number> = { pending: 0, active: 0, suspended: 0, rejected: 0, all: 0 };
+  for (const o of orgs) {
+    c[tabOf(o.status)]++;
+    c.all++;
+  }
   return c;
 }
 
@@ -124,7 +131,7 @@ const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 export function filterOrgs(orgs: PlatformOrg[], tab: PlatformTab, query: string): PlatformOrg[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   const list = orgs.filter((o) => {
-    if (tabOf(o.status) !== tab) return false;
+    if (!inTab(o.status, tab)) return false;
     if (words.length === 0) return true;
     const hay = fold([o.full_name, o.short_name, o.district, o.state, o.zone, o.registrant_email ?? "", o.contact_phone ?? ""].join(" "));
     return words.every((w) => hay.includes(w));

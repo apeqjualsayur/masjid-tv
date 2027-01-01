@@ -33,8 +33,8 @@ export const TABS: PlatformTab[] = ["pending", "active", "suspended", "rejected"
  * default; Masjid holds the three org lists. Skrin, Pertumbuhan, Sokongan, Kawalan and Log are added
  * by later steps (P3–P8); Maklum balas and Takwim stay until they move into Sokongan / Kawalan.
  */
-export type TopTab = "ringkasan" | "masjid" | "usage" | "feedback" | "takwim";
-export const TOP_TABS: TopTab[] = ["ringkasan", "masjid", "usage", "feedback", "takwim"];
+export type TopTab = "ringkasan" | "masjid" | "skrin" | "usage" | "feedback" | "takwim";
+export const TOP_TABS: TopTab[] = ["ringkasan", "masjid", "skrin", "usage", "feedback", "takwim"];
 
 export interface TabState {
   tab: TopTab;
@@ -45,7 +45,7 @@ export interface TabState {
 /** ?tab= value per tab. The Masjid tab writes its filter (pending | active | suspended), as before. */
 export function tabQuery(s: TabState): string {
   if (s.tab === "masjid") return s.filter;
-  return { ringkasan: "ringkasan", usage: "penggunaan", feedback: "maklum-balas", takwim: "takwim" }[s.tab];
+  return { ringkasan: "ringkasan", skrin: "skrin", usage: "penggunaan", feedback: "maklum-balas", takwim: "takwim" }[s.tab];
 }
 
 /**
@@ -55,6 +55,7 @@ export function tabQuery(s: TabState): string {
 export function tabFromQuery(value: string | null | undefined): TabState {
   const v = (value ?? "").trim().toLowerCase();
   const masjid = (filter: PlatformTab): TabState => ({ tab: "masjid", filter });
+  if (v === "skrin" || v === "screens") return { tab: "skrin", filter: "pending" };
   if (v === "penggunaan" || v === "usage") return { tab: "usage", filter: "pending" };
   if (v === "maklum-balas" || v === "feedback") return { tab: "feedback", filter: "pending" };
   if (v === "takwim" || v === "calendar") return { tab: "takwim", filter: "pending" };

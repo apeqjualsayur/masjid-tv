@@ -9,4 +9,5 @@ export * from "./prayer-lookup";
 export * from "./zones";
 export * from "./slides";
 export * from "./bundle";
+export * from "./tv-command";
 export * from "./night-sync";

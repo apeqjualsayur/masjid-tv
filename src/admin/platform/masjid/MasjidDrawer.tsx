@@ -10,18 +10,9 @@ import { fieldLabel, h2, hint, input, pill, primaryBtn } from "../../usage/ui";
 import { actionsFor, type PlatformOrg, type ReviewAction } from "../logic";
 import { usePlatformData } from "../usePlatformData";
 import { ContactButton, PendingContext, StalePill } from "./Extras";
+import type { FleetScreen as ScreenRow } from "../skrin/model";
 import { NOTE_MAX, looksLikeEmail, parseTags, transferError, type OwnerOrg } from "./model";
 
-interface ScreenRow {
-  id: string;
-  org_id: string;
-  name: string;
-  theme: string;
-  status: "online" | "quiet" | "offline" | "never";
-  last_seen_at: string | null;
-  revoked_at: string | null;
-  app_version: string | null;
-}
 interface AuditRow {
   id: number;
   at: string;
@@ -215,7 +206,6 @@ export function MasjidDrawer({
               <>
                 <button type="button" disabled={org.status !== "active"} onClick={() => setConfirm("bump")} className={secondaryBtn}>{t("platform.masjid.bump")}</button>
                 <button type="button" disabled={mine.length === 0} onClick={() => setConfirm("reload")} className={secondaryBtn}>{t("platform.masjid.reload")}</button>
-                <p className={hint}>{t("platform.masjid.reloadHint")}</p>
               </>
             )}
 

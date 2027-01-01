@@ -35,6 +35,7 @@ export const ROUTES = {
   picker: "/admin/baru/",
   template: "/admin/templat/",
   poster: "/admin/poster/",
+  video: "/admin/video/",
   petugas: "/admin/petugas/",
   screens: "/admin/skrin/",
   settings: "/admin/tetapan/",

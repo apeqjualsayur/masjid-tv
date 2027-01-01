@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { accountsToDelete, chunks, parseBody, pathsToRemove, prepareError } from "./plan";
+import { accountsToDelete, bucketOf, chunks, knownIn, parseBody, pathsToRemove, prepareError } from "./plan";
+import { bucketOf as appBucketOf } from "../../../src/lib/media-bucket";
 
 const ORG = "3f2a9c1e-4b5d-4e6f-8a7b-9c0d1e2f3a4b";
 
@@ -34,5 +35,17 @@ describe("platform-delete-org", () => {
     expect(prepareError("org_not_found")).toEqual({ status: 404, error: "org_not_found" });
     expect(prepareError("not_allowed")).toEqual({ status: 403, error: "not_allowed" });
     expect(prepareError("boom")).toEqual({ status: 500, error: "prepare_failed" });
+  });
+});
+
+describe("buckets (videos, migration 0020)", () => {
+  const org = "11111111-2222-3333-4444-555555555555";
+  it("splits the known paths: .mp4 to video, the rest (thumbnails too) to media", () => {
+    const known = [`${org}/a.webp`, `${org}/clip.mp4`, `${org}/clip.webp`, null];
+    expect(knownIn("media", known)).toEqual([`${org}/a.webp`, `${org}/clip.webp`]);
+    expect(knownIn("video", known)).toEqual([`${org}/clip.mp4`]);
+  });
+  it("uses the same rule as the app", () => {
+    for (const p of ["x/a.mp4", "x/a.MP4", "x/a.webp", "x/logo.png"]) expect(bucketOf(p)).toBe(appBucketOf(p));
   });
 });

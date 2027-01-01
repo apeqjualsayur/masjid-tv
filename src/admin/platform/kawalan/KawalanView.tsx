@@ -12,7 +12,7 @@ import type { OwnerOrg } from "../masjid/model";
 import { usePlatformData } from "../usePlatformData";
 import {
   BODY_MAX, CONFIRM_WORD, FLAG_DESC_MAX, STATES, TITLE_MAX, changedSettings, confirmed, draftErrors, draftFromRow, draftPayload, flagErrors, newDraft,
-  hasAutoApprove, settingsErrors, sortBroadcasts, toForm, type BroadcastDraft, type BroadcastRow, type FlagRow, type OpsSettings, type SettingsForm,
+  hasAutoApprove, hasVideo, settingsErrors, sortBroadcasts, toForm, type BroadcastDraft, type BroadcastRow, type FlagRow, type OpsSettings, type SettingsForm,
 } from "./model";
 
 type Toast = (k: ToastKind, s: string) => void;
@@ -482,6 +482,16 @@ function OpsForm({ orig, toast, onSaved }: { orig: OpsSettings; toast: Toast; on
           </label>
           <p className="text-[13px] leading-[1.45] text-adm-muted">{t("platform.kawalan.f.auto_hint")}</p>
           {f.auto_approve && row("auto_approve_daily_max")}
+        </fieldset>
+      )}
+      {hasVideo(orig) && (
+        <fieldset className="flex flex-col gap-2.5 rounded-xl border border-adm-hair p-3.5">
+          <legend className="px-1 text-[13px] font-bold text-[#3A4E45]">{t("platform.kawalan.f.video_title")}</legend>
+          <label className="flex min-h-11 items-center gap-3 text-[14px] font-semibold">
+            <input type="checkbox" checked={f.video_enabled} onChange={(e) => set("video_enabled", e.target.checked)} className="h-5 w-5 accent-adm-green" />
+            {t("platform.kawalan.f.video_enabled")}
+          </label>
+          <p className="text-[13px] leading-[1.45] text-adm-muted">{t("platform.kawalan.f.video_hint")}</p>
         </fieldset>
       )}
       {row("telegram_chat_id", "text")}

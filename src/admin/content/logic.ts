@@ -8,7 +8,7 @@ export const TABS: Tab[] = ["aktif", "dijadual", "tamat"];
 
 export interface ContentRow {
   id: string;
-  type: "poster" | "template";
+  type: "poster" | "template" | "video";
   template_key: TemplateKey | null;
   fields: Record<string, unknown>;
   media_id: string | null;
@@ -21,7 +21,8 @@ export interface ContentRow {
   sort_order: number;
   screen_ids: string[] | null;
   created_at: string;
-  media?: { path: string } | null;
+  /** thumb_path: video thumbnail in bucket media (migration 0020; absent before it). */
+  media?: { path: string; thumb_path?: string | null } | null;
 }
 
 /**
@@ -44,6 +45,7 @@ export function countTabs(rows: ContentRow[], now: number): Record<Tab, number> 
 export const byOrder = (a: ContentRow, b: ContentRow) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at);
 
 export function titleOf(r: ContentRow): string {
+  if (r.type === "video") return "";
   return slideTitle(r.type === "poster" ? "poster" : r.template_key, r.fields) || "";
 }
 

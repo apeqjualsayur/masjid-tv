@@ -36,6 +36,14 @@ export function pathsToRemove(orgId: string, known: unknown[], listed: string[])
   return [...new Set(all.map((p) => p.replace(/^\/+/, "")).filter((p) => p.startsWith(prefix) && !p.includes("..")))];
 }
 
+export type Bucket = "media" | "video";
+export const BUCKETS: Bucket[] = ["media", "video"];
+/** Same rule as src/lib/media-bucket.ts: videos (.mp4) live in bucket 'video', everything else in 'media'. */
+export const bucketOf = (path: string): Bucket => (/\.mp4$/i.test(path) ? "video" : "media");
+
+/** The known paths that belong in one bucket (the list of each bucket's folder is added separately). */
+export const knownIn = (bucket: Bucket, known: unknown[]): string[] => known.filter((p): p is string => typeof p === "string" && bucketOf(p) === bucket);
+
 /**
  * Admin accounts that may be deleted: only when asked, never a platform owner, and only when the account
  * is no longer a member of any masjid (memberships counted after the masjid is gone).

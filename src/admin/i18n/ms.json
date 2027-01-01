@@ -128,7 +128,8 @@
     "senarai_ajk": "Senarai AJK",
     "jadual_kuliah": "Jadual Kuliah",
     "jadual_petugas": "Jadual Petugas",
-    "sistem": "Makluman sistem"
+    "sistem": "Makluman sistem",
+    "video": "Video"
   },
   "placeholder": {
     "soon": "Halaman ini sedang dibina.",
@@ -843,7 +844,10 @@
         "auto_title": "Kelulusan automatik",
         "auto_approve": "Luluskan pendaftaran baharu secara automatik",
         "auto_hint": "Masjid baharu terus aktif. Yang mungkin pendua, zon tidak sepadan atau melebihi had harian tetap menunggu kelulusan anda.",
-        "auto_approve_daily_max": "Had sehari (24 jam)"
+        "auto_approve_daily_max": "Had sehari (24 jam)",
+        "video_title": "Video",
+        "video_enabled": "Benarkan masjid memuat naik video",
+        "video_hint": "Setiap masjid boleh ada 3 video (60 MB). Matikan jika penggunaan storan atau trafik naik terlalu tinggi; slaid video berhenti dipaparkan."
       }
     },
     "sokongan": {
@@ -1286,14 +1290,17 @@
     "screenOption": "{name} · {layout}",
     "noSlidesWarning": "Skrin ini tidak memaparkan pengumuman.",
     "noSlidesHint": "Susun atur Penuh hanya memaparkan waktu solat. Pilih skrin lain, atau tukar susun aturnya di halaman Skrin.",
-    "recurringNote": "Kuliah berulang: hari dan tarikh tamat paparan ikut butiran berulang di atas."
+    "recurringNote": "Kuliah berulang: hari dan tarikh tamat paparan ikut butiran berulang di atas.",
+    "durationVideo": "ikut panjang video"
   },
   "picker": {
     "title": "Kandungan baru",
     "close": "Tutup",
     "poster": "Muat naik poster",
     "posterHint": "Saiz disyorkan ditunjukkan ikut skrin anda",
-    "orTemplate": "Atau pilih templat"
+    "orTemplate": "Atau pilih templat",
+    "video": "Muat naik video",
+    "videoHint": "MP4 hingga 60 saat, tanpa bunyi"
   },
   "editor": {
     "back": "Kembali",
@@ -2224,5 +2231,57 @@
     "bar": "Mod lihat sahaja — {name}",
     "exit": "Keluar",
     "tooltip": "Mod lihat sahaja"
+  },
+  "video": {
+    "title": "Muat naik video",
+    "editTitle": "Sunting video",
+    "back": "Kembali ke Kandungan",
+    "backToVideo": "Kembali ke video",
+    "notFound": "Video ini tidak dijumpai.",
+    "loadError": "Tidak dapat dimuatkan: {message}",
+    "current": "Video semasa",
+    "off": "Video belum dibuka untuk masjid anda. Gunakan poster buat masa ini.",
+    "rulesTitle": "Syarat video",
+    "rule1": "Fail MP4 (H.264), paling panjang 60 saat, paling besar 25 MB.",
+    "rule2": "Dimainkan tanpa bunyi di TV.",
+    "rule3": "Video iPhone: hantar melalui WhatsApp dahulu, atau eksport sebagai H.264 (Tetapan → Kamera → Format → Paling Serasi).",
+    "usage": "Video masjid ini: {n} / {max} · {used} / {limit}",
+    "pick": "Pilih video",
+    "change": "Tukar video",
+    "checking": "Menyemak video…",
+    "pickHint": "MP4 · hingga 60 saat · hingga 25 MB",
+    "meta": "{len} · {w}×{h} · {size}",
+    "muted": "Tanpa bunyi di TV. Slaid ini dipaparkan selama {n} saat (panjang video).",
+    "next": "Seterusnya",
+    "saveDraft": "Simpan draf",
+    "publish": "Terbitkan",
+    "saving": "Menyimpan…",
+    "done": "Video diterbitkan.",
+    "doneDraft": "Video disimpan sebagai draf.",
+    "updated": "Video dikemas kini.",
+    "toContent": "Ke Kandungan",
+    "oldKept": "Video lama tidak dapat dipadam. Ia tidak dipaparkan lagi.",
+    "saveError": "Tidak dapat disimpan: {message}",
+    "err": {
+      "type": "Hanya fail video MP4 diterima.",
+      "mov": "Fail .MOV (iPhone) tidak diterima. Hantar melalui WhatsApp dahulu, atau eksport sebagai MP4 (H.264).",
+      "empty": "Fail ini kosong.",
+      "tooBig": "Video melebihi 25 MB. Pendekkan atau kecilkan dahulu (contohnya hantar melalui WhatsApp).",
+      "hevc": "Video ini dalam format HEVC (biasa pada iPhone) yang tidak dapat dimainkan oleh kebanyakan kotak TV. Hantar melalui WhatsApp dahulu, atau eksport sebagai H.264.",
+      "codec": "Format video ini tidak disokong. Gunakan MP4 (H.264).",
+      "decode": "Video ini tidak dapat dibaca. Cuba eksport semula sebagai MP4 (H.264).",
+      "tooShort": "Video terlalu pendek (sekurang-kurangnya 2 saat).",
+      "tooLong": "Video melebihi 60 saat. Potong dahulu.",
+      "tooLarge": "Video lebih besar daripada 1080p (contohnya 4K). Eksport semula pada 1080p atau kurang.",
+      "disabled": "Video belum dibuka untuk masjid anda.",
+      "platformFull": "Ruang video sistem penuh buat masa ini. Cuba lagi nanti.",
+      "quotaCount": "Masjid anda sudah ada 3 video. Padam satu dahulu di Kandungan.",
+      "quotaBytes": "Video masjid anda akan melebihi 60 MB. Padam satu dahulu, atau pilih video yang lebih kecil.",
+      "video_disabled": "Video telah ditutup buat sementara. Cuba lagi nanti.",
+      "video_quota": "Had video masjid anda sudah penuh. Padam satu video dahulu.",
+      "video_missing": "Muat naik tidak lengkap. Cuba lagi.",
+      "video_media_kind": "Fail ini bukan video yang sah. Cuba lagi.",
+      "rls": "Tidak dibenarkan: had video penuh atau video ditutup. Cuba lagi nanti."
+    }
   }
 }

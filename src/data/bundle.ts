@@ -260,9 +260,13 @@ function withImageUrls(fields: Record<string, unknown>, supabaseUrl: string): Re
   return out;
 }
 
+/** A video slide, or any slide whose file is a video (bucket 'video', migration 0020). */
+const isVideo = (x: Bundle["slides"][number]) => x.type === "video" || Boolean(x.media && /\.mp4$/i.test(x.media.path));
+
 /** Bundle slides → playlist items, through the same validation as Phase 1 slides. */
 export function bundleSlides(b: Bundle, supabaseUrl: string): { items: PlaylistItem<SlideView>[]; warnings: string[] } {
-  const raw: RawSlide[] = b.slides.map((x) => ({
+  // Video slides (migration 0020) are played from _specs/98 V2 on; until then they are left out quietly.
+  const raw: RawSlide[] = b.slides.filter((x) => !isVideo(x)).map((x) => ({
     id: x.id,
     type: x.type as RawSlide["type"],
     template_key: (x.templateKey ?? undefined) as RawSlide["template_key"],
@@ -285,6 +289,7 @@ export function referencedMedia(b: Bundle, supabaseUrl: string): string[] {
   const urls = new Set<string>();
   if (b.org.logoPath) urls.add(mediaUrl(supabaseUrl, b.org.logoPath));
   for (const x of b.slides) {
+    if (isVideo(x)) continue; // not played yet (_specs/98 V2): never download the video
     if (x.media) urls.add(mediaUrl(supabaseUrl, x.media.path));
     for (const k of IMAGE_FIELD_KEYS) if (isPath(x.fields[k])) urls.add(mediaUrl(supabaseUrl, x.fields[k] as string));
   }

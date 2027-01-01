@@ -559,7 +559,6 @@
       "reloadConfirm": "Hantar arahan muat semula kepada {n} TV {name}? Arahan tamat selepas 10 minit.",
       "reloadDone": "Arahan dihantar kepada {n} TV.",
       "delete": "Padam masjid",
-      "deleteLater": "Akan datang, dengan langkah pengesahan.",
       "note": "Nota pemilik",
       "noteLabel": "Nota (hanya anda nampak)",
       "tagsLabel": "Tag (pisahkan dengan koma)",
@@ -587,7 +586,35 @@
         "org_full": "Masjid ini sudah ada 2 admin. Pilih seorang untuk diganti.",
         "other": "Tidak berjaya: {message}"
       },
-      "viewAsHint": "Buka panel masjid ini dalam mod lihat sahaja. Tiada apa yang boleh diubah, dan setiap lawatan direkodkan dalam Log."
+      "viewAsHint": "Buka panel masjid ini dalam mod lihat sahaja. Tiada apa yang boleh diubah, dan setiap lawatan direkodkan dalam Log.",
+      "deleteHint": "Untuk permintaan padam data (PDPA). Tidak boleh dibatalkan.",
+      "del": {
+        "title": "Padam {name}?",
+        "intro": "Ini memadam {name} sepenuhnya daripada Masjid View:",
+        "what1": "Masjid dan tetapannya",
+        "what2": "Semua skrin TV (TV akan kembali ke skrin pemasangan)",
+        "what3": "Semua slaid, poster dan fail gambar",
+        "what4": "Keahlian pentadbir, jemputan dan senarai petugas",
+        "kept": "Log audit menyimpan nama pendek, zon dan bilangan sahaja. Salinan sandaran luput sendiri dalam 90 hari.",
+        "accounts": "Padam juga akaun admin",
+        "accountsHint": "{n} akaun. Hanya akaun yang tidak lagi mengurus masjid lain dipadam.",
+        "type": "Taip \"{name}\" untuk mengesahkan",
+        "confirm": "Padam masjid",
+        "deleting": "Memadam…",
+        "done": "{name} telah dipadam.",
+        "accountsFailed": "{n} akaun admin tidak dapat dipadam. Cuba padam di Supabase → Authentication.",
+        "ticketFailed": "Masjid dipadam, tetapi tiket tidak dapat ditutup: {message}",
+        "err": {
+          "confirm_mismatch": "Nama yang ditaip tidak sama dengan nama pendek masjid.",
+          "org_not_found": "Masjid ini sudah tiada.",
+          "not_allowed": "Hanya pemilik platform boleh memadam masjid.",
+          "not_signed_in": "Sesi anda telah tamat. Log masuk semula.",
+          "prepare_failed": "Tidak dapat bermula (langkah: {step}). Tiada apa yang dipadam.",
+          "storage_failed": "Fail gambar tidak dapat dipadam (langkah: {step}). Pangkalan data belum diubah; cuba lagi.",
+          "finish_failed": "Fail telah dipadam tetapi rekod masjid tidak (langkah: {step}). Cuba lagi.",
+          "generic": "Tidak berjaya (langkah: {step}). Cuba lagi, atau semak fungsi platform-delete-org telah dipasang."
+        }
+      }
     },
     "skrin": {
       "summary": "{online} dalam talian · {offline} luar talian · {old} app lama",
@@ -817,7 +844,7 @@
       "deleteTitle": "Senarai semak padam masjid",
       "delete1": "Pastikan pengirim ialah pentadbir masjid ini.",
       "delete2": "Buka masjid, kemudian Padam masjid (ditulis nama pendek untuk mengesahkan).",
-      "delete3": "Tandakan Selesai dengan balasan bahawa data telah dipadam.",
+      "delete3": "Selepas dipadam, tiket ditutup secara automatik dengan balasan bahawa data telah dipadam.",
       "isAdmin": "Pentadbir",
       "notAdmin": "Bukan pentadbir",
       "deletedReply": "Data masjid anda telah dipadam pada {date}.",

@@ -22,6 +22,7 @@ import { TakwimView } from "./TakwimView";
 import { ContactButton, PendingContext, StalePill } from "./masjid/Extras";
 import { JadualView } from "./masjid/JadualView";
 import { MasjidDrawer } from "./masjid/MasjidDrawer";
+import { DeleteOrgDialog } from "./masjid/DeleteOrgDialog";
 import { filterOwnerOrgs, loadView, saveView, type MasjidView, type OwnerOrg } from "./masjid/model";
 import { usePlatformData } from "./usePlatformData";
 import { REASON_MAX, TABS, TOP_TABS, actionsFor, countByTab, filterOrgs, formatBytes, needsReason, reasonError, tabFromQuery, tabQuery, totals, type PlatformOrg, type PlatformTab, type ReviewAction, type TabState } from "./logic";
@@ -80,6 +81,7 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
   };
   const [staleOnly, setStaleOnly] = useState(false);
   const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<OwnerOrg | null>(null);
   const drawerOrg = drawerId ? ownerById.get(drawerId) : undefined;
   const [state, setState] = useState<TabState>(() => tabFromQuery(tabParam));
   useEffect(() => setState(tabFromQuery(tabParam)), [tabParam]);
@@ -463,6 +465,22 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
           onChanged={reload}
           onAction={fromDrawer}
           onOpenOrg={setDrawerId}
+          onDelete={(o) => {
+            setDrawerId(null);
+            setDeleting(o);
+          }}
+          toast={toast}
+        />
+      )}
+      {deleting && (
+        <DeleteOrgDialog
+          key={deleting.id}
+          org={deleting}
+          onClose={() => setDeleting(null)}
+          onDone={async () => {
+            setDeleting(null);
+            await reload();
+          }}
           toast={toast}
         />
       )}

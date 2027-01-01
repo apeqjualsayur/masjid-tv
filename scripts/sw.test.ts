@@ -289,4 +289,44 @@ describe("bundle media (Supabase public bucket)", () => {
     await sw.fire("activate");
     expect(cachesMap.has("masjid-view-media")).toBe(true);
   });
+
+  describe("videos (bucket video, _specs/98 V2)", () => {
+    const VIDEO = "https://abc.supabase.co/storage/v1/object/public/video/org-1/clip.mp4";
+    const BODY = "/storage/v1/object/public/video/org-1/clip.mp4 v1"; // what the fake network serves (51 bytes)
+    const ranged = (sw: ReturnType<typeof loadSw>, range: string) => {
+      const request = new Request(VIDEO, { headers: { range } });
+      Object.defineProperty(request, "destination", { value: "video" });
+      return sw.fire("fetch", { request });
+    };
+
+    it("uses the media cache and media-sync like posters", async () => {
+      const sw = loadSw();
+      expect(sw.classify(VIDEO, { mode: "no-cors", destination: "video", method: "GET" })).toBe("media");
+      await sw.fire("message", { data: { type: "media-sync", urls: [VIDEO] } });
+      expect(cachesMap.get("masjid-view-media")!.store.has(VIDEO)).toBe(true);
+    });
+
+    it("answers the player's Range requests from the cached file, offline too", async () => {
+      const sw = loadSw();
+      await sw.fire("message", { data: { type: "media-sync", urls: [VIDEO] } });
+      online = false;
+      const first = (await ranged(sw, "bytes=0-"))!;
+      expect(first.status).toBe(206);
+      expect(first.headers.get("content-range")).toBe(`bytes 0-${BODY.length - 1}/${BODY.length}`);
+      expect(await first.text()).toBe(BODY);
+      const mid = (await ranged(sw, "bytes=5-11"))!;
+      expect(mid.status).toBe(206);
+      expect(mid.headers.get("content-length")).toBe("7");
+      expect(await mid.text()).toBe(BODY.slice(5, 12));
+      expect(await (await ranged(sw, "bytes=-3"))!.text()).toBe(BODY.slice(-3));
+      expect((await ranged(sw, "bytes=999-"))!.status).toBe(416);
+    });
+
+    it("a Range request for a video not cached yet goes to the network and is not stored", async () => {
+      const sw = loadSw();
+      const res = (await ranged(sw, "bytes=0-"))!;
+      expect(res.status).toBe(200);
+      expect(cachesMap.get("masjid-view-media")?.store.has(VIDEO) ?? false).toBe(false);
+    });
+  });
 });

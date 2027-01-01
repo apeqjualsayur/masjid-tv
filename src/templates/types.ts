@@ -275,5 +275,10 @@ export interface TemplateFields {
  * is attached by the TV for the slide on screen, at that second.
  */
 export type SlideView =
-  | { kind: "poster"; imageUrl: string }
+  /**
+   * A poster, or a video slide (_specs/98): `imageUrl` is then the video's thumbnail (shown while it
+   * loads, behind it and if it cannot play) and `videoStartMs` when this showing started, so a TV that
+   * starts mid-slide joins the video at the same point, and each showing restarts it.
+   */
+  | { kind: "poster"; imageUrl: string; videoUrl?: string; videoStartMs?: number; videoOffsetS?: number }
   | { [K in keyof TemplateFields]: { kind: "template"; template: K; fields: TemplateFields[K]; live?: TemplateLive } }[keyof TemplateFields];

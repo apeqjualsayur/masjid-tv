@@ -12,10 +12,13 @@ import type { FetchLike } from "./types";
 
 export interface RawSlide {
   id: string;
-  type: "poster" | "template";
+  type: "poster" | "template" | "video";
   template_key?: TemplateKey;
   fields?: Record<string, unknown>;
+  /** Poster image, or a video's thumbnail. */
   image_url?: string;
+  /** Video slides (_specs/98): the MP4. */
+  video_url?: string;
   starts_at?: string;
   ends_at?: string;
   duration_s?: number;
@@ -72,13 +75,17 @@ export function parseSlides(raw: unknown): { items: PlaylistItem<SlideView>[]; w
     if (s.type === "poster") {
       if (typeof s.image_url !== "string" || !s.image_url) return warnings.push(`${where}: poster without image_url`);
       payload = { kind: "poster", imageUrl: s.image_url };
+    } else if (s.type === "video") {
+      if (typeof s.video_url !== "string" || !s.video_url) return warnings.push(`${where}: video without video_url`);
+      if (typeof s.image_url !== "string" || !s.image_url) return warnings.push(`${where}: video without a thumbnail`);
+      payload = { kind: "poster", imageUrl: s.image_url, videoUrl: s.video_url };
     } else if (s.type === "template") {
       const key = s.template_key;
       if (!key || !TEMPLATE_KEYS.includes(key)) return warnings.push(`${where}: unknown template_key "${String(key)}"`);
       if (!isObj(s.fields) || !REQUIRED[key](s.fields)) return warnings.push(`${where}: fields missing or invalid for ${key}`);
       payload = { kind: "template", template: key, fields: s.fields } as unknown as SlideView;
     } else {
-      return warnings.push(`${where}: type must be "poster" or "template"`);
+      return warnings.push(`${where}: type must be "poster", "video" or "template"`);
     }
 
     seen.add(s.id);

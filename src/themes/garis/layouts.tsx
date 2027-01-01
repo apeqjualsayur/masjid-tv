@@ -1,6 +1,7 @@
 "use client";
 // Garis Masa layouts: full (designs/I-Full), bottom (round-2 common bottom: poster 1824×760 on top,
 // timeline bar below), side (I-Side, vertical timeline), poster (rules 14–17). Sizes = mockups ×1.5.
+import { videoOf } from "../shared/video";
 import type { DisplayState } from "@/core";
 import type { CSSProperties, FC } from "react";
 import { CrossFade } from "../shared/crossfade";
@@ -23,7 +24,7 @@ const CARD_PAD = { wide: "72px 84px", tall: "66px 78px" } as const;
 
 /** One slide on the cream card (or a poster image). */
 export function SlideBody({ s, slide, area }: { s: DisplayState; slide?: SlideView; area: Area }) {
-  if (slide?.kind === "poster") return <GarisPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide?.kind === "poster") return <GarisPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   if (slide?.kind !== "template") return null;
   const T = garisTemplates[slide.template] as AnyTemplate;
   return (
@@ -168,7 +169,7 @@ export function SideLayout({ s, slide, slideKey, counter }: LayoutProps) {
 const POSTER_CONTENT = { w: 1044, h: 828 };
 
 function PosterSlide({ s, slide }: { s: DisplayState; slide: SlideView }) {
-  if (slide.kind === "poster") return <GarisPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide.kind === "poster") return <GarisPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   const T = garisTemplates[slide.template] as AnyTemplate;
   return (
     <div style={{ position: "absolute", inset: 0, background: G.card, color: G.cardInk }}>

@@ -1,5 +1,6 @@
 "use client";
 // Tenang layouts: full (designs/F-Full), bottom (F-Bottom), side (F-Side).
+import { videoOf } from "../shared/video";
 import type { DisplayState, WaktuView } from "@/core";
 import type { CSSProperties, FC } from "react";
 import type { AnyTemplate, LayoutProps, SlideView } from "../types";
@@ -30,7 +31,7 @@ function pill(t: TenangTokens, w: WaktuView, lite: boolean) {
 
 /** One slide in the card, as on the TV. Exported for the landing page's template thumbnails. */
 export function SlideBody({ s, slide, area }: { s: DisplayState; slide?: SlideView; area: Area }) {
-  if (slide?.kind === "poster") return <TenangPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide?.kind === "poster") return <TenangPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   if (slide?.kind !== "template") return null;
   const T = tenangTemplates[slide.template] as AnyTemplate;
   return (
@@ -224,7 +225,7 @@ export function SideLayout({ s, slide, slideKey, counter }: LayoutProps) {
 const POSTER_CONTENT = { w: 1020, h: 808 };
 
 function PosterSlide({ s, slide }: { s: DisplayState; slide: SlideView }) {
-  if (slide.kind === "poster") return <TenangPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide.kind === "poster") return <TenangPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   const T = tenangTemplates[slide.template] as AnyTemplate;
   return (
     <FitBox w={POSTER_CONTENT.w} h={POSTER_CONTENT.h}>

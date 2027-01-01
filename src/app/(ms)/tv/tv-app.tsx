@@ -236,7 +236,11 @@ function pickSlide(layout: LayoutKey, preview: UrlOverrides["slide"], slides: Pl
     (x, t) => x.payload.kind === "template" && slideBoosted(x.payload.template, fieldsOf(x.payload), t),
   );
   if (!now) return { layout: layout === "poster" ? "poster" : "full" };
-  return { layout, slide: withLive(now.item.payload, at, clock24h, ctx), slideKey: now.item.id, counter: { position: now.position, total: now.total } };
+  // Video slides (_specs/98): when this showing started, so the video joins at the right point and
+  // restarts on every pass (also when it is the only slide and the key never changes).
+  const p = now.item.payload;
+  const payload = p.kind === "poster" && p.videoUrl ? { ...p, videoStartMs: now.startMs, videoOffsetS: (at - now.startMs) / 1000 } : p;
+  return { layout, slide: withLive(payload, at, clock24h, ctx), slideKey: now.item.id, counter: { position: now.position, total: now.total } };
 }
 // withLive: countdown / notice for the slide on screen only (contract rule 21), from this second's
 // time. A countdown therefore ticks only while its slide is shown; no timer of its own runs (this

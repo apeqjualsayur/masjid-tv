@@ -1,5 +1,6 @@
 "use client";
 // Serambi layouts: full (designs/D-Full), bottom (D-Bottom), side (D-Side).
+import { videoOf } from "../shared/video";
 import type { DisplayState } from "@/core";
 import type { CSSProperties, FC } from "react";
 import type { AnyTemplate, LayoutProps, SlideView, TemplateArea } from "../types";
@@ -43,7 +44,7 @@ function TemplateBody({ s, slide, area }: { s: DisplayState; slide: Extract<Slid
 
 /** One slide's full layer. Wide: emerald panel. Tall: big gold arch frame. Kematian: plain and sober in both. */
 function SlideLayer({ s, slide, area }: { s: DisplayState; slide?: SlideView; area: Area }) {
-  if (slide?.kind === "poster") return <SerambiPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide?.kind === "poster") return <SerambiPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   const sober = slide?.kind === "template" && slide.template === "kematian";
   const body = slide?.kind === "template" ? <TemplateBody s={s} slide={slide} area={templateAreaOf(area)} /> : null;
   if (area === "wide") {
@@ -301,7 +302,7 @@ export function SideLayout({ s, slide, slideKey, counter }: LayoutProps) {
 const POSTER_CONTENT = { w: 740, h: 680 };
 
 function PosterSlide({ s, slide }: { s: DisplayState; slide: SlideView }) {
-  if (slide.kind === "poster") return <SerambiPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide.kind === "poster") return <SerambiPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   const sober = slide.template === "kematian";
   // Emerald panel edge-to-edge; no arch frame around the slide (rule 14). Kematian: plain dark.
   return (

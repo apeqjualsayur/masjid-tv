@@ -15,6 +15,7 @@ import { PlatformFeedback } from "../feedback/PlatformFeedback";
 import { RingkasanView } from "./ringkasan/RingkasanView";
 import { SkrinView } from "./skrin/SkrinView";
 import { KawalanView } from "./kawalan/KawalanView";
+import { SokonganView } from "./sokongan/SokonganView";
 import { TakwimView } from "./TakwimView";
 import { ContactButton, PendingContext, StalePill } from "./masjid/Extras";
 import { JadualView } from "./masjid/JadualView";
@@ -287,6 +288,8 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
         <RingkasanView onOpen={go} />
       ) : top === "skrin" ? (
         <SkrinView onOpenOrg={setDrawerId} toast={toast} />
+      ) : top === "sokongan" ? (
+        <SokonganView orgById={(id) => ownerById.get(id)} onOpenOrg={setDrawerId} onOrgChanged={reload} toast={toast} />
       ) : top === "kawalan" ? (
         <KawalanView toast={toast} />
       ) : top === "usage" ? (

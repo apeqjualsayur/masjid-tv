@@ -247,7 +247,8 @@
       "takwim": "Takwim",
       "badgePending": "{n} menunggu",
       "skrin": "Skrin",
-      "kawalan": "Kawalan"
+      "kawalan": "Kawalan",
+      "sokongan": "Sokongan"
     },
     "statusTabs": "Status masjid",
     "ring": {
@@ -785,6 +786,57 @@
         "removeDate": "Buang tarikh",
         "addDate": "Tambah tarikh",
         "notes": "Nota"
+      }
+    },
+    "sokongan": {
+      "filters": "Status tiket",
+      "filter": {
+        "open": "Terbuka",
+        "baru": "Baru",
+        "dalam_tindakan": "Dalam tindakan",
+        "selesai": "Selesai",
+        "semua": "Semua"
+      },
+      "category": "Jenis",
+      "allCategories": "Semua jenis",
+      "loadError": "Tidak dapat memuatkan tiket: {message}",
+      "empty": "Tiada tiket di sini.",
+      "noOrg": "Tiada masjid",
+      "masjid": "Masjid",
+      "sender": "Pengirim",
+      "contact": "Boleh dihubungi",
+      "contactYes": "Ya",
+      "contactNo": "Tidak",
+      "screen": "Skrin",
+      "resolved": "Diselesaikan",
+      "noOrgAction": "Tiket ini tiada masjid. Cari masjid di tab Masjid dahulu.",
+      "deleteTitle": "Senarai semak padam masjid",
+      "delete1": "Pastikan pengirim ialah pentadbir masjid ini.",
+      "delete2": "Buka masjid, kemudian Padam masjid (ditulis nama pendek untuk mengesahkan).",
+      "delete3": "Tandakan Selesai dengan balasan bahawa data telah dipadam.",
+      "isAdmin": "Pentadbir",
+      "notAdmin": "Bukan pentadbir",
+      "deletedReply": "Data masjid anda telah dipadam pada {date}.",
+      "fillDeleted": "Isi balasan \"telah dipadam\"",
+      "status": "Status",
+      "reply": "Balasan",
+      "replyHint": "Pengguna melihat balasan ini di Tiket saya, dan menerimanya melalui emel apabila disimpan.",
+      "note": "Nota peribadi",
+      "noteHint": "Hanya untuk anda. Tidak dilihat oleh pengguna.",
+      "github": "Nombor isu GitHub",
+      "save": "Simpan",
+      "saving": "Menyimpan…",
+      "saved": "{ref} disimpan.",
+      "savedMailed": "{ref} disimpan dan balasan diemel.",
+      "savedNoMail": "{ref} disimpan, tetapi emel balasan tidak dapat dihantar.",
+      "saveError": "Tidak dapat menyimpan: {message}",
+      "copyGithub": "Salin untuk GitHub",
+      "copied": "Disalin. Tampal dalam isu GitHub baharu.",
+      "copyFailed": "Tidak dapat menyalin.",
+      "copyHint": "Salin untuk GitHub tidak memasukkan emel, nombor telefon atau nama.",
+      "err": {
+        "long": "Maksimum 2000 aksara.",
+        "github": "Nombor isu sahaja, contohnya 42."
       }
     }
   },
@@ -1901,5 +1953,67 @@
     "eyebrow": "Makluman daripada Masjid View",
     "eyebrowPenting": "Penting · Makluman daripada Masjid View",
     "dismiss": "Tutup makluman"
+  },
+  "support": {
+    "report": "Lapor masalah",
+    "intro": "Beritahu kami apa yang berlaku. Kami akan membalas di halaman Tiket saya dan melalui emel.",
+    "category": "Jenis",
+    "categoryPick": "Pilih jenis",
+    "cat": {
+      "masalah_tv": "Masalah TV",
+      "masalah_admin": "Masalah panel admin",
+      "soalan": "Soalan",
+      "cadangan": "Cadangan",
+      "tukar_akaun": "Tukar akaun / hilang akses",
+      "hapus_akaun": "Padam akaun & data",
+      "lain": "Lain-lain"
+    },
+    "message": "Apa yang berlaku?",
+    "messagePlaceholder": "Contoh: TV di dewan solat tidak bertukar ke slaid baharu sejak semalam.",
+    "messageHint": "Sekurang-kurangnya 10 aksara.",
+    "count": "{n}/{max}",
+    "screen": "Skrin berkaitan (pilihan)",
+    "screenNone": "Tiada skrin tertentu",
+    "contactOk": "Boleh hubungi saya melalui emel/telefon",
+    "contextTitle": "Maklumat yang dihantar bersama",
+    "contextHint": "Hanya ini, supaya kami dapat menyemak masalah. Tiada data lain.",
+    "ctx": {
+      "page": "Halaman",
+      "web_version": "Versi web",
+      "browser": "Pelayar",
+      "lang": "Bahasa",
+      "app_version": "Versi aplikasi TV",
+      "screen_status": "Status skrin"
+    },
+    "send": "Hantar",
+    "sending": "Menghantar…",
+    "sent": "Terima kasih. Rujukan tiket anda: {ref}",
+    "sentHint": "Balasan akan dipaparkan di Tiket saya, dan dihantar ke emel anda.",
+    "close": "Tutup",
+    "myTickets": "Tiket saya",
+    "whatsapp": "WhatsApp kami",
+    "waText": "Assalamualaikum, saya dari {name}. Saya perlukan bantuan dengan Masjid View.",
+    "err": {
+      "category": "Sila pilih jenis.",
+      "empty": "Sila tulis apa yang berlaku.",
+      "short": "Terlalu pendek. Tulis sekurang-kurangnya 10 aksara.",
+      "long": "Terlalu panjang. Maksimum 2000 aksara.",
+      "tooMany": "Anda telah menghantar 5 tiket dalam 24 jam. Sila cuba lagi esok, atau WhatsApp kami jika segera.",
+      "badScreen": "Skrin itu bukan milik masjid anda. Pilih skrin lain.",
+      "signedOut": "Sesi anda telah tamat. Sila log masuk semula.",
+      "network": "Tiada sambungan internet. Cuba lagi.",
+      "generic": "Tidak dapat menghantar. Cuba lagi sebentar."
+    },
+    "status": {
+      "baru": "Baru",
+      "dalam_tindakan": "Dalam tindakan",
+      "selesai": "Selesai",
+      "ditutup": "Ditutup"
+    },
+    "ticketsIntro": "Masalah dan soalan yang anda hantar, dengan status dan balasan kami.",
+    "ticketsSubtitle": "Status dan balasan untuk laporan anda",
+    "loadError": "Tidak dapat memuatkan tiket: {message}",
+    "none": "Belum ada tiket.",
+    "reply": "Balasan Masjid View"
   }
 }

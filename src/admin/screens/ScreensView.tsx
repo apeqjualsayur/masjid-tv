@@ -19,6 +19,7 @@ import { useToasts } from "../shell/Toast";
 import { NAME_MAX, PENDING_PAIR_KEY, POSTER_TIP_KEY, SOUND_CHOICES, VOLUME_STEP, claimErrorKey, codeFromPaste, codeFromQuery, layoutChoices, nameError, onlyDigits, screenStatus, screenUpdate, sortScreens, soundError, soundOf, soundSectionVisible, suggestPosterLayout, themeChoices, type Layout, type Screen, type Theme } from "./logic";
 import { InstallAppCard, useLatestApk } from "./InstallAppCard";
 import { ThemeThumb } from "./ThemeThumb";
+import { ReportButton } from "../support/ReportSheet";
 
 const card = "rounded-[18px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)]";
 const fieldLabel = "text-[13px] font-bold text-[#3A4E45]";
@@ -109,6 +110,7 @@ export function ScreensView() {
           ))}
         </ul>
       )}
+      <ReportButton className="inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-adm-green underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-adm-green self-start" />
       {adding && (
         <AddSheet
           orgId={orgId}

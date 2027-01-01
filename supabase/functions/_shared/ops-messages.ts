@@ -320,3 +320,33 @@ export function weeklyDigest(w: WeeklyData, date: string): WeeklyDigest {
 </div></div></body></html>`;
   return { telegram, subject, text, html };
 }
+
+// ---------------------------------------------------------------------------- support tickets (_specs/95 §6.3)
+
+export const TICKET_CATEGORY_MS: Record<string, string> = {
+  masalah_tv: "Masalah TV",
+  masalah_admin: "Masalah panel admin",
+  soalan: "Soalan",
+  cadangan: "Cadangan",
+  tukar_akaun: "Tukar akaun",
+  hapus_akaun: "Padam akaun & data",
+  lain: "Lain-lain",
+};
+
+export interface NewTicket {
+  id: number;
+  category: string;
+  message: string;
+  org: string | null;
+}
+
+/** "MV-000123", the same as public.ticket_ref(). */
+export const ticketRef = (id: number) => `MV-${String(id).padStart(6, "0")}`;
+
+/** "🎫 MV-000123 · Masjid A · Masalah TV · <first 80 characters>" (Telegram HTML, escaped). */
+export function ticketLine(t: NewTicket): string {
+  const flat = t.message.replace(/\s+/g, " ").trim();
+  const chars = [...flat];
+  const text = chars.length > 80 ? `${chars.slice(0, 80).join("").trimEnd()}…` : flat;
+  return `🎫 ${ticketRef(t.id)} · ${escapeHtml(t.org ?? "Tiada masjid")} · ${TICKET_CATEGORY_MS[t.category] ?? escapeHtml(t.category)} · ${escapeHtml(text)}`;
+}

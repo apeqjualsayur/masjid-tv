@@ -10,6 +10,8 @@ import { ROUTES, type Membership } from "./routing";
 import { useAdmin } from "./session";
 import { SimplePage } from "./SimplePage";
 import { OrgAvatar } from "./shell/OrgAvatar";
+import { ICON, Icon } from "./shell/icons";
+import { ReportButton } from "./support/ReportSheet";
 
 const card = "rounded-[18px] bg-adm-card shadow-[0_1px_3px_rgba(18,38,30,0.08)]";
 const badge: Record<Membership["status"], string> = {
@@ -128,6 +130,14 @@ export function PendingView() {
             {checking ? t("app.loading") : t("pending.checkAgain")}
           </button>
         )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-x-5">
+        <ReportButton className="inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-adm-green underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-adm-green" />
+        <Link href={ROUTES.tickets} className="inline-flex min-h-11 items-center gap-2 text-[14px] font-bold text-adm-green underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-adm-green">
+          <Icon d={ICON.ticket} size={20} />
+          {t("support.myTickets")}
+        </Link>
       </div>
     </SimplePage>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRESH_MS, decisionEmail, escapeHtml, mayNotify, ownerEmail, type OrgForEmail } from "./email";
+import { FRESH_MS, decisionEmail, escapeHtml, mayNotify, mayNotifyTicket, ownerEmail, ticketRef, ticketReplyEmail, type OrgForEmail, type TicketForEmail } from "./email";
 
 const NOW = Date.parse("2026-10-22T10:00:00Z");
 const org = (over: Partial<OrgForEmail> = {}): OrgForEmail => ({
@@ -59,5 +59,29 @@ describe("e-mail content", () => {
     expect(mail.text).toContain("Sebab: Butiran <tidak> lengkap");
     expect(mail.html).toContain("Sebab: Butiran &lt;tidak&gt; lengkap");
     expect(mail.to).toEqual(["ajk@example.com"]);
+  });
+});
+describe("ticket_reply", () => {
+  const ticket = (over: Partial<TicketForEmail> = {}): TicketForEmail => ({ id: 123, owner_reply: "Sila <cuba> semula & maklumkan.", replied_at: "2026-10-22T09:58:00Z", user_id: "user-r", ...over });
+  it("only a platform owner, for a reply set in the last 15 minutes", () => {
+    expect(mayNotifyTicket(ticket(), true, NOW)).toEqual({ ok: true });
+    expect(mayNotifyTicket(ticket(), false, NOW)).toMatchObject({ ok: false, status: 403 });
+    expect(mayNotifyTicket(ticket({ owner_reply: "  " }), true, NOW)).toMatchObject({ ok: false, error: "no_reply" });
+    expect(mayNotifyTicket(ticket({ user_id: null }), true, NOW)).toMatchObject({ ok: false, error: "no_user" });
+    expect(mayNotifyTicket(ticket({ replied_at: "2026-10-22T09:00:00Z" }), true, NOW)).toMatchObject({ ok: false, error: "too_old" });
+    expect(mayNotifyTicket(ticket({ replied_at: null }), true, NOW)).toMatchObject({ ok: false, error: "too_old" });
+  });
+  it("BM and EN subject, escaped reply, link to Tiket saya, one send per reply", () => {
+    const ms = ticketReplyEmail(ticket(), "ajk@example.com", "ms", "https://masjidview.my");
+    expect(ticketRef(123)).toBe("MV-000123");
+    expect(ms.subject).toBe("Balasan tiket MV-000123");
+    expect(ms.to).toEqual(["ajk@example.com"]);
+    expect(ms.html).toContain("Sila &lt;cuba&gt; semula &amp; maklumkan.");
+    expect(ms.html).toContain("https://masjidview.my/admin/tiket/");
+    expect(ms.text).toContain("Sila <cuba> semula & maklumkan.");
+    expect(ms.idempotencyKey).toBe("ticket-reply-123-2026-10-22T09:58:00Z");
+    const en = ticketReplyEmail(ticket(), "ajk@example.com", "en", "https://masjidview.my");
+    expect(en.subject).toBe("Reply to ticket MV-000123");
+    expect(en.text).toContain("My tickets");
   });
 });

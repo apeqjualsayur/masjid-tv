@@ -120,7 +120,9 @@
     "penangguhan": "Penangguhan",
     "hari_kebesaran": "Hari Kebesaran",
     "senarai_ajk": "Senarai AJK",
-    "jadual_kuliah": "Jadual Kuliah"
+    "jadual_kuliah": "Jadual Kuliah",
+    "jadual_petugas": "Jadual Petugas",
+    "sistem": "Makluman sistem"
   },
   "placeholder": {
     "soon": "Halaman ini sedang dibina.",
@@ -248,7 +250,8 @@
       "badgePending": "{n} menunggu",
       "skrin": "Skrin",
       "kawalan": "Kawalan",
-      "sokongan": "Sokongan"
+      "sokongan": "Sokongan",
+      "pertumbuhan": "Pertumbuhan"
     },
     "statusTabs": "Status masjid",
     "ring": {
@@ -837,6 +840,53 @@
       "err": {
         "long": "Maksimum 2000 aksara.",
         "github": "Nombor isu sahaja, contohnya 42."
+      }
+    },
+    "growth": {
+      "loadError": "Tidak dapat memuatkan: {message}",
+      "funnel": "Corong pendaftaran",
+      "period": "Tempoh",
+      "periodDays": "{n} hari",
+      "periodAll": "Semua",
+      "step": {
+        "registered": "Didaftar",
+        "approved": "Diluluskan",
+        "first_tv": "TV pertama",
+        "active": "Aktif 7 hari"
+      },
+      "base": "Asas",
+      "ofPrev": "{pct}% daripada langkah sebelum",
+      "medianApprove": "Median daftar → lulus:",
+      "medianFirstTv": "Median lulus → TV pertama:",
+      "days": "{n} hari",
+      "weekly": "Setiap minggu ({n} minggu)",
+      "legendReg": "Pendaftaran baharu",
+      "legendActive": "Masjid aktif",
+      "noActive": "Garis masjid aktif muncul selepas data penggunaan harian tersedia.",
+      "chartLabel": "{weeks} minggu: {reg} pendaftaran baharu, {active} masjid aktif minggu terakhir",
+      "negeri": "Negeri",
+      "negeriHint": "Masjid aktif (hijau) dan menunggu (kelabu). Ketik untuk melihat masjid negeri itu.",
+      "pending": "{n} menunggu",
+      "none": "Belum ada data.",
+      "ciri": "Ciri",
+      "ciriHint": "Masjid yang menggunakan setiap ciri, daripada {n} masjid aktif.",
+      "colItem": "Ciri",
+      "colOrgs": "Masjid",
+      "colCount": "Jumlah",
+      "orgsOf": "{n} / {total}",
+      "rare": "Jarang digunakan",
+      "group": {
+        "theme": "Tema",
+        "layout": "Susun atur",
+        "template": "Templat (slaid berjalan)",
+        "feature": "Ciri lain"
+      },
+      "feature": {
+        "recurrence": "Kuliah berulang",
+        "roster_people": "Senarai petugas",
+        "two_admins": "Pentadbir kedua",
+        "custom_logo": "Logo sendiri",
+        "tv_app": "Aplikasi TV (bukan pelayar)"
       }
     }
   },
@@ -1654,6 +1704,53 @@
       "bad": "Semak nilai: hari 1–28, kadar 3–6, domain 0 atau lebih.",
       "error": "Tidak dapat disimpan: {message}",
       "checked": "Harga dan had disemak {date}. Had dan harga disimpan dalam jadual usage_settings."
+    },
+    "cost": {
+      "title": "Kos per masjid",
+      "hint": "Kos bulanan sekarang {rm}, dibahagikan.",
+      "perMasjid": "Setiap masjid aktif ({n})",
+      "perTv": "Setiap TV dalam talian ({n})",
+      "next": "Pada {n} masjid: {rm} sebulan, iaitu {masjid} setiap masjid dan {tv} setiap TV."
+    },
+    "contrib": {
+      "title": "Sumbangan",
+      "hint": "Sumbangan yang diterima untuk menampung kos. Hanya anda yang melihatnya.",
+      "add": "Tambah sumbangan",
+      "loadError": "Tidak dapat memuatkan sumbangan: {message}",
+      "year": "Tahun ini",
+      "last12": "12 bulan lepas",
+      "covers": "12 bulan lepas menampung",
+      "months": "{n} bulan kos",
+      "noCost": "Tiada kos bulanan",
+      "none": "Belum ada sumbangan.",
+      "anon": "Tanpa nama",
+      "edit": "Ubah",
+      "delete": "Padam",
+      "deleteConfirm": "Padam sumbangan",
+      "deleted": "Sumbangan dipadam.",
+      "saved": "Sumbangan disimpan.",
+      "error": "Tidak berjaya: {message}",
+      "date": "Tarikh terima",
+      "amount": "Jumlah (RM)",
+      "fromOrg": "Daripada masjid",
+      "noOrg": "Bukan masjid / tidak berkaitan",
+      "fromName": "Daripada (nama, pilihan)",
+      "methodLabel": "Cara",
+      "methodNone": "Tidak dinyatakan",
+      "method": {
+        "pindahan": "Pindahan bank",
+        "duitnow": "DuitNow",
+        "tunai": "Tunai",
+        "lain": "Lain-lain"
+      },
+      "note": "Nota",
+      "save": "Simpan",
+      "err": {
+        "date": "Tarikh tidak sah.",
+        "future": "Tarikh belum tiba.",
+        "amount": "Jumlah mesti lebih daripada 0, contohnya 10 atau 12.50.",
+        "long": "Terlalu panjang."
+      }
     }
   },
   "update": {

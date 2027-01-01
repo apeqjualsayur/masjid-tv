@@ -6,6 +6,7 @@ import { getSupabase } from "@/lib/supabase";
 import { useT } from "../i18n";
 import { useToasts } from "../shell/Toast";
 import { CalibrationForm } from "./CalibrationForm";
+import { ContributionsCard, CostCard } from "./ContributionsCard";
 import { fmtTime } from "./format";
 import { GrowthChart } from "./GrowthChart";
 import { model } from "./model";
@@ -54,7 +55,7 @@ function useUsageReport() {
   return { report, error, loading, reload: load };
 }
 
-export function UsageView() {
+export function UsageView({ orgs }: { orgs?: { id: string; short_name: string }[] } = {}) {
   const { t, locale } = useT();
   const { report, error, loading, reload } = useUsageReport();
   const { toast, node: toasts } = useToasts();
@@ -140,6 +141,11 @@ export function UsageView() {
       </div>
 
       <ScaleTable rows={u.scale} />
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <CostCard u={u} tvsOnline={report.live.screens_online} />
+        <ContributionsCard rmPerMonth={u.nowRm} orgs={orgs ?? []} toast={toast} />
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 min-[1100px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <CalibrationForm r={report} onSaved={reload} toast={toast} />

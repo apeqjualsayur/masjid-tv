@@ -12,6 +12,7 @@ import type { ToastKind } from "../../shell/Toast";
 import { card, fieldLabel, h2, hint, input, note, pill, primaryBtn } from "../../usage/ui";
 import { screenStatus } from "../../screens/logic";
 import { TransferForm } from "../masjid/MasjidDrawer";
+import { DeleteOrgDialog } from "../masjid/DeleteOrgDialog";
 import type { OwnerOrg } from "../masjid/model";
 import { usePlatformData } from "../usePlatformData";
 import {
@@ -45,6 +46,7 @@ export function SokonganView({ orgById, onOpenOrg, onOrgChanged, toast }: { orgB
   const [filter, setFilter] = useState<TicketFilter>("open");
   const [cat, setCat] = useState<Category | "all">("all");
   const [openId, setOpenId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<{ org: OwnerOrg; ticketId: number } | null>(null);
   const q = usePlatformData<OwnerTicket[]>("platform_tickets", { p_status: filterArg(filter) }, { refreshMs: 120_000 });
   const list = useMemo(() => byCategory(q.data ?? [], cat), [q.data, cat]);
   const open = openId === null ? undefined : (q.data ?? []).find((x) => x.id === openId);
@@ -129,6 +131,23 @@ export function SokonganView({ orgById, onOpenOrg, onOrgChanged, toast }: { orgB
             onOpenOrg(id);
           }}
           onOrgChanged={onOrgChanged}
+          onDelete={(org, ticketId) => {
+            setOpenId(null);
+            setDeleting({ org, ticketId });
+          }}
+          toast={toast}
+        />
+      )}
+      {deleting && (
+        <DeleteOrgDialog
+          key={deleting.org.id}
+          org={deleting.org}
+          ticketId={deleting.ticketId}
+          onClose={() => setDeleting(null)}
+          onDone={async () => {
+            setDeleting(null);
+            await Promise.all([q.reload(), onOrgChanged()]);
+          }}
           toast={toast}
         />
       )}
@@ -143,8 +162,10 @@ function TicketPanel({
   onSaved,
   onOpenOrg,
   onOrgChanged,
+  onDelete,
   toast,
 }: {
+  onDelete: (org: OwnerOrg, ticketId: number) => void;
   ticket: OwnerTicket;
   org: OwnerOrg | undefined;
   onClose: () => void;
@@ -259,7 +280,7 @@ function TicketPanel({
               <li>{t("platform.sokongan.delete2")}</li>
               <li>{t("platform.sokongan.delete3")}</li>
             </ol>
-            <button type="button" disabled className={`${secondaryBtn} self-start`}>
+            <button type="button" disabled={!org} onClick={() => org && onDelete(org, x.id)} className={`${secondaryBtn} self-start text-adm-danger`}>
               {t("platform.masjid.delete")}
             </button>
             <button

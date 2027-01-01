@@ -559,7 +559,6 @@
       "reloadConfirm": "Send a reload command to {n} TVs of {name}? The command expires after 10 minutes.",
       "reloadDone": "Command sent to {n} TVs.",
       "delete": "Delete masjid",
-      "deleteLater": "Coming soon, with a confirmation step.",
       "note": "Owner note",
       "noteLabel": "Note (only you can see it)",
       "tagsLabel": "Tags (comma separated)",
@@ -587,7 +586,35 @@
         "org_full": "This masjid already has 2 admins. Pick one to replace.",
         "other": "Failed: {message}"
       },
-      "viewAsHint": "Open this masjid's panel in view-only mode. Nothing can be changed, and every visit is recorded in the Log."
+      "viewAsHint": "Open this masjid's panel in view-only mode. Nothing can be changed, and every visit is recorded in the Log.",
+      "deleteHint": "For data deletion requests (PDPA). Cannot be undone.",
+      "del": {
+        "title": "Delete {name}?",
+        "intro": "This deletes {name} from Masjid View completely:",
+        "what1": "The masjid and its settings",
+        "what2": "All TV screens (the TVs go back to the pairing screen)",
+        "what3": "All slides, posters and image files",
+        "what4": "Admin memberships, invitations and the duty roster",
+        "kept": "The audit log keeps the short name, zone and counts only. Backups expire on their own within 90 days.",
+        "accounts": "Also delete the admin accounts",
+        "accountsHint": "{n} accounts. Only accounts that no longer manage another masjid are deleted.",
+        "type": "Type \"{name}\" to confirm",
+        "confirm": "Delete masjid",
+        "deleting": "Deleting…",
+        "done": "{name} has been deleted.",
+        "accountsFailed": "{n} admin accounts could not be deleted. Delete them in Supabase → Authentication.",
+        "ticketFailed": "The masjid was deleted, but the ticket could not be closed: {message}",
+        "err": {
+          "confirm_mismatch": "The typed name does not match the masjid's short name.",
+          "org_not_found": "This masjid no longer exists.",
+          "not_allowed": "Only the platform owner can delete a masjid.",
+          "not_signed_in": "Your session has ended. Sign in again.",
+          "prepare_failed": "Could not start (step: {step}). Nothing was deleted.",
+          "storage_failed": "The image files could not be deleted (step: {step}). The database is unchanged; try again.",
+          "finish_failed": "The files were deleted but the masjid record was not (step: {step}). Try again.",
+          "generic": "Did not work (step: {step}). Try again, or check that the platform-delete-org function is deployed."
+        }
+      }
     },
     "skrin": {
       "summary": "{online} online · {offline} offline · {old} old app",
@@ -817,7 +844,7 @@
       "deleteTitle": "Delete masjid checklist",
       "delete1": "Make sure the sender is an admin of this masjid.",
       "delete2": "Open the masjid, then Delete masjid (type the short name to confirm).",
-      "delete3": "Mark it Resolved with a reply that the data was deleted.",
+      "delete3": "After the deletion, the ticket is closed automatically with a reply that the data was deleted.",
       "isAdmin": "Admin",
       "notAdmin": "Not an admin",
       "deletedReply": "Your masjid's data was deleted on {date}.",

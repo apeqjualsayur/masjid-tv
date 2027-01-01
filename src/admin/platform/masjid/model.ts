@@ -193,3 +193,12 @@ export function parseTags(text: string): string[] {
   }
   return out.slice(0, TAGS_MAX);
 }
+
+// ---------------------------------------------------------------------------- Padam masjid (§8.6)
+
+/** The typed confirmation matches the short name (case and outer spaces ignored, like the database). */
+export const confirmMatches = (typed: string, shortName: string) => typed.trim().length > 0 && typed.trim().toLowerCase() === shortName.trim().toLowerCase();
+
+const DELETE_ERRORS = ["confirm_mismatch", "org_not_found", "not_allowed", "not_signed_in", "storage_failed", "finish_failed", "prepare_failed"];
+/** platform-delete-org error code → i18n key. */
+export const deleteErrorKey = (code: string | undefined) => `platform.masjid.del.err.${code && DELETE_ERRORS.includes(code) ? code : "generic"}`;

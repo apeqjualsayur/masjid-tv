@@ -35,8 +35,11 @@ export function MasjidDrawer({
   onChanged,
   onAction,
   onOpenOrg,
+  onDelete,
   toast,
 }: {
+  /** Padam masjid: the page closes the drawer and opens the delete dialog. */
+  onDelete: (org: OwnerOrg) => void;
   org: OwnerOrg;
   /** The platform_org_list row (address, registrant e-mail) when loaded. */
   base: PlatformOrg | undefined;
@@ -230,8 +233,8 @@ export function MasjidDrawer({
               </div>
             )}
 
-            <button type="button" disabled className={`${secondaryBtn} text-adm-danger`}>{t("platform.masjid.delete")}</button>
-            <p className={hint}>{t("platform.masjid.deleteLater")}</p>
+            <button type="button" onClick={() => onDelete(org)} className={`${secondaryBtn} text-adm-danger`}>{t("platform.masjid.delete")}</button>
+            <p className={hint}>{t("platform.masjid.deleteHint")}</p>
           </div>
         </div>
       </div>

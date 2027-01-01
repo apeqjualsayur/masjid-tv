@@ -120,7 +120,9 @@
     "penangguhan": "Postponement",
     "hari_kebesaran": "Islamic occasions",
     "senarai_ajk": "Committee list",
-    "jadual_kuliah": "Lecture schedule"
+    "jadual_kuliah": "Lecture schedule",
+    "jadual_petugas": "Duty roster",
+    "sistem": "System notice"
   },
   "placeholder": {
     "soon": "This page is being built.",
@@ -248,7 +250,8 @@
       "badgePending": "{n} pending",
       "skrin": "Screens",
       "kawalan": "Controls",
-      "sokongan": "Support"
+      "sokongan": "Support",
+      "pertumbuhan": "Growth"
     },
     "statusTabs": "Masjid status",
     "ring": {
@@ -837,6 +840,53 @@
       "err": {
         "long": "At most 2000 characters.",
         "github": "The issue number only, for example 42."
+      }
+    },
+    "growth": {
+      "loadError": "Could not load: {message}",
+      "funnel": "Registration funnel",
+      "period": "Period",
+      "periodDays": "{n} days",
+      "periodAll": "All",
+      "step": {
+        "registered": "Registered",
+        "approved": "Approved",
+        "first_tv": "First TV",
+        "active": "Active 7 days"
+      },
+      "base": "Base",
+      "ofPrev": "{pct}% of the previous step",
+      "medianApprove": "Median register → approve:",
+      "medianFirstTv": "Median approve → first TV:",
+      "days": "{n} days",
+      "weekly": "Weekly ({n} weeks)",
+      "legendReg": "New registrations",
+      "legendActive": "Active masjids",
+      "noActive": "The active masjids line appears once daily usage data is available.",
+      "chartLabel": "{weeks} weeks: {reg} new registrations, {active} active masjids last week",
+      "negeri": "States",
+      "negeriHint": "Active (green) and pending (grey) masjids. Tap to see that state's masjids.",
+      "pending": "{n} pending",
+      "none": "No data yet.",
+      "ciri": "Features",
+      "ciriHint": "Masjids using each feature, out of {n} active masjids.",
+      "colItem": "Feature",
+      "colOrgs": "Masjids",
+      "colCount": "Count",
+      "orgsOf": "{n} / {total}",
+      "rare": "Rarely used",
+      "group": {
+        "theme": "Themes",
+        "layout": "Layouts",
+        "template": "Templates (running slides)",
+        "feature": "Other features"
+      },
+      "feature": {
+        "recurrence": "Recurring kuliah",
+        "roster_people": "Duty roster",
+        "two_admins": "Second admin",
+        "custom_logo": "Own logo",
+        "tv_app": "TV app (not browser)"
       }
     }
   },
@@ -1654,6 +1704,53 @@
       "bad": "Check the values: day 1–28, rate 3–6, domain 0 or more.",
       "error": "Could not save: {message}",
       "checked": "Prices and limits checked on {date}. Limits and prices are stored in the usage_settings table."
+    },
+    "cost": {
+      "title": "Cost per masjid",
+      "hint": "Today's monthly cost {rm}, divided.",
+      "perMasjid": "Per active masjid ({n})",
+      "perTv": "Per online TV ({n})",
+      "next": "At {n} masjids: {rm} a month, that is {masjid} per masjid and {tv} per TV."
+    },
+    "contrib": {
+      "title": "Contributions",
+      "hint": "Contributions received towards the running cost. Only you can see them.",
+      "add": "Add contribution",
+      "loadError": "Could not load contributions: {message}",
+      "year": "This year",
+      "last12": "Last 12 months",
+      "covers": "The last 12 months cover",
+      "months": "{n} months of cost",
+      "noCost": "No monthly cost",
+      "none": "No contributions yet.",
+      "anon": "Anonymous",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete contribution",
+      "deleted": "Contribution deleted.",
+      "saved": "Contribution saved.",
+      "error": "Did not work: {message}",
+      "date": "Date received",
+      "amount": "Amount (RM)",
+      "fromOrg": "From a masjid",
+      "noOrg": "Not a masjid / not related",
+      "fromName": "From (name, optional)",
+      "methodLabel": "Method",
+      "methodNone": "Not stated",
+      "method": {
+        "pindahan": "Bank transfer",
+        "duitnow": "DuitNow",
+        "tunai": "Cash",
+        "lain": "Other"
+      },
+      "note": "Note",
+      "save": "Save",
+      "err": {
+        "date": "Not a valid date.",
+        "future": "That date is in the future.",
+        "amount": "The amount must be more than 0, for example 10 or 12.50.",
+        "long": "Too long."
+      }
     }
   },
   "update": {

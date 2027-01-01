@@ -239,6 +239,132 @@
     }
   },
   "platform": {
+    "top": {
+      "ringkasan": "Ringkasan",
+      "masjid": "Masjid",
+      "usage": "Penggunaan",
+      "feedback": "Maklum balas",
+      "takwim": "Takwim",
+      "badgePending": "{n} menunggu"
+    },
+    "statusTabs": "Status masjid",
+    "ring": {
+      "updated": "Dikemas kini {time}",
+      "needsMigration": "Fungsi konsol pemilik belum dipasang dalam pangkalan data (migrasi 0017).",
+      "loadError": "Ringkasan tidak dapat dimuatkan: {message}",
+      "retry": "Cuba lagi",
+      "level": {
+        "ok": "Selamat",
+        "warn": "Perhatian",
+        "crit": "Tindakan"
+      },
+      "health": {
+        "heading": "Kesihatan",
+        "title": {
+          "backup": "Sandaran",
+          "tv": "TV",
+          "errors": "Ralat",
+          "prayer": "Data waktu solat",
+          "usage": "Penggunaan",
+          "dates": "Tarikh penting"
+        },
+        "dbAge": {
+          "never": "Pangkalan data: belum pernah",
+          "min": "Pangkalan data: {n} min lalu",
+          "hour": "Pangkalan data: {n} jam lalu",
+          "day": "Pangkalan data: {n} hari lalu"
+        },
+        "mediaAge": {
+          "never": "Media: belum pernah",
+          "min": "Media: {n} min lalu",
+          "hour": "Media: {n} jam lalu",
+          "day": "Media: {n} hari lalu"
+        },
+        "tvLine": "{online} / {tracked} dalam talian",
+        "tvOff": "{n} luar talian sekarang",
+        "tvAllOff": "{n} masjid semua TV luar talian",
+        "errorsUnknown": "Belum ada data Sentry",
+        "errorsLine": "{n} isu belum selesai (24 jam)",
+        "errorsTop": "Teratas: {title}",
+        "prayerReady": "Tahun {year} sedia",
+        "prayerMissing": "Tahun {year} belum lengkap",
+        "eventsUntil": "Hari kebesaran hingga {date}",
+        "eventsNone": "Tiada tarikh hari kebesaran",
+        "usage": {
+          "ok": "Dalam had",
+          "warn": "Menghampiri had",
+          "crit": "Melebihi had"
+        },
+        "usageLoading": "Memuatkan…",
+        "dateLine": "{days} hari lagi",
+        "dateNone": "Tiada tarikh ditetapkan"
+      },
+      "dateKey": {
+        "domain_expiry": "Domain tamat {date}",
+        "ssl_expiry": "Sijil SSL tamat {date}",
+        "other": "{key}: {date}"
+      },
+      "action": {
+        "heading": "Perlu tindakan",
+        "none": "Tiada apa yang perlu dibuat sekarang.",
+        "all": "Lihat semua ({n})",
+        "less": "Tunjuk kurang",
+        "review": "Semak",
+        "open": "Buka",
+        "pending": "{name} ({zone}) menunggu kelulusan, {days} hari",
+        "tickets": "{n} tiket sokongan baharu",
+        "accounts": "{n} permintaan akaun (tukar atau padam)",
+        "allOffline": "Semua TV {name} luar talian, {hours} jam",
+        "tasks": "{n} tugasan berkala perlu dibuat",
+        "health": "{card} perlukan tindakan"
+      },
+      "funnel": {
+        "heading": "Aliran pendaftaran",
+        "hint": "Masjid yang berdaftar dalam {days} hari lepas.",
+        "registered": "Berdaftar",
+        "approved": "Diluluskan",
+        "first_tv": "TV pertama",
+        "active": "Aktif minggu ini",
+        "pct": "{pct}% daripada sebelumnya"
+      },
+      "cost": {
+        "heading": "Kos",
+        "error": "Data penggunaan tidak dapat dimuatkan. Buka tab Penggunaan untuk butiran.",
+        "month": "Sebulan sekarang",
+        "rm": "RM {rm}",
+        "perMasjid": "Setiap masjid aktif",
+        "perTv": "Setiap TV dalam talian",
+        "first": "Had pertama dicapai",
+        "firstNone": "Tiada dalam julat",
+        "firstAt": "{n} masjid ({name})"
+      },
+      "tasks": {
+        "heading": "Tugasan",
+        "hint": "Tugasan berkala untuk memastikan platform selamat. Tekan Selesai selepas membuatnya.",
+        "last": "Terakhir {date} · seterusnya {due}",
+        "every": "Setiap {days} hari · belum pernah dibuat",
+        "pill": {
+          "never": "Belum pernah",
+          "overdue": "Lewat",
+          "soon": "Hampir tiba",
+          "ok": "OK"
+        },
+        "mark": "Selesai",
+        "done": "Tugasan ditanda selesai.",
+        "error": "Tidak dapat menanda tugasan: {message}"
+      },
+      "sheet": {
+        "offlineRow": "{org} · {screen} · sejak {since}",
+        "fix": {
+          "backup": "Sandaran pangkalan data berjalan setiap malam dan media setiap minggu (GitHub Actions). Jika lewat, buka GitHub → Actions → Nightly backup dan semak larian terakhir.",
+          "tv": "TV dikira luar talian selepas tempoh dalam Tetapan operasi. Hubungi masjid jika semua TV mereka luar talian lama; biasanya TV dimatikan atau Internet terputus.",
+          "errors": "Ralat datang daripada Sentry. Buka isu teratas di Sentry untuk melihat punca.",
+          "prayer": "Data waktu solat tahun hadapan dijana oleh aliran kerja Prayer data. Tarikh hari kebesaran diisi di tab Takwim.",
+          "usage": "Lihat tab Penggunaan untuk butiran had dan kos.",
+          "dates": "Tarikh penting (seperti tamat domain) ditetapkan dalam Tetapan operasi. Perbaharui sebelum tarikh itu."
+        }
+      }
+    },
     "title": "Pentadbir platform",
     "owner": "Pemilik",
     "stat": {

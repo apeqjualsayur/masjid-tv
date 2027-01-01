@@ -1,24 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { TAB_QUERY, VIEW_TABS, actionsFor, countByTab, filterOrgs, formatBytes, reasonError, tabFromQuery, tabOf, totals, type PlatformOrg } from "./logic";
+import { TABS, TOP_TABS, actionsFor, countByTab, filterOrgs, formatBytes, reasonError, tabFromQuery, tabOf, tabQuery, totals, type PlatformOrg } from "./logic";
 
 describe("?tab= on /admin/platform", () => {
-  it("?tab=penggunaan opens Penggunaan; the org tabs keep working", () => {
-    expect(tabFromQuery("penggunaan")).toBe("usage");
-    expect(tabFromQuery("usage")).toBe("usage");
-    expect(tabFromQuery("maklum-balas")).toBe("feedback");
-    expect(tabFromQuery("active")).toBe("active");
-    expect(tabFromQuery("Aktif")).toBe("active");
-    expect(tabFromQuery("digantung")).toBe("suspended");
+  it("?tab=penggunaan opens Penggunaan (the usage-digest e-mail link)", () => {
+    expect(tabFromQuery("penggunaan").tab).toBe("usage");
+    expect(tabFromQuery("usage").tab).toBe("usage");
+    expect(tabFromQuery("maklum-balas").tab).toBe("feedback");
+    expect(tabFromQuery("takwim").tab).toBe("takwim");
   });
 
-  it("missing or unknown = Menunggu", () => {
-    expect(tabFromQuery(null)).toBe("pending");
-    expect(tabFromQuery("")).toBe("pending");
-    expect(tabFromQuery("nonsense")).toBe("pending");
+  it("old org-list links open Masjid with that filter", () => {
+    expect(tabFromQuery("menunggu")).toEqual({ tab: "masjid", filter: "pending" });
+    expect(tabFromQuery("pending")).toEqual({ tab: "masjid", filter: "pending" });
+    expect(tabFromQuery("Aktif")).toEqual({ tab: "masjid", filter: "active" });
+    expect(tabFromQuery("active")).toEqual({ tab: "masjid", filter: "active" });
+    expect(tabFromQuery("digantung")).toEqual({ tab: "masjid", filter: "suspended" });
+    expect(tabFromQuery("masjid")).toEqual({ tab: "masjid", filter: "pending" });
   });
 
-  it("every tab's query value leads back to it", () => {
-    for (const t of VIEW_TABS) expect(tabFromQuery(TAB_QUERY[t])).toBe(t);
+  it("missing or unknown = Ringkasan", () => {
+    expect(tabFromQuery(null).tab).toBe("ringkasan");
+    expect(tabFromQuery("").tab).toBe("ringkasan");
+    expect(tabFromQuery("nonsense").tab).toBe("ringkasan");
+  });
+
+  it("every tab's query value leads back to it (and every Masjid filter too)", () => {
+    for (const tab of TOP_TABS.filter((t) => t !== "masjid")) expect(tabFromQuery(tabQuery({ tab, filter: "pending" })).tab).toBe(tab);
+    for (const filter of TABS) expect(tabFromQuery(tabQuery({ tab: "masjid", filter }))).toEqual({ tab: "masjid", filter });
   });
 });
 

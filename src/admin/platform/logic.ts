@@ -28,25 +28,39 @@ export type PlatformTab = "pending" | "active" | "suspended";
 export const TABS: PlatformTab[] = ["pending", "active", "suspended"];
 
 /**
- * All tabs of /admin/platform: the three org lists plus Penggunaan (usage, PRD usage §7), Maklum balas
- * (feedback) and Takwim (Islamic event dates, PRD enhancements §5.5).
+ * Top-level tabs of /admin/platform (owner panel, _specs/95-PRD-owner-panel.md §2). Ringkasan is the
+ * default; Masjid holds the three org lists. Skrin, Pertumbuhan, Sokongan, Kawalan and Log are added
+ * by later steps (P3–P8); Maklum balas and Takwim stay until they move into Sokongan / Kawalan.
  */
-export type ViewTab = PlatformTab | "usage" | "feedback" | "takwim";
-export const VIEW_TABS: ViewTab[] = [...TABS, "usage", "feedback", "takwim"];
-/** ?tab= value per tab. */
-export const TAB_QUERY: Record<ViewTab, string> = { pending: "pending", active: "active", suspended: "suspended", usage: "penggunaan", feedback: "maklum-balas", takwim: "takwim" };
-/** Tabs that replace the masjid list (no stats, search or counts). */
-export const isToolTab = (k: ViewTab): k is "usage" | "feedback" | "takwim" => k === "usage" || k === "feedback" || k === "takwim";
+export type TopTab = "ringkasan" | "masjid" | "usage" | "feedback" | "takwim";
+export const TOP_TABS: TopTab[] = ["ringkasan", "masjid", "usage", "feedback", "takwim"];
 
-/** The tab named by ?tab= (BM or English names accepted); Menunggu when missing or unknown. */
-export function tabFromQuery(value: string | null | undefined): ViewTab {
+export interface TabState {
+  tab: TopTab;
+  /** The Masjid tab's status filter (kept while another tab is open). */
+  filter: PlatformTab;
+}
+
+/** ?tab= value per tab. The Masjid tab writes its filter (pending | active | suspended), as before. */
+export function tabQuery(s: TabState): string {
+  if (s.tab === "masjid") return s.filter;
+  return { ringkasan: "ringkasan", usage: "penggunaan", feedback: "maklum-balas", takwim: "takwim" }[s.tab];
+}
+
+/**
+ * The tab named by ?tab= (BM or English names accepted). Old links keep working: pending / menunggu,
+ * active / aktif and suspended / digantung open Masjid with that filter. Missing or unknown → Ringkasan.
+ */
+export function tabFromQuery(value: string | null | undefined): TabState {
   const v = (value ?? "").trim().toLowerCase();
-  if (v === "penggunaan" || v === "usage") return "usage";
-  if (v === "maklum-balas" || v === "feedback") return "feedback";
-  if (v === "takwim" || v === "calendar") return "takwim";
-  if (v === "active" || v === "aktif") return "active";
-  if (v === "suspended" || v === "digantung") return "suspended";
-  return "pending";
+  const masjid = (filter: PlatformTab): TabState => ({ tab: "masjid", filter });
+  if (v === "penggunaan" || v === "usage") return { tab: "usage", filter: "pending" };
+  if (v === "maklum-balas" || v === "feedback") return { tab: "feedback", filter: "pending" };
+  if (v === "takwim" || v === "calendar") return { tab: "takwim", filter: "pending" };
+  if (v === "masjid" || v === "pending" || v === "menunggu") return masjid("pending");
+  if (v === "active" || v === "aktif") return masjid("active");
+  if (v === "suspended" || v === "digantung") return masjid("suspended");
+  return { tab: "ringkasan", filter: "pending" };
 }
 
 /** Rejected registrations sit with the suspended ones: both can be reactivated. */

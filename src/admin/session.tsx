@@ -35,7 +35,7 @@ interface AdminSession {
 const Ctx = createContext<AdminSession | null>(null);
 
 type OrgRow = NonNullable<OrgJoin["organisations"]>;
-const ORG_COLS = "id, full_name, short_name, kind, zone, state, district, status, status_reason, logo_path, accent_color";
+const ORG_COLS = "id, full_name, short_name, kind, zone, state, district, status, status_reason, logo_path, accent_color, created_at, reviewed_at";
 
 function toMembership(o: OrgRow, role: MemberRole): Membership {
   return {
@@ -51,6 +51,8 @@ function toMembership(o: OrgRow, role: MemberRole): Membership {
     district: o.district,
     logoPath: o.logo_path,
     accentColor: o.accent_color,
+    createdAt: o.created_at ?? null,
+    reviewedAt: o.reviewed_at ?? null,
   };
 }
 
@@ -59,6 +61,7 @@ interface OrgJoin {
   organisations: {
     id: string; full_name: string; short_name: string; kind: "masjid" | "surau"; zone: string; state: string; district: string;
     status: OrgStatus; status_reason: string | null; logo_path: string | null; accent_color: string;
+    created_at?: string | null; reviewed_at?: string | null;
   } | null;
 }
 

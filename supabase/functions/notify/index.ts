@@ -8,7 +8,7 @@
 // Secrets: RESEND_API_KEY (required), NOTIFY_FROM (default "Masjid View <onboarding@resend.dev>"),
 //          APP_URL (default https://masjidview.my).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { decisionEmail, mayNotify, mayNotifyTicket, ownerEmail, ticketReplyEmail, type Email, type Lang, type NotifyType, type OrgForEmail, type TicketForEmail } from "./email.ts";
+import { autoApproved, decisionEmail, mayNotify, mayNotifyTicket, ownerEmail, ticketReplyEmail, type Email, type Lang, type NotifyType, type OrgForEmail, type TicketForEmail } from "./email.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
 
   const { data: org } = await admin
     .from("organisations")
-    .select("id, kind, full_name, short_name, state, district, zone, contact_phone, status, status_reason, created_by, created_at, reviewed_at")
+    .select("id, kind, full_name, short_name, state, district, zone, contact_phone, status, status_reason, created_by, created_at, reviewed_at, reviewed_by")
     .eq("id", body.org_id)
     .maybeSingle();
   if (!org) return json(404, { error: "not_found" });
@@ -80,9 +80,27 @@ Deno.serve(async (req) => {
 
   let mail: Email;
   if (body.type === "registered") {
+    const o = org as OrgForEmail;
+    const registrant = await emailOf(org.created_by);
+    // Why it was held (audit detail.held, written by register_org since 0019); null when approved automatically.
+    const { data: reg } = await admin
+      .from("platform_audit").select("detail")
+      .eq("org_id", org.id).eq("action", "org.register")
+      .order("id", { ascending: false }).limit(1).maybeSingle();
+    const held = typeof reg?.detail?.held === "string" ? reg.detail.held : null;
     const to = (await Promise.all(ownerIds.map(emailOf))).filter((e): e is string => Boolean(e));
-    if (to.length === 0) return json(200, { sent: 0 });
-    mail = ownerEmail(org as OrgForEmail, await emailOf(org.created_by), to, APP_URL);
+    let sent = 0;
+    let failed = false;
+    if (to.length > 0) {
+      const r = await send(ownerEmail(o, registrant, to, APP_URL, held));
+      if (r.ok) sent += to.length; else failed = true;
+    }
+    // Approved automatically → the registrant also gets the "approved" e-mail with the TV steps (§12.3).
+    if (autoApproved(o) && registrant) {
+      const r = await send(decisionEmail(o, registrant, await langOf(org.created_by), APP_URL));
+      if (r.ok) sent += 1; else failed = true;
+    }
+    return failed && sent === 0 ? json(502, { error: "send_failed" }) : json(200, { sent });
   } else {
     const to = await emailOf(org.created_by);
     if (!to) return json(200, { sent: 0 });

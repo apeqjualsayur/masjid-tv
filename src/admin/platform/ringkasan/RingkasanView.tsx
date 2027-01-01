@@ -11,7 +11,8 @@ import { model as usageModel } from "../../usage/model";
 import type { UsageReport } from "../../usage/types";
 import { card, h2, hint, pill, primaryBtn } from "../../usage/ui";
 import type { TabState } from "../logic";
-import { ACTIONS_MAX, actionItems, costSummary, funnelSteps, healthCards, taskPill, type ActionItem, type HealthCard, type HealthKey, type OpsReport, type Overview } from "../model";
+import { REASON_MAX, reasonError } from "../logic";
+import { ACTIONS_MAX, actionItems, costSummary, funnelSteps, healthCards, taskPill, uncheckedNotes, type ActionItem, type HealthCard, type HealthKey, type OpsReport, type Overview, type UncheckedOrg } from "../model";
 import { usePlatformData } from "../usePlatformData";
 
 export const RING_REFRESH_MS = 2 * 60_000;
@@ -22,6 +23,10 @@ export function RingkasanView({ onOpen }: { onOpen: (s: TabState) => void }) {
   const ops = usePlatformData<OpsReport>("platform_ops", undefined, { refreshMs: RING_REFRESH_MS });
   const ov = usePlatformData<Overview>("platform_overview", { p_days: 90 }, { refreshMs: RING_REFRESH_MS });
   const usage = usePlatformData<UsageReport>("platform_usage", undefined, { refreshMs: RING_REFRESH_MS });
+  // 0019: missing before the migration → the section just stays hidden.
+  const fresh = usePlatformData<UncheckedOrg[]>("platform_new_unchecked", undefined, { refreshMs: RING_REFRESH_MS });
+  const [checking, setChecking] = useState<string | null>(null);
+  const [suspending, setSuspending] = useState<UncheckedOrg | null>(null);
   const { toast, node: toasts } = useToasts();
   const [sheet, setSheet] = useState<HealthKey | null>(null);
   const [all, setAll] = useState(false);
@@ -36,7 +41,18 @@ export function RingkasanView({ onOpen }: { onOpen: (s: TabState) => void }) {
   const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00+08:00` : iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
   const rm = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const n = (v: number) => v.toLocaleString(locale);
-  const reloadAll = () => Promise.all([ops.reload(), ov.reload(), usage.reload()]);
+  const reloadAll = () => Promise.all([ops.reload(), ov.reload(), usage.reload(), fresh.reload()]);
+
+  const markChecked = async (o: UncheckedOrg) => {
+    setChecking(o.org_id);
+    const { error } = await getSupabase().rpc("platform_mark_checked", { p_org: o.org_id });
+    setChecking(null);
+    if (error) toast("error", t("platform.ring.new.error", { message: error.message }));
+    else {
+      toast("ok", t("platform.ring.new.checked", { name: o.name }));
+      await fresh.reload();
+    }
+  };
   const loading = ops.loading || ov.loading || usage.loading;
   const updated = [ops.updatedAt, ov.updatedAt].filter((x): x is number => x != null);
 
@@ -146,6 +162,29 @@ export function RingkasanView({ onOpen }: { onOpen: (s: TabState) => void }) {
         {/* 2. Perlu tindakan */}
         <section aria-labelledby="ring-actions" className={card}>
           <h2 id="ring-actions" className={h2}>{t("platform.ring.action.heading")}</h2>
+          {(fresh.data ?? []).length > 0 && (
+            <div className="flex flex-col gap-1 rounded-xl bg-adm-ground p-3">
+              <h3 className="text-[14px] font-extrabold">{t("platform.ring.new.heading", { n: fresh.data!.length })}</h3>
+              <ul>
+                {fresh.data!.map((x) => {
+                  const notes = uncheckedNotes(x);
+                  return (
+                    <li key={x.org_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-adm-hair py-2.5 last:border-0">
+                      <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-0.5">
+                        <span className="text-[14px] font-bold">{x.full_name}</span>
+                        <span className="text-[12px] text-adm-muted tabular-nums">{t("platform.ring.new.line", { zone: x.zone, date: day(x.created_at), n: x.screens })}</span>
+                        {notes.map((nt) => (
+                          <span key={nt.key} className="text-[12px] font-bold text-[#8A5300]">{t(nt.key, nt.vars)}</span>
+                        ))}
+                      </div>
+                      <button type="button" onClick={() => markChecked(x)} disabled={checking === x.org_id} className={`${btn} flex-none`}>{t("platform.ring.new.ok")}</button>
+                      <button type="button" onClick={() => setSuspending(x)} className={`${btn} flex-none text-adm-danger`}>{t("platform.ring.new.suspend")}</button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           {actions.length === 0 ? (
             <p className={hint}>{t("platform.ring.action.none")}</p>
           ) : (
@@ -257,7 +296,58 @@ export function RingkasanView({ onOpen }: { onOpen: (s: TabState) => void }) {
           </div>
         )}
       </Dialog>
+      {suspending && (
+        <SuspendDialog
+          org={suspending}
+          onClose={() => setSuspending(null)}
+          onDone={async () => {
+            setSuspending(null);
+            await Promise.all([fresh.reload(), ov.reload()]);
+          }}
+          toast={toast}
+        />
+      )}
       {toasts}
     </div>
+  );
+}
+
+/** Gantung from "Baru didaftar — semak": the existing review_org suspend, with a reason. */
+function SuspendDialog({ org, onClose, onDone, toast }: { org: UncheckedOrg; onClose: () => void; onDone: () => Promise<void>; toast: (kind: "ok" | "error", text: string) => void }) {
+  const { t } = useT();
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
+  const err = reasonError("suspend", reason);
+  const submit = async () => {
+    setTried(true);
+    if (err || busy) return;
+    setBusy(true);
+    const { error } = await getSupabase().rpc("review_org", { p_org: org.org_id, p_action: "suspend", p_reason: reason.trim() });
+    setBusy(false);
+    if (error) return toast("error", t("platform.ring.new.error", { message: error.message }));
+    toast("ok", t("platform.done.suspend", { name: org.name }));
+    await onDone();
+  };
+  return (
+    <Dialog open onClose={onClose} title={t("platform.ring.new.suspendTitle", { name: org.name })}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <p className={hint}>{t("platform.ring.new.suspendHint")}</p>
+        <label className="flex flex-col gap-1.5 text-[13px] font-bold text-[#3A4E45]">
+          {t("platform.reason")}
+          <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={REASON_MAX} rows={3} aria-invalid={tried && Boolean(err)} className="rounded-xl border border-adm-line bg-white px-3.5 py-2.5 text-[15px] font-normal text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-green" />
+          {tried && err && <span className="text-[13px] font-semibold text-adm-danger">{t(err)}</span>}
+        </label>
+        <button type="submit" disabled={busy} className="h-12 rounded-xl bg-adm-danger px-4 text-[15px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-danger disabled:opacity-60">
+          {t("platform.ring.new.suspendConfirm")}
+        </button>
+      </form>
+    </Dialog>
   );
 }

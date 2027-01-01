@@ -82,7 +82,13 @@
     "allScreens": "All screens",
     "nScreens": "{n} screens",
     "oneScreen": "1 screen",
-    "loadError": "Could not load data: {message}"
+    "loadError": "Could not load data: {message}",
+    "welcome": {
+      "title": "Your masjid is active",
+      "body": "Next: set up the TV. Open masjidview.my/tv on the masjid TV to get a code, then enter that code here.",
+      "pair": "Set up TV",
+      "dismiss": "Close the welcome message"
+    }
   },
   "duration": {
     "hm": "{h} h {m} min",
@@ -370,6 +376,22 @@
           "usage": "See the Usage tab for the limits and costs.",
           "dates": "Key dates (such as the domain expiry) are set in Ops settings. Renew before that date."
         }
+      },
+      "new": {
+        "heading": "Newly registered — check ({n})",
+        "line": "{zone} · registered {date} · {n} TV",
+        "note": {
+          "name": "Similar name: {names}",
+          "phone": "Same phone: {names}",
+          "zone": "Zone {zone} is not in {state}"
+        },
+        "ok": "OK",
+        "suspend": "Suspend",
+        "checked": "{name} marked as checked.",
+        "error": "Did not work: {message}",
+        "suspendTitle": "Suspend {name}?",
+        "suspendHint": "This masjid's TVs will show the suspended screen and its admins cannot publish. You can reactivate it later.",
+        "suspendConfirm": "Suspend masjid"
       }
     },
     "title": "Platform admin",
@@ -770,7 +792,8 @@
         "notesLong": "At most 4000 characters.",
         "dateKey": "Date key: lower-case letters, digits and _ (e.g. domain_expiry).",
         "date": "Not a valid date.",
-        "dateDup": "Repeated date key."
+        "dateDup": "Repeated date key.",
+        "dailyMax": "Enter a number from 1 to 100."
       },
       "flags": "Features",
       "flagsHint": "Turn a new feature on for the pilot masjid first, then for everyone. Code checks hasFlag('key').",
@@ -816,7 +839,11 @@
         "date": "Date",
         "removeDate": "Remove date",
         "addDate": "Add date",
-        "notes": "Notes"
+        "notes": "Notes",
+        "auto_title": "Automatic approval",
+        "auto_approve": "Approve new registrations automatically",
+        "auto_hint": "New masjids go live straight away. Possible duplicates, zone mismatches and anything over the daily limit still wait for your approval.",
+        "auto_approve_daily_max": "Daily limit (24 hours)"
       }
     },
     "sokongan": {

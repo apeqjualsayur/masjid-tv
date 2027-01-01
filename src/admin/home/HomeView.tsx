@@ -1,14 +1,17 @@
 "use client";
 // Utama (designs/admin/Home = phone, D-Home = computer). Same components; CSS decides the layout.
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { formatHijri, formatTime, type ScheduleState } from "@/core";
 import { slideTitle, type TemplateKey } from "@/templates";
 import { useT } from "../i18n";
-import { ROUTES } from "../routing";
+import { LOGO_FAILED_KEY } from "../register/RegisterView";
+import { ADD_PARAM, ROUTES } from "../routing";
 import { ThemeThumb } from "../screens/ThemeThumb";
 import { useAdmin } from "../session";
+import { GuideLink } from "../shell/AdminShell";
 import { ICON, Icon } from "../shell/icons";
-import { durationParts, isOnline, liveSlides, offlineFor, targetCount, type ScreenRow, type SlideRow } from "./logic";
+import { durationParts, isOnline, liveSlides, offlineFor, targetCount, welcomeDue, welcomeKey, type ScreenRow, type SlideRow } from "./logic";
 import { useHomeData } from "./useHomeData";
 
 
@@ -25,6 +28,52 @@ export function useDuration() {
     if (h > 0) return t("duration.h", { h });
     return t("duration.m", { m });
   };
+}
+
+/** One-time welcome for a masjid approved automatically (_specs/95 §12.2); dismiss is remembered per browser. */
+function WelcomeCard({ now }: { now: number }) {
+  const { t } = useT();
+  const { current, readOnly } = useAdmin();
+  const [dismissed, setDismissed] = useState(true); // true until localStorage is read: no flash
+  const [logoFailed, setLogoFailed] = useState(false);
+  const orgId = current?.orgId ?? null;
+  useEffect(() => {
+    if (!orgId) return;
+    try {
+      setDismissed(localStorage.getItem(welcomeKey(orgId)) === "1");
+      if (sessionStorage.getItem(LOGO_FAILED_KEY) === orgId) {
+        setLogoFailed(true);
+        sessionStorage.removeItem(LOGO_FAILED_KEY);
+      }
+    } catch {
+      setDismissed(false);
+    }
+  }, [orgId]);
+  if (!current || readOnly || !welcomeDue(current, now, dismissed)) return null;
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      localStorage.setItem(welcomeKey(current.orgId), "1");
+    } catch {}
+  };
+  return (
+    <section aria-labelledby="welcome-title" className={`${card} flex flex-col gap-3 border-l-4 border-adm-green p-5`}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="welcome-title" className="text-[17px] font-extrabold">{t("home.welcome.title")}</h2>
+        <button type="button" onClick={dismiss} aria-label={t("home.welcome.dismiss")} className="-m-2 flex h-11 w-11 flex-none items-center justify-center rounded-full text-adm-muted hover:bg-adm-hair focus-visible:outline-2 focus-visible:outline-adm-green">
+          <Icon d={ICON.close} size={20} />
+        </button>
+      </div>
+      <p className="text-[14px] leading-[1.5] text-adm-muted">{t("home.welcome.body")}</p>
+      {logoFailed && <p role="status" className="rounded-xl bg-[#FFF4DF] px-3.5 py-3 text-[14px] leading-[1.45] text-[#6B4A12]">{t("pending.logoFailed")}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Link href={`${ROUTES.screens}?${ADD_PARAM}=1`} className="flex h-11 items-center rounded-xl bg-adm-green px-[18px] text-[14px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-green">
+          {t("home.welcome.pair")}
+        </Link>
+        <GuideLink className="flex min-h-11 items-center text-[14px] font-bold text-adm-green" />
+      </div>
+    </section>
+  );
 }
 
 function NextPrayerCard({ schedule, loading }: { schedule: ScheduleState | null; loading: boolean }) {
@@ -216,6 +265,7 @@ export function HomeView({ now, schedule, loading }: { now: number; schedule: Sc
       )}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5 lg:gap-6">
+          <WelcomeCard now={now} />
           <NextPrayerCard schedule={schedule} loading={loading} />
           <QuickActions />
           <div className="lg:hidden">

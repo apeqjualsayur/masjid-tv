@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRESH_MS, decisionEmail, escapeHtml, mayNotify, mayNotifyTicket, ownerEmail, ticketRef, ticketReplyEmail, type OrgForEmail, type TicketForEmail } from "./email";
+import { FRESH_MS, HELD_TEXT, autoApproved, decisionEmail, heldText, escapeHtml, mayNotify, mayNotifyTicket, ownerEmail, ticketRef, ticketReplyEmail, type OrgForEmail, type TicketForEmail } from "./email";
 
 const NOW = Date.parse("2026-10-22T10:00:00Z");
 const org = (over: Partial<OrgForEmail> = {}): OrgForEmail => ({
@@ -83,5 +83,42 @@ describe("ticket_reply", () => {
     const en = ticketReplyEmail(ticket(), "ajk@example.com", "en", "https://masjidview.my");
     expect(en.subject).toBe("Reply to ticket MV-000123");
     expect(en.text).toContain("My tickets");
+  });
+});
+
+describe("auto-approval (_specs/95 §12.3)", () => {
+  const auto = org({ status: "active", reviewed_at: "2026-10-22T09:55:00Z", reviewed_by: null });
+  it("registered: also allowed for an org approved automatically, still only the registrant within 15 minutes", () => {
+    expect(autoApproved(auto)).toBe(true);
+    expect(mayNotify("registered", auto, "user-r", false, NOW)).toEqual({ ok: true });
+    expect(mayNotify("registered", auto, "someone-else", false, NOW)).toMatchObject({ ok: false, status: 403 });
+    expect(mayNotify("registered", { ...auto, created_at: new Date(NOW - FRESH_MS - 1000).toISOString() }, "user-r", false, NOW)).toMatchObject({ ok: false, error: "too_old" });
+  });
+  it("approved by the owner is not 'automatic' and cannot trigger 'registered'", () => {
+    const byOwner = { ...auto, reviewed_by: "owner" };
+    expect(autoApproved(byOwner)).toBe(false);
+    expect(mayNotify("registered", byOwner, "user-r", false, NOW)).toMatchObject({ ok: false, error: "not_pending" });
+    expect(mayNotify("registered", org({ status: "suspended", reviewed_at: "2026-10-22T09:55:00Z", reviewed_by: null }), "user-r", false, NOW)).toMatchObject({ ok: false, error: "not_pending" });
+  });
+  it("owner e-mail says approved automatically", () => {
+    const mail = ownerEmail(auto, "ajk@example.com", ["owner@example.com"], "https://masjidview.my", null);
+    expect(mail.subject).toBe("Masjid baharu (diluluskan automatik): Surau Al-Hidayah <Taman & Melati>");
+    expect(mail.text).toContain("Masjid baharu diluluskan automatik");
+    expect(mail.html).toContain("Baru didaftar");
+    expect(mail.text).not.toContain("Sebab menunggu");
+  });
+  it("owner e-mail when held: today's subject plus the reason", () => {
+    const mail = ownerEmail(org(), "ajk@example.com", ["owner@example.com"], "https://masjidview.my", "duplicate");
+    expect(mail.subject).toBe("Pendaftaran baharu: Surau Al-Hidayah <Taman & Melati>");
+    expect(mail.text).toContain("Pendaftaran baharu menunggu kelulusan");
+    expect(mail.text).toContain("Sebab menunggu: Mungkin sama dengan masjid lain di zon yang sama");
+    for (const h of ["off", "zone_state", "daily_max"] as const) expect(ownerEmail(org(), null, ["o@x"], "https://m", h).text).toContain(HELD_TEXT[h]);
+    expect(ownerEmail(org(), null, ["o@x"], "https://m", "weird").text).not.toContain("Sebab menunggu");
+    expect(heldText(null)).toBeNull();
+  });
+  it("registrant gets the approved e-mail with the TV steps", () => {
+    const mail = decisionEmail(auto, "ajk@example.com", "ms", "https://masjidview.my");
+    expect(mail.subject).toContain("telah diluluskan");
+    expect(mail.text).toContain("masjidview.my/tv");
   });
 });

@@ -17,7 +17,13 @@ export interface Membership {
   district: string;
   logoPath: string | null;
   accentColor: string;
+  /** When registered and when approved; equal (same transaction) = approved automatically (_specs/95 §12). */
+  createdAt?: string | null;
+  reviewedAt?: string | null;
 }
+
+/** /admin/skrin/?tambah=1 opens "Tambah skrin" (the welcome card on Utama). */
+export const ADD_PARAM = "tambah";
 
 /** Static export: real folders with trailing slashes, no dynamic segments. */
 export const ROUTES = {

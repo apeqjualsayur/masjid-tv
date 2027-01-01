@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   STATES, changedSettings, confirmed, draftErrors, draftFromRow, draftPayload, flagErrors, isoToMyt, mytInput, mytToIso, newDraft, settingsErrors, sortBroadcasts, toForm,
-  type BroadcastDraft, type BroadcastRow, type OpsSettings,
+  hasAutoApprove, type BroadcastDraft, type BroadcastRow, type OpsSettings,
 } from "./model";
 
 const NOW = Date.parse("2027-01-01T04:00:00Z"); // 12:00 in Malaysia
@@ -103,5 +103,19 @@ describe("ops settings", () => {
     expect(settingsErrors({ ...f, dates: [{ key: "Bad Key", date: "2027-01-01" }] }).dates).toBe("dateKey");
     expect(settingsErrors({ ...f, dates: [{ key: "x_key", date: "" }] }).dates).toBe("date");
     expect(settingsErrors({ ...f, dates: [{ key: "x_key", date: "2027-01-01" }, { key: "x_key", date: "2027-01-02" }] }).dates).toBe("dateDup");
+  });
+  it("auto-approval (_specs/95 §12): hidden and never sent before 0019; sent only when changed after", () => {
+    expect(hasAutoApprove(orig)).toBe(false);
+    expect(changedSettings(orig, toForm(orig))).toEqual({});
+    const with0019: OpsSettings = { ...orig, auto_approve: true, auto_approve_daily_max: 10 };
+    expect(hasAutoApprove(with0019)).toBe(true);
+    const f = toForm(with0019);
+    expect(changedSettings(with0019, f)).toEqual({});
+    f.auto_approve = false;
+    f.auto_approve_daily_max = "5";
+    expect(changedSettings(with0019, f)).toEqual({ auto_approve: false, auto_approve_daily_max: 5 });
+    expect(settingsErrors({ ...f, auto_approve_daily_max: "0" }).auto_approve_daily_max).toBe("dailyMax");
+    expect(settingsErrors({ ...f, auto_approve_daily_max: "101" }).auto_approve_daily_max).toBe("dailyMax");
+    expect(settingsErrors({ ...f, auto_approve_daily_max: "100" }).auto_approve_daily_max).toBeUndefined();
   });
 });

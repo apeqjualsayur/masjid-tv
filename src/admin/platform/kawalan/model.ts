@@ -162,6 +162,9 @@ export interface OpsSettings {
   burst_orgs: number;
   dates: Record<string, string>;
   notes: string | null;
+  /** Auto-approval (_specs/95 §12); missing until migration 0019 is applied. */
+  auto_approve?: boolean;
+  auto_approve_daily_max?: number;
 }
 
 export interface SettingsForm {
@@ -175,6 +178,8 @@ export interface SettingsForm {
   burst_orgs: string;
   dates: { key: string; date: string }[];
   notes: string;
+  auto_approve: boolean;
+  auto_approve_daily_max: string;
 }
 
 const hhmm = (t: string) => (t ?? "").slice(0, 5);
@@ -190,8 +195,13 @@ export function toForm(s: OpsSettings): SettingsForm {
     burst_orgs: String(s.burst_orgs),
     dates: Object.entries(s.dates ?? {}).map(([key, date]) => ({ key, date: String(date) })).sort((a, b) => a.date.localeCompare(b.date)),
     notes: s.notes ?? "",
+    auto_approve: s.auto_approve ?? true,
+    auto_approve_daily_max: String(s.auto_approve_daily_max ?? 10),
   };
 }
+
+/** The auto-approval controls need migration 0019 (ops_update_settings rejects unknown keys before it). */
+export const hasAutoApprove = (s: OpsSettings) => typeof s.auto_approve === "boolean";
 
 export type SettingsField = keyof SettingsForm;
 const DATE_KEY = /^[a-z][a-z0-9_]{1,39}$/;
@@ -206,6 +216,7 @@ export function settingsErrors(f: SettingsForm): Partial<Record<SettingsField, s
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.quiet_to)) e.quiet_to = "time";
   if (!intIn(f.digest_hour, 0, 23)) e.digest_hour = "hour";
   if (!intIn(f.burst_orgs, 2, 50)) e.burst_orgs = "burst";
+  if (!intIn(f.auto_approve_daily_max, 1, 100)) e.auto_approve_daily_max = "dailyMax";
   if (f.notes.length > 4000) e.notes = "notesLong";
   const seen = new Set<string>();
   for (const r of f.dates) {
@@ -233,6 +244,8 @@ function formValues(f: SettingsForm): Record<string, unknown> {
     burst_orgs: +f.burst_orgs,
     dates,
     notes: f.notes,
+    auto_approve: f.auto_approve,
+    auto_approve_daily_max: +f.auto_approve_daily_max,
   };
 }
 

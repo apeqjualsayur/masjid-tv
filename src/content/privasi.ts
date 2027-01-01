@@ -2,7 +2,7 @@
 // files so the whole notice can be reviewed (and replaced) in one place. DRAFT until reviewed.
 
 export const CONTACT_EMAIL = "hubungi@masjidview.my";
-export const UPDATED = "2026-12-31";
+export const UPDATED = "2027-01-01";
 
 export interface PrivacySection {
   heading: string;
@@ -54,6 +54,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
         list: [
           "Pentadbir masjid itu sendiri (maksimum dua orang).",
           "Pemilik platform Masjid View, untuk menyemak pendaftaran dan memberi sokongan.",
+          "Untuk memberi sokongan, pemilik platform boleh melihat kandungan panel masjid anda dalam mod lihat sahaja (tanpa mengubah apa-apa). Setiap kali ini dilakukan, ia direkodkan dalam log.",
           "Kandungan yang diterbitkan dipaparkan di skrin TV masjid dan boleh dilihat oleh orang ramai di masjid. Logo dan poster disimpan pada pautan rawak yang tidak disenaraikan di mana-mana.",
           "Penyedia perkhidmatan yang kami gunakan: Supabase (pangkalan data dan storan fail), Cloudflare (laman web dan kiraan lawatan), Google (log masuk), Resend (e-mel) dan Sentry (laporan ralat teknikal: jenis pelayar, halaman dan mesej ralat, tanpa nama atau e-mel). Mereka memproses data bagi pihak kami sahaja.",
         ],
@@ -119,6 +120,7 @@ export const PRIVACY: Record<"ms" | "en", PrivacyText> = {
         list: [
           "The masjid\u2019s own administrators (at most two people).",
           "The Masjid View platform owner, to review registrations and give support.",
+          "To give support, the platform owner may view your masjid’s admin content in a view-only mode (without changing anything). Every such view is recorded in a log.",
           "Published content is shown on the masjid\u2019s TV screens and can be seen by people at the masjid. Logos and posters are stored at random, unlisted links.",
           "The service providers we use: Supabase (database and file storage), Cloudflare (website and visit counts), Google (sign-in), Resend (e-mail) and Sentry (technical error reports: browser type, page and error message, without names or e-mail addresses). They process data only on our behalf.",
         ],

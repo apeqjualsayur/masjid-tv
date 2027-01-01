@@ -16,6 +16,7 @@ import { BroadcastBanner } from "../broadcasts/BroadcastBanner";
 import { useFlags } from "../flags";
 import { statusUrl } from "@/lib/analytics";
 import { ReportButton, ReportSheet } from "../support/ReportSheet";
+import { ReadOnlyBoundary, ViewAsBar } from "./ReadOnly";
 
 export interface NavItem {
   key: "home" | "content" | "petugas" | "screens" | "settings" | "members" | "feedback" | "platform";
@@ -160,7 +161,7 @@ function Sidebar({ items, path }: { items: NavItem[]; path: string | null }) {
   const router = useRouter();
   const org = a.current;
   return (
-    <aside className="fixed inset-y-0 left-0 hidden w-[248px] flex-col gap-[22px] border-r border-[#DCE6E1] bg-white px-4 py-6 lg:flex">
+    <aside className={`fixed ${a.readOnly ? "top-11" : "top-0"} bottom-0 left-0 hidden w-[248px] flex-col gap-[22px] border-r border-[#DCE6E1] bg-white px-4 py-6 lg:flex`}>
       <div className="flex items-center gap-2.5 px-2">
         <LogoMark size={34} />
         <span className="text-[18px] font-extrabold">{t("app.name")}</span>
@@ -280,7 +281,8 @@ export function AdminShell({ children, title, subtitle, actions }: { children: R
   const items = navItems(a.role, a.isPlatformAdmin);
   useFlags(); // my_flags() once per session; hasFlag(key) anywhere after (src/admin/flags.ts)
   return (
-    <div className="min-h-full">
+    <div className={`min-h-full ${a.readOnly ? "pt-11" : ""}`}>
+      <ViewAsBar />
       <Sidebar items={items} path={path} />
       <div className="lg:pl-[248px]">
         <PhoneHeader onAccount={() => setAccount(true)} />
@@ -296,7 +298,7 @@ export function AdminShell({ children, title, subtitle, actions }: { children: R
               {actions && <div className="flex gap-2.5">{actions}</div>}
             </div>
           )}
-          {children}
+          <ReadOnlyBoundary readOnly={a.readOnly}>{children}</ReadOnlyBoundary>
         </main>
       </div>
       <BottomNav items={items} path={path} />

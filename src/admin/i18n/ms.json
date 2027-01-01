@@ -251,7 +251,8 @@
       "skrin": "Skrin",
       "kawalan": "Kawalan",
       "sokongan": "Sokongan",
-      "pertumbuhan": "Pertumbuhan"
+      "pertumbuhan": "Pertumbuhan",
+      "log": "Log"
     },
     "statusTabs": "Status masjid",
     "ring": {
@@ -551,7 +552,6 @@
         "never": "Belum pernah"
       },
       "viewAs": "Lihat sebagai masjid ini",
-      "viewAsLater": "Akan datang: lihat panel masjid ini tanpa mengubah apa-apa.",
       "bump": "Segar semula kandungan",
       "bumpConfirm": "Semua TV {name} akan memuat semula kandungan penuh pada penyegerakan seterusnya. Teruskan?",
       "bumpDone": "Kandungan disegarkan ({n} masjid).",
@@ -586,7 +586,8 @@
         "member_not_found": "Admin yang hendak diganti tidak dijumpai.",
         "org_full": "Masjid ini sudah ada 2 admin. Pilih seorang untuk diganti.",
         "other": "Tidak berjaya: {message}"
-      }
+      },
+      "viewAsHint": "Buka panel masjid ini dalam mod lihat sahaja. Tiada apa yang boleh diubah, dan setiap lawatan direkodkan dalam Log."
     },
     "skrin": {
       "summary": "{online} dalam talian · {offline} luar talian · {old} app lama",
@@ -887,6 +888,58 @@
         "two_admins": "Pentadbir kedua",
         "custom_logo": "Logo sendiri",
         "tv_app": "Aplikasi TV (bukan pelayar)"
+      }
+    },
+    "log": {
+      "groups": "Jenis tindakan",
+      "group": {
+        "all": "Semua",
+        "masjid": "Masjid",
+        "akaun": "Akaun",
+        "skrin": "Skrin",
+        "kawalan": "Kawalan",
+        "sokongan": "Sokongan",
+        "lihat": "Lihat sebagai"
+      },
+      "masjid": "Masjid",
+      "allMasjid": "Semua masjid",
+      "from": "Dari",
+      "to": "Hingga",
+      "loadError": "Tidak dapat memuatkan log: {message}",
+      "empty": "Tiada rekod.",
+      "system": "Sistem",
+      "more": "Muat lagi",
+      "end": "Tiada lagi rekod.",
+      "action": {
+        "org_register": "Pendaftaran masjid",
+        "org_approve": "Masjid diluluskan",
+        "org_reject": "Pendaftaran ditolak",
+        "org_suspend": "Masjid digantung",
+        "org_reactivate": "Masjid diaktifkan semula",
+        "org_pending": "Kembali menunggu",
+        "org_delete": "Masjid dipadam",
+        "org_purge": "Data masjid dipadam",
+        "org_bump": "Segar semula kandungan",
+        "org_note": "Nota pemilik",
+        "org_checked": "Pendaftaran disemak",
+        "member_add": "Pentadbir ditambah",
+        "member_replace": "Pentadbir ditukar",
+        "member_remove": "Pentadbir dikeluarkan",
+        "screen_pair": "Skrin dipasang",
+        "screen_revoke": "Skrin dibatalkan",
+        "screen_remove": "Skrin dipadam",
+        "screen_command": "Arahan ke TV",
+        "broadcast_create": "Makluman dibuat",
+        "broadcast_update": "Makluman diubah",
+        "broadcast_cancel": "Makluman dibatalkan",
+        "flag_save": "Ciri disimpan",
+        "flag_delete": "Ciri dipadam",
+        "ops_settings": "Tetapan operasi",
+        "ticket_update": "Tiket dikemas kini",
+        "contribution_create": "Sumbangan ditambah",
+        "contribution_update": "Sumbangan diubah",
+        "contribution_delete": "Sumbangan dipadam",
+        "view_as_open": "Lihat sebagai masjid"
       }
     }
   },
@@ -2112,5 +2165,10 @@
     "loadError": "Tidak dapat memuatkan tiket: {message}",
     "none": "Belum ada tiket.",
     "reply": "Balasan Masjid View"
+  },
+  "viewAs": {
+    "bar": "Mod lihat sahaja — {name}",
+    "exit": "Keluar",
+    "tooltip": "Mod lihat sahaja"
   }
 }

@@ -17,6 +17,7 @@ import { SkrinView } from "./skrin/SkrinView";
 import { KawalanView } from "./kawalan/KawalanView";
 import { SokonganView } from "./sokongan/SokonganView";
 import { PertumbuhanView } from "./pertumbuhan/PertumbuhanView";
+import { LogView } from "./log/LogView";
 import { TakwimView } from "./TakwimView";
 import { ContactButton, PendingContext, StalePill } from "./masjid/Extras";
 import { JadualView } from "./masjid/JadualView";
@@ -298,6 +299,8 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
         />
       ) : top === "sokongan" ? (
         <SokonganView orgById={(id) => ownerById.get(id)} onOpenOrg={setDrawerId} onOrgChanged={reload} toast={toast} />
+      ) : top === "log" ? (
+        <LogView orgs={owner.data ?? []} onOpenOrg={setDrawerId} />
       ) : top === "kawalan" ? (
         <KawalanView toast={toast} />
       ) : top === "usage" ? (

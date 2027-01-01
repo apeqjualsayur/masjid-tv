@@ -251,7 +251,8 @@
       "skrin": "Screens",
       "kawalan": "Controls",
       "sokongan": "Support",
-      "pertumbuhan": "Growth"
+      "pertumbuhan": "Growth",
+      "log": "Log"
     },
     "statusTabs": "Masjid status",
     "ring": {
@@ -551,7 +552,6 @@
         "never": "Never"
       },
       "viewAs": "View as this masjid",
-      "viewAsLater": "Coming soon: see this masjid's panel without changing anything.",
       "bump": "Refresh content",
       "bumpConfirm": "Every TV of {name} will reload its full content on the next sync. Continue?",
       "bumpDone": "Content refreshed ({n} masjid).",
@@ -586,7 +586,8 @@
         "member_not_found": "The admin to replace was not found.",
         "org_full": "This masjid already has 2 admins. Pick one to replace.",
         "other": "Failed: {message}"
-      }
+      },
+      "viewAsHint": "Open this masjid's panel in view-only mode. Nothing can be changed, and every visit is recorded in the Log."
     },
     "skrin": {
       "summary": "{online} online · {offline} offline · {old} old app",
@@ -887,6 +888,58 @@
         "two_admins": "Second admin",
         "custom_logo": "Own logo",
         "tv_app": "TV app (not browser)"
+      }
+    },
+    "log": {
+      "groups": "Action type",
+      "group": {
+        "all": "All",
+        "masjid": "Masjid",
+        "akaun": "Accounts",
+        "skrin": "Screens",
+        "kawalan": "Controls",
+        "sokongan": "Support",
+        "lihat": "View as"
+      },
+      "masjid": "Masjid",
+      "allMasjid": "All masjids",
+      "from": "From",
+      "to": "To",
+      "loadError": "Could not load the log: {message}",
+      "empty": "No entries.",
+      "system": "System",
+      "more": "Load more",
+      "end": "No more entries.",
+      "action": {
+        "org_register": "Masjid registered",
+        "org_approve": "Masjid approved",
+        "org_reject": "Registration rejected",
+        "org_suspend": "Masjid suspended",
+        "org_reactivate": "Masjid reactivated",
+        "org_pending": "Back to pending",
+        "org_delete": "Masjid deleted",
+        "org_purge": "Masjid data deleted",
+        "org_bump": "Content refreshed",
+        "org_note": "Owner note",
+        "org_checked": "Registration checked",
+        "member_add": "Admin added",
+        "member_replace": "Admin replaced",
+        "member_remove": "Admin removed",
+        "screen_pair": "Screen paired",
+        "screen_revoke": "Screen revoked",
+        "screen_remove": "Screen deleted",
+        "screen_command": "TV command",
+        "broadcast_create": "Notice created",
+        "broadcast_update": "Notice changed",
+        "broadcast_cancel": "Notice cancelled",
+        "flag_save": "Feature flag saved",
+        "flag_delete": "Feature flag deleted",
+        "ops_settings": "Operations settings",
+        "ticket_update": "Ticket updated",
+        "contribution_create": "Contribution added",
+        "contribution_update": "Contribution changed",
+        "contribution_delete": "Contribution deleted",
+        "view_as_open": "Viewed as masjid"
       }
     }
   },
@@ -2112,5 +2165,10 @@
     "loadError": "Could not load tickets: {message}",
     "none": "No tickets yet.",
     "reply": "Reply from Masjid View"
+  },
+  "viewAs": {
+    "bar": "View-only mode — {name}",
+    "exit": "Exit",
+    "tooltip": "View-only mode"
   }
 }

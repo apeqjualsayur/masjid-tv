@@ -24,12 +24,18 @@ export function UsageMeter({ m, r, collecting, daysOfData, rpsNow }: { m: UsageM
   const source = (() => {
     switch (m.key) {
       case "egress":
-      case "cached":
         return m.factor != null ? t("usage.source.calibrated", { f: m.factor.toFixed(2) }) : t("usage.source.uncalibrated");
+      case "cached": {
+        const base = m.factor != null ? t("usage.source.calibrated", { f: m.factor.toFixed(2) }) : t("usage.source.uncalibrated");
+        const vid = r.cycle_to_date.video_cached_est_bytes ?? 0;
+        return vid > 0 ? `${base} · ${t("usage.source.videoCached", { size: fmtValue(vid * (m.factor ?? 1), "bytes", locale) })}` : base;
+      }
       case "db":
         return t("usage.source.db");
       case "storage":
-        return t("usage.source.storage", { n: r.live.storage_objects.toLocaleString(locale) });
+        return (r.live.video_files ?? 0) > 0
+          ? `${t("usage.source.storage", { n: r.live.storage_objects.toLocaleString(locale) })} · ${t("usage.source.storageVideo", { n: (r.live.video_files ?? 0).toLocaleString(locale), size: fmtValue(r.live.video_bytes ?? 0, "bytes", locale) })}`
+          : t("usage.source.storage", { n: r.live.storage_objects.toLocaleString(locale) });
       case "rps":
         return t("usage.source.rps", { rps: rpsNow.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), compute: r.settings.compute });
       case "email_day":

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   autoOrgLine,
+  videoLine,
   emailDomain,
   capLines,
   ticketLine,
@@ -225,5 +226,14 @@ describe("auto-approved masjid line (_specs/95 §12.3)", () => {
     expect(emailDomain("no-at-sign")).toBe("?");
     expect(emailDomain("x@")).toBe("?");
     expect(emailDomain("a@b@masjid.my")).toBe("masjid.my");
+  });
+});
+
+describe("new video line (_specs/98 V3)", () => {
+  it("masjid, size, length and the platform total", () => {
+    expect(videoLine({ org: "Al-Hidayah <T>", bytes: 12_340_000, durationS: 44.6, totalBytes: 123_000_000 })).toBe("🎬 Video baharu · Al-Hidayah &lt;T&gt; · 12.3 MB · 0:45 · semua video 123 MB / 600 MB");
+  });
+  it("warns when the video space is nearly full", () => {
+    expect(videoLine({ org: "X", bytes: 20e6, durationS: 60, totalBytes: 455e6 })).toContain("⚠️ hampir penuh");
   });
 });

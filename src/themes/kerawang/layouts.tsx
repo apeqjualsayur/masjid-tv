@@ -2,6 +2,7 @@
 // Kerawang layouts: full (designs/J-Full, 7 arch panels), bottom (round-2 common bottom: poster 1824×760
 // on top, short arch panels below), side (J-Side, one row panel per waktu; poster 1185×948), poster
 // (rules 14–17). Sizes = mockups ×1.5.
+import { videoOf } from "../shared/video";
 import type { DisplayState } from "@/core";
 import type { CSSProperties, FC } from "react";
 import { CrossFade } from "../shared/crossfade";
@@ -35,7 +36,7 @@ function cardStyle(sober: boolean): CSSProperties {
 
 /** One slide on the framed card (or a poster image, unframed so the box keeps its exact ratio). */
 export function SlideBody({ s, slide, area }: { s: DisplayState; slide?: SlideView; area: Area }) {
-  if (slide?.kind === "poster") return <KerawangPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide?.kind === "poster") return <KerawangPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   if (slide?.kind !== "template") return null;
   const T = kerawangTemplates[slide.template] as AnyTemplate;
   const sober = isKematian(slide);
@@ -184,7 +185,7 @@ export function SideLayout({ s, slide, slideKey, counter }: LayoutProps) {
 const POSTER_CONTENT = { w: 1185 - 2 * (FRAME + 72), h: 948 - 2 * (FRAME + 60) };
 
 function PosterSlide({ s, slide }: { s: DisplayState; slide: SlideView }) {
-  if (slide.kind === "poster") return <KerawangPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide.kind === "poster") return <KerawangPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   const T = kerawangTemplates[slide.template] as AnyTemplate;
   const sober = isKematian(slide);
   return (

@@ -71,7 +71,8 @@ export interface BundleSlide {
   daysOfWeek: number[] | null;
   priority: boolean;
   sortOrder: number;
-  media: { path: string; width: number; height: number } | null;
+  /** kind / durationS / thumbPath: migration 0020 (absent before it). */
+  media: { path: string; width: number; height: number; kind?: string; durationS?: number; thumbPath?: string } | null;
 }
 export interface Bundle {
   version: number;
@@ -221,7 +222,7 @@ export function parseBundleAnswer(raw: unknown): BundleAnswer {
         daysOfWeek: Array.isArray(x.daysOfWeek) ? x.daysOfWeek.filter((d): d is number => typeof d === "number") : null,
         priority: x.priority === true,
         sortOrder: typeof x.sortOrder === "number" ? x.sortOrder : 0,
-        media: isObj(x.media) && s(x.media.path) ? { path: s(x.media.path)!, width: Number(x.media.width) || 0, height: Number(x.media.height) || 0 } : null,
+        media: isObj(x.media) && s(x.media.path) ? bundleMedia(x.media) : null,
       })),
       islamicEvents: bundleIslamicEvents(raw.islamicEvents),
       roster: bundleRoster(raw.roster),
@@ -240,9 +241,27 @@ export function dbDaysToPlaylist(days: number[] | null): number[] | undefined {
   return days.map((d) => d % 7);
 }
 
+function bundleMedia(m: Record<string, unknown>): NonNullable<BundleSlide["media"]> {
+  const out: NonNullable<BundleSlide["media"]> = { path: String(m.path), width: Number(m.width) || 0, height: Number(m.height) || 0 };
+  if (typeof m.kind === "string") out.kind = m.kind;
+  const d = Number(m.durationS);
+  if (m.durationS !== null && m.durationS !== undefined && Number.isFinite(d) && d > 0) out.durationS = d;
+  if (typeof m.thumbPath === "string" && m.thumbPath) out.thumbPath = m.thumbPath;
+  return out;
+}
+
 /** Public URL of a file in the 'media' bucket. */
 export function mediaUrl(supabaseUrl: string, path: string): string {
-  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/media/${path.split("/").map(encodeURIComponent).join("/")}`;
+  return bucketUrl(supabaseUrl, "media", path);
+}
+
+/** Public URL of a file in the 'video' bucket (migration 0020). */
+export function videoUrl(supabaseUrl: string, path: string): string {
+  return bucketUrl(supabaseUrl, "video", path);
+}
+
+function bucketUrl(supabaseUrl: string, bucket: "media" | "video", path: string): string {
+  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 /** Postgres timestamptz in JSON ("2026-10-22T10:00:00.123456+00:00") → ISO the playlist parses. */
@@ -260,18 +279,18 @@ function withImageUrls(fields: Record<string, unknown>, supabaseUrl: string): Re
   return out;
 }
 
-/** A video slide, or any slide whose file is a video (bucket 'video', migration 0020). */
-const isVideo = (x: Bundle["slides"][number]) => x.type === "video" || Boolean(x.media && /\.mp4$/i.test(x.media.path));
+/** A video slide (migration 0020): its file lives in bucket 'video', its thumbnail in 'media'. */
+const isVideo = (x: Bundle["slides"][number]) => x.type === "video";
 
 /** Bundle slides → playlist items, through the same validation as Phase 1 slides. */
 export function bundleSlides(b: Bundle, supabaseUrl: string): { items: PlaylistItem<SlideView>[]; warnings: string[] } {
-  // Video slides (migration 0020) are played from _specs/98 V2 on; until then they are left out quietly.
-  const raw: RawSlide[] = b.slides.filter((x) => !isVideo(x)).map((x) => ({
+  const raw: RawSlide[] = b.slides.map((x) => ({
     id: x.id,
     type: x.type as RawSlide["type"],
     template_key: (x.templateKey ?? undefined) as RawSlide["template_key"],
     fields: withImageUrls(x.fields, supabaseUrl),
-    image_url: x.media ? mediaUrl(supabaseUrl, x.media.path) : undefined,
+    image_url: !x.media ? undefined : isVideo(x) ? (x.media.thumbPath ? mediaUrl(supabaseUrl, x.media.thumbPath) : undefined) : mediaUrl(supabaseUrl, x.media.path),
+    video_url: isVideo(x) && x.media ? videoUrl(supabaseUrl, x.media.path) : undefined,
     starts_at: isoForPlaylist(x.startsAt),
     ends_at: isoForPlaylist(x.endsAt),
     duration_s: x.durationS ?? undefined,
@@ -284,13 +303,15 @@ export function bundleSlides(b: Bundle, supabaseUrl: string): { items: PlaylistI
   return { items: r.items, warnings: r.warnings.map((w) => w.replace("sample-slides.json", "bundle")) };
 }
 
-/** Every image the current bundle needs offline: the logo, the posters and template images. */
+/** Every file the current bundle needs offline: the logo, posters, videos + thumbnails, template images. */
 export function referencedMedia(b: Bundle, supabaseUrl: string): string[] {
   const urls = new Set<string>();
   if (b.org.logoPath) urls.add(mediaUrl(supabaseUrl, b.org.logoPath));
   for (const x of b.slides) {
-    if (isVideo(x)) continue; // not played yet (_specs/98 V2): never download the video
-    if (x.media) urls.add(mediaUrl(supabaseUrl, x.media.path));
+    if (x.media && isVideo(x)) {
+      urls.add(videoUrl(supabaseUrl, x.media.path));
+      if (x.media.thumbPath) urls.add(mediaUrl(supabaseUrl, x.media.thumbPath));
+    } else if (x.media) urls.add(mediaUrl(supabaseUrl, x.media.path));
     for (const k of IMAGE_FIELD_KEYS) if (isPath(x.fields[k])) urls.add(mediaUrl(supabaseUrl, x.fields[k] as string));
   }
   return [...urls];

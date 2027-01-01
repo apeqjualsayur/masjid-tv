@@ -1,6 +1,7 @@
 "use client";
 // Falak layouts: full (designs/G-Full "Main"), bottom (round-2 common bottom: poster 1824×760 on top,
 // prayer bar below), side (G-Side), poster (announcement-only, rules 14–17). Sizes are the mockups ×1.5.
+import { videoOf } from "../shared/video";
 import type { DisplayState } from "@/core";
 import type { CSSProperties, FC } from "react";
 import { CrossFade } from "../shared/crossfade";
@@ -22,7 +23,7 @@ const CARD_PAD = { wide: "72px 84px", tall: "66px 78px" } as const;
 
 /** One slide on the cream card (or a poster image). Exported for previews. */
 export function SlideBody({ s, slide, area }: { s: DisplayState; slide?: SlideView; area: Area }) {
-  if (slide?.kind === "poster") return <FalakPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide?.kind === "poster") return <FalakPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   if (slide?.kind !== "template") return null;
   const T = falakTemplates[slide.template] as AnyTemplate;
   return (
@@ -213,7 +214,7 @@ export function SideLayout({ s, slide, slideKey, counter }: LayoutProps) {
 const POSTER_CONTENT = { w: 1044, h: 828 };
 
 function PosterSlide({ s, slide }: { s: DisplayState; slide: SlideView }) {
-  if (slide.kind === "poster") return <FalakPoster s={s} imageUrl={slide.imageUrl} />;
+  if (slide.kind === "poster") return <FalakPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />;
   const T = falakTemplates[slide.template] as AnyTemplate;
   return (
     <div style={{ position: "absolute", inset: 0, background: F.card, color: F.cardInk }}>

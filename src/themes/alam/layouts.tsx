@@ -1,5 +1,6 @@
 "use client";
 // Alam layouts: full (designs/A-Full), bottom (A-Bottom), side (A-Side), all over the landscape.
+import { videoOf } from "../shared/video";
 import type { DisplayState } from "@/core";
 import type { CSSProperties, FC } from "react";
 import type { AnyTemplate, LayoutProps, SlideView, TemplateArea } from "../types";
@@ -17,7 +18,7 @@ function SlideLayer({ s, slide, area }: { s: DisplayState; slide?: SlideView; ar
   if (slide?.kind === "poster") {
     return (
       <div style={{ position: "absolute", inset: 0, background: "#0C1A16" }}>
-        <AlamPoster s={s} imageUrl={slide.imageUrl} />
+        <AlamPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />
       </div>
     );
   }
@@ -259,7 +260,7 @@ function PosterSlide({ s, slide }: { s: DisplayState; slide: SlideView }) {
   if (slide.kind === "poster") {
     return (
       <div style={{ position: "absolute", inset: 0, background: "#0C1A16" }}>
-        <AlamPoster s={s} imageUrl={slide.imageUrl} />
+        <AlamPoster s={s} imageUrl={slide.imageUrl} video={videoOf(slide)} />
       </div>
     );
   }

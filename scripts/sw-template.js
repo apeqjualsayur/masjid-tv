@@ -13,7 +13,10 @@
  *   bundle media ..... (Supabase public bucket 'media': logo + posters) cache-first in its own cache,
  *                      fetched in CORS mode (no opaque responses filling the quota); the app sends
  *                      {type:"media-sync", urls} after each bundle: unreferenced files are deleted,
- *                      missing ones downloaded, so the TV has every poster before going offline
+ *                      missing ones downloaded, so the TV has every poster before going offline.
+ *                      Videos (bucket 'video', _specs/98) go in the same cache; the player's Range
+ *                      requests are answered from the cached file (206), or from the network until
+ *                      media-sync has downloaded it
  *   prayer API ....... network-first, fall back to the last cached response, marked x-sw-cache: hit
  *                      so the app knows it is offline (never reported as a fresh sync)
  *   /chrono .......... network only, never cached: a stale time would set a wrong clock offset
@@ -30,12 +33,14 @@ const MEDIA = "masjid-view-media"; // only what the current bundle references (p
 const DATA = "masjid-tv-data"; // the zone's bundled prayer-time files, kept across versions
 const DATA_MAX = 6; // a TV uses one zone: this year + next year (a zone change keeps a few more)
 const MEDIA_PATH = "/storage/v1/object/public/media/";
+const VIDEO_PATH = "/storage/v1/object/public/video/";
+const isMediaPath = (p) => p.startsWith(MEDIA_PATH) || p.startsWith(VIDEO_PATH);
 const API_HOST = "api.waktusolat.app";
 
 function classify(url, request) {
   if (request.method !== "GET") return "passthrough";
   const u = new URL(url);
-  if (u.pathname.startsWith(MEDIA_PATH)) return "media";
+  if (isMediaPath(u.pathname)) return "media";
   if (u.hostname === API_HOST) return u.pathname === "/chrono" ? "passthrough" : "network-first";
   const isImage = request.destination === "image" || /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(u.pathname);
   if (u.origin !== self.location.origin) return isImage ? "cache-first" : "passthrough";
@@ -124,10 +129,43 @@ function corsGet(url) {
   return fetch(new Request(url, { mode: "cors", credentials: "omit" }));
 }
 
+/** "bytes=100-", "bytes=100-199", "bytes=-500" → [start, end] inside size, or null. */
+function parseRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((header || "").trim());
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  let start;
+  let end;
+  if (m[1] === "") {
+    start = Math.max(0, size - Number(m[2]));
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  return start <= end && start < size ? [start, end] : null;
+}
+
+/** A Range request answered from a cached full response (206, or 416 when out of range). */
+async function rangeFrom(hit, header) {
+  const blob = await hit.blob();
+  const r = parseRange(header, blob.size);
+  const type = hit.headers.get("content-type") || blob.type || "application/octet-stream";
+  if (!r) return new Response(null, { status: 416, headers: { "content-range": `bytes */${blob.size}` } });
+  return new Response(blob.slice(r[0], r[1] + 1), {
+    status: 206,
+    headers: { "content-type": type, "content-length": String(r[1] - r[0] + 1), "content-range": `bytes ${r[0]}-${r[1]}/${blob.size}`, "accept-ranges": "bytes" },
+  });
+}
+
 async function mediaFirst(request) {
   const cache = await caches.open(MEDIA);
   const hit = await cache.match(request.url);
+  const range = request.headers.get("range");
+  if (hit && range) return rangeFrom(hit, range);
   if (hit) return hit;
+  // A player asking for part of a video that is not cached yet: straight to the network (media-sync
+  // downloads the whole file in the background; a Range answer must not be stored as the file).
+  if (range) return fetch(request);
   try {
     const res = await corsGet(request.url);
     if (res.ok) await cache.put(request.url, res.clone());
@@ -181,7 +219,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "version") event.source && event.source.postMessage({ type: "version", version: VERSION });
   if (event.data && event.data.type === "media-sync" && Array.isArray(event.data.urls)) {
-    const urls = event.data.urls.filter((u) => typeof u === "string" && new URL(u).pathname.startsWith(MEDIA_PATH));
+    const urls = event.data.urls.filter((u) => typeof u === "string" && isMediaPath(new URL(u).pathname));
     const done = mediaSync(urls);
     if (event.waitUntil) event.waitUntil(done);
   }

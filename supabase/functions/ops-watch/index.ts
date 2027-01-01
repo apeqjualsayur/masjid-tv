@@ -4,6 +4,7 @@
 //      ≥ burst_orgs masjids opened in this run)
 //   2. hourly: Sentry unresolved count (24 h) → ops_ingest('sentry', …)
 //   3. ops_report → ops_mark_alert per check → one combined message for the checks whose level changed
+//   3b. new support tickets (status baru, last 24 h) → ops_mark_alert('ticket:<id>') → one 🎫 line each
 //   4. in the digest hour (MYT): digest mode's morning list; Mondays the weekly digest (email + Telegram)
 //   5. Healthchecks ping
 // Body {"force_digest":true} sends the weekly digest now (still once per day). Auth: header
@@ -16,6 +17,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { model } from "../_shared/usage-model.ts";
 import type { UsageReport } from "../_shared/usage-types.ts";
 import {
+  capLines,
   inDigestHour,
   isBurst,
   isHourlyRun,
@@ -27,9 +29,11 @@ import {
   statusChecks,
   statusMessage,
   stripHtml,
+  ticketLine,
   weeklyDigest,
   type OpsReport,
   type ScanResult,
+  type NewTicket,
   type StatusCheck,
   type WeeklyData,
 } from "../_shared/ops-messages.ts";
@@ -207,7 +211,7 @@ async function weeklyData(db: SupabaseClient, r: OpsReport, nowMs: number): Prom
     backups: { db: tally("backup_db"), media: tally("backup_media") },
     outages: { count: rows.length, longestMin: longest, topOrgs: top.map(([id, n]) => ({ org: names.get(id) ?? "?", count: n })) },
     sentry: { unresolved24h: r.sentry.value ? Number(r.sentry.value.unresolved_24h ?? 0) : null, new7d },
-    tickets: await count(db, "support_tickets", (q) => q.neq("status", "closed")),
+    tickets: await count(db, "support_tickets", (q) => q.in("status", ["baru", "dalam_tindakan"])),
     feedback7d: await count(db, "feedback", (q) => q.gte("created_at", since)),
     pending: await count(db, "organisations", (q) => q.eq("status", "pending")),
     usage,
@@ -224,6 +228,38 @@ async function firstToday(db: SupabaseClient, key: string): Promise<boolean> {
   return !error && data === true;
 }
 const forget = (db: SupabaseClient, keys: string[]) => (keys.length ? db.from("ops_alerts").delete().in("key", keys) : Promise.resolve());
+
+/** New tickets (status baru, last 24 h) not announced yet: ops_mark_alert('ticket:<id>', 'warn') is true once. */
+async function newTickets(db: SupabaseClient, nowMs: number): Promise<{ lines: string[]; keys: string[] }> {
+  const since = new Date(nowMs - 24 * 3_600_000).toISOString();
+  const { data, error } = await db
+    .from("support_tickets")
+    .select("id, category, message, org_id")
+    .eq("status", "baru")
+    .gte("created_at", since)
+    .order("id")
+    .limit(50);
+  if (error) {
+    console.error("support_tickets", error.code);
+    return { lines: [], keys: [] };
+  }
+  const rows = (data ?? []) as { id: number; category: string; message: string; org_id: string | null }[];
+  const fresh: typeof rows = [];
+  for (const t of rows) {
+    const { data: first, error: e } = await db.rpc("ops_mark_alert", { p_key: `ticket:${t.id}`, p_level: "warn" });
+    if (e) console.error("ops_mark_alert", "ticket", e.code);
+    else if (first === true) fresh.push(t);
+  }
+  if (!fresh.length) return { lines: [], keys: [] };
+  const orgIds = [...new Set(fresh.map((t) => t.org_id).filter((x): x is string => Boolean(x)))];
+  const names = new Map<string, string>();
+  if (orgIds.length) {
+    const { data: orgs } = await db.from("organisations").select("id, short_name").in("id", orgIds);
+    for (const o of orgs ?? []) names.set(o.id as string, (o.short_name as string) ?? "?");
+  }
+  const list: NewTicket[] = fresh.map((t) => ({ id: t.id, category: t.category, message: t.message, org: t.org_id ? (names.get(t.org_id) ?? "?") : null }));
+  return { lines: list.map(ticketLine), keys: fresh.map((t) => `ticket:${t.id}`) };
+}
 
 // ---------------------------------------------------------------------------- main
 
@@ -285,6 +321,16 @@ Deno.serve(async (req) => {
       failed = true;
       // Forget the unsent 🔴/🟠 so the next run tries again (a lost 🟢 does not matter).
       await forget(db, changed.filter((c) => c.level !== "ok").map((c) => c.key));
+    }
+  }
+
+  // 3b. New support tickets
+  const tickets = await newTickets(db, nowMs);
+  if (tickets.lines.length) {
+    if (await notify(chat, capLines(tickets.lines, 20), `Masjid View: ${tickets.lines.length} tiket baharu`)) alertsSent++;
+    else {
+      failed = true;
+      await forget(db, tickets.keys); // try again next run
     }
   }
 

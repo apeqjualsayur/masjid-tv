@@ -34,6 +34,7 @@ export const ROUTES = {
   settings: "/admin/tetapan/",
   members: "/admin/ahli/",
   feedback: "/admin/maklum-balas/",
+  tickets: "/admin/tiket/",
   platform: "/admin/platform/",
   privacy: "/privasi/",
   privacyEn: "/en/privasi/",

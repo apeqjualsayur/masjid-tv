@@ -20,6 +20,10 @@ export const ICON = {
   petugas: "M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M2 20a6 6 0 0 1 9.5-4.9 M14 11h8v10h-8z M14 14.5h8 M17.5 11v10",
   guide: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z M4 19V5 M9 7h6 M9 11h6",
   status: "M3 12h4l3-8 4 16 3-8h4",
+  /** Lapor masalah: a question mark in a circle */
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6 M12 17h.01",
+  /** Tiket saya: a ticket */
+  ticket: "M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z M9 6v12",
 } as const;
 
 export function Icon({ d, size = 24, strokeWidth = 2, className }: { d: string; size?: number; strokeWidth?: number; className?: string }) {

@@ -15,6 +15,7 @@ import { UpdateNotice } from "../update/UpdateNotice";
 import { BroadcastBanner } from "../broadcasts/BroadcastBanner";
 import { useFlags } from "../flags";
 import { statusUrl } from "@/lib/analytics";
+import { ReportButton, ReportSheet } from "../support/ReportSheet";
 
 export interface NavItem {
   key: "home" | "content" | "petugas" | "screens" | "settings" | "members" | "feedback" | "platform";
@@ -104,7 +105,7 @@ export function StatusLink({ className, onClick }: { className: string; onClick?
 }
 
 /** Phone/tablet account sheet: user, language, guide, status, feedback, platform, sign out. */
-function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function AccountSheet({ open, onClose, onReport }: { open: boolean; onClose: () => void; onReport: () => void }) {
   const a = useAdmin();
   const { t } = useT();
   const router = useRouter();
@@ -122,6 +123,14 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
             {t("nav.feedback")}
           </Link>
         )}
+        <button type="button" aria-haspopup="dialog" onClick={onReport} className="flex h-12 items-center gap-3 rounded-[14px] border border-adm-line px-4 text-left text-[15px] font-bold focus-visible:outline-2 focus-visible:outline-adm-green">
+          <Icon d={ICON.help} size={20} />
+          {t("support.report")}
+        </button>
+        <Link href={ROUTES.tickets} onClick={onClose} className="flex h-12 items-center gap-3 rounded-[14px] border border-adm-line px-4 text-[15px] font-bold">
+          <Icon d={ICON.ticket} size={20} />
+          {t("support.myTickets")}
+        </Link>
         <GuideLink onClick={onClose} className="flex h-12 items-center gap-3 rounded-[14px] border border-adm-line px-4 text-[15px] font-bold" />
         <StatusLink onClick={onClose} className="flex h-12 items-center gap-3 rounded-[14px] border border-adm-line px-4 text-[15px] font-bold" />
         {a.isPlatformAdmin && (
@@ -184,6 +193,11 @@ function Sidebar({ items, path }: { items: NavItem[]; path: string | null }) {
         })}
       </nav>
       <div className="flex flex-col gap-1">
+        <ReportButton className={`${sideLink} text-left`} />
+        <Link href={ROUTES.tickets} aria-current={isCurrent(path, ROUTES.tickets) ? "page" : undefined} className={sideLink}>
+          <Icon d={ICON.ticket} size={20} />
+          {t("support.myTickets")}
+        </Link>
         <GuideLink className={sideLink} />
         <StatusLink className={sideLink} />
       </div>
@@ -262,6 +276,7 @@ export function AdminShell({ children, title, subtitle, actions }: { children: R
   const a = useAdmin();
   const path = usePathname();
   const [account, setAccount] = useState(false);
+  const [report, setReport] = useState(false);
   const items = navItems(a.role, a.isPlatformAdmin);
   useFlags(); // my_flags() once per session; hasFlag(key) anywhere after (src/admin/flags.ts)
   return (
@@ -285,7 +300,15 @@ export function AdminShell({ children, title, subtitle, actions }: { children: R
         </main>
       </div>
       <BottomNav items={items} path={path} />
-      <AccountSheet open={account} onClose={() => setAccount(false)} />
+      <AccountSheet
+        open={account}
+        onClose={() => setAccount(false)}
+        onReport={() => {
+          setAccount(false);
+          setReport(true);
+        }}
+      />
+      {report && <ReportSheet onClose={() => setReport(false)} />}
     </div>
   );
 }

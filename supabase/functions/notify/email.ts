@@ -1,7 +1,7 @@
 // E-mails sent by the `notify` Edge Function (PRD Phase 2 §4.3). Pure: no Deno, no network,
 // so the rules and texts are unit-tested with Vitest (email.test.ts).
 
-export type NotifyType = "registered" | "reviewed";
+export type NotifyType = "registered" | "reviewed" | "ticket_reply";
 export type Lang = "ms" | "en";
 
 export interface OrgForEmail {
@@ -51,6 +51,25 @@ export function mayNotify(type: NotifyType, org: OrgForEmail, callerId: string, 
   if (!org.reviewed_at || now - Date.parse(org.reviewed_at) > FRESH_MS) return { ok: false, status: 409, error: "too_old" };
   return { ok: true };
 }
+
+export interface TicketForEmail {
+  id: number;
+  owner_reply: string | null;
+  replied_at: string | null;
+  user_id: string | null;
+}
+
+/** ticket_reply: a platform owner, for a ticket whose reply was set in the last 15 min. */
+export function mayNotifyTicket(t: TicketForEmail, callerIsOwner: boolean, now: number): Decision {
+  if (!callerIsOwner) return { ok: false, status: 403, error: "not_owner" };
+  if (!t.owner_reply?.trim()) return { ok: false, status: 409, error: "no_reply" };
+  if (!t.user_id) return { ok: false, status: 409, error: "no_user" };
+  if (!t.replied_at || now - Date.parse(t.replied_at) > FRESH_MS) return { ok: false, status: 409, error: "too_old" };
+  return { ok: true };
+}
+
+/** "MV-000123", the same as public.ticket_ref(). */
+export const ticketRef = (id: number) => `MV-${String(id).padStart(6, "0")}`;
 
 export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -119,5 +138,25 @@ export function decisionEmail(org: OrgForEmail, to: string, lang: Lang, appUrl: 
     html: wrap(escapeHtml(title), paras.map((x) => p(escapeHtml(x))).join("") + button(admin, cta)),
     text: `${title}\n\n${paras.join("\n\n")}\n\n${admin}`,
     idempotencyKey: key,
+  };
+}
+
+/** (c) The owner replied to a ticket → the user who sent it, in their app language. */
+export function ticketReplyEmail(t: TicketForEmail, to: string, lang: Lang, appUrl: string): Email {
+  const ref = ticketRef(t.id);
+  const link = `${appUrl}/admin/tiket/`;
+  const en = lang === "en";
+  const reply = (t.owner_reply ?? "").trim();
+  const subject = en ? `Reply to ticket ${ref}` : `Balasan tiket ${ref}`;
+  const intro = en ? `Masjid View has replied to your ticket ${ref}:` : `Masjid View telah membalas tiket anda ${ref}:`;
+  const after = en ? "All your tickets and replies are on the My tickets page." : "Semua tiket dan balasan anda ada di halaman Tiket saya.";
+  const cta = en ? "Open My tickets" : "Buka Tiket saya";
+  const quote = `<div style="font-size:15px;line-height:1.55;margin:0 0 12px;padding:12px 14px;background:#F4F7F5;border-left:4px solid #146C4A;border-radius:8px;white-space:pre-wrap">${escapeHtml(reply)}</div>`;
+  return {
+    to: [to],
+    subject,
+    html: wrap(escapeHtml(subject), p(escapeHtml(intro)) + quote + p(escapeHtml(after)) + button(link, cta)),
+    text: `${intro}\n\n${reply}\n\n${after}\n${link}`,
+    idempotencyKey: `ticket-reply-${t.id}-${t.replied_at ?? ""}`,
   };
 }

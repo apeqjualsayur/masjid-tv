@@ -247,7 +247,8 @@
       "takwim": "Calendar",
       "badgePending": "{n} pending",
       "skrin": "Screens",
-      "kawalan": "Controls"
+      "kawalan": "Controls",
+      "sokongan": "Support"
     },
     "statusTabs": "Masjid status",
     "ring": {
@@ -785,6 +786,57 @@
         "removeDate": "Remove date",
         "addDate": "Add date",
         "notes": "Notes"
+      }
+    },
+    "sokongan": {
+      "filters": "Ticket status",
+      "filter": {
+        "open": "Open",
+        "baru": "New",
+        "dalam_tindakan": "In progress",
+        "selesai": "Resolved",
+        "semua": "All"
+      },
+      "category": "Type",
+      "allCategories": "All types",
+      "loadError": "Could not load tickets: {message}",
+      "empty": "No tickets here.",
+      "noOrg": "No masjid",
+      "masjid": "Masjid",
+      "sender": "Sender",
+      "contact": "May contact",
+      "contactYes": "Yes",
+      "contactNo": "No",
+      "screen": "Screen",
+      "resolved": "Resolved",
+      "noOrgAction": "This ticket has no masjid. Find the masjid in the Masjid tab first.",
+      "deleteTitle": "Delete masjid checklist",
+      "delete1": "Make sure the sender is an admin of this masjid.",
+      "delete2": "Open the masjid, then Delete masjid (type the short name to confirm).",
+      "delete3": "Mark it Resolved with a reply that the data was deleted.",
+      "isAdmin": "Admin",
+      "notAdmin": "Not an admin",
+      "deletedReply": "Your masjid's data was deleted on {date}.",
+      "fillDeleted": "Fill in the \"deleted\" reply",
+      "status": "Status",
+      "reply": "Reply",
+      "replyHint": "The user sees this reply under My tickets, and gets it by email when you save.",
+      "note": "Private note",
+      "noteHint": "Only for you. The user does not see it.",
+      "github": "GitHub issue number",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "{ref} saved.",
+      "savedMailed": "{ref} saved and the reply emailed.",
+      "savedNoMail": "{ref} saved, but the reply email could not be sent.",
+      "saveError": "Could not save: {message}",
+      "copyGithub": "Copy for GitHub",
+      "copied": "Copied. Paste it into a new GitHub issue.",
+      "copyFailed": "Could not copy.",
+      "copyHint": "Copy for GitHub leaves out emails, phone numbers and names.",
+      "err": {
+        "long": "At most 2000 characters.",
+        "github": "The issue number only, for example 42."
       }
     }
   },
@@ -1901,5 +1953,67 @@
     "eyebrow": "Notice from Masjid View",
     "eyebrowPenting": "Important · Notice from Masjid View",
     "dismiss": "Close notice"
+  },
+  "support": {
+    "report": "Report a problem",
+    "intro": "Tell us what happened. We reply on the My tickets page and by email.",
+    "category": "Type",
+    "categoryPick": "Choose a type",
+    "cat": {
+      "masalah_tv": "TV problem",
+      "masalah_admin": "Admin panel problem",
+      "soalan": "Question",
+      "cadangan": "Suggestion",
+      "tukar_akaun": "Change account / lost access",
+      "hapus_akaun": "Delete account & data",
+      "lain": "Other"
+    },
+    "message": "What happened?",
+    "messagePlaceholder": "Example: the TV in the prayer hall has not shown the new slide since yesterday.",
+    "messageHint": "At least 10 characters.",
+    "count": "{n}/{max}",
+    "screen": "Which screen (optional)",
+    "screenNone": "No particular screen",
+    "contactOk": "You may contact me by email/phone",
+    "contextTitle": "Information sent with it",
+    "contextHint": "Only this, so we can look into the problem. No other data.",
+    "ctx": {
+      "page": "Page",
+      "web_version": "Web version",
+      "browser": "Browser",
+      "lang": "Language",
+      "app_version": "TV app version",
+      "screen_status": "Screen status"
+    },
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Thank you. Your ticket reference: {ref}",
+    "sentHint": "Our reply will appear under My tickets and be sent to your email.",
+    "close": "Close",
+    "myTickets": "My tickets",
+    "whatsapp": "WhatsApp us",
+    "waText": "Assalamualaikum, I am from {name}. I need help with Masjid View.",
+    "err": {
+      "category": "Please choose a type.",
+      "empty": "Please describe what happened.",
+      "short": "Too short. Write at least 10 characters.",
+      "long": "Too long. At most 2000 characters.",
+      "tooMany": "You have sent 5 tickets in 24 hours. Please try again tomorrow, or WhatsApp us if it is urgent.",
+      "badScreen": "That screen does not belong to your masjid. Choose another.",
+      "signedOut": "Your session has ended. Please sign in again.",
+      "network": "No internet connection. Try again.",
+      "generic": "Could not send. Try again shortly."
+    },
+    "status": {
+      "baru": "New",
+      "dalam_tindakan": "In progress",
+      "selesai": "Resolved",
+      "ditutup": "Closed"
+    },
+    "ticketsIntro": "Problems and questions you sent, with their status and our replies.",
+    "ticketsSubtitle": "Status and replies for your reports",
+    "loadError": "Could not load tickets: {message}",
+    "none": "No tickets yet.",
+    "reply": "Reply from Masjid View"
   }
 }

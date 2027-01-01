@@ -1,13 +1,14 @@
 // Supabase Edge Function `notify` (Deno). Sends PRD §4.3 e-mails through Resend:
 //   POST { "type": "registered", "org_id": "…" }  → platform owners: new registration
 //   POST { "type": "reviewed",   "org_id": "…" }  → registrant: approved / rejected
+//   POST { "type": "ticket_reply", "ticket_id": 123 } → ticket sender: the owner's reply (_specs/95 §6.3)
 // The app calls it after register_org / review_org succeed. It checks the caller itself
 // (deployed with --no-verify-jwt so the browser's CORS preflight works), reads data with the
 // service role that Supabase injects, and never returns e-mail addresses.
 // Secrets: RESEND_API_KEY (required), NOTIFY_FROM (default "Masjid View <onboarding@resend.dev>"),
 //          APP_URL (default https://masjidview.my).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { decisionEmail, mayNotify, ownerEmail, type Email, type Lang, type NotifyType, type OrgForEmail } from "./email.ts";
+import { decisionEmail, mayNotify, mayNotifyTicket, ownerEmail, ticketReplyEmail, type Email, type Lang, type NotifyType, type OrgForEmail, type TicketForEmail } from "./email.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -42,12 +43,29 @@ Deno.serve(async (req) => {
   const { data: who, error: authError } = await admin.auth.getUser(token);
   if (authError || !who.user) return json(401, { error: "not_signed_in" });
 
-  let body: { type?: NotifyType; org_id?: string };
+  let body: { type?: NotifyType; org_id?: string; ticket_id?: number };
   try {
     body = await req.json();
   } catch {
     return json(400, { error: "bad_json" });
   }
+  const { data: owners } = await admin.from("platform_admins").select("user_id");
+  const ownerIds = (owners ?? []).map((o) => o.user_id as string);
+  const emailOf = async (id: string | null) => (id ? ((await admin.auth.admin.getUserById(id)).data.user?.email ?? null) : null);
+  const langOf = async (id: string) => ((await admin.from("profiles").select("lang").eq("user_id", id).maybeSingle()).data?.lang as Lang) ?? "ms";
+
+  if (body.type === "ticket_reply") {
+    if (!Number.isSafeInteger(body.ticket_id) || (body.ticket_id as number) <= 0) return json(400, { error: "bad_request" });
+    const { data: ticket } = await admin.from("support_tickets").select("id, owner_reply, replied_at, user_id").eq("id", body.ticket_id).maybeSingle();
+    if (!ticket) return json(404, { error: "not_found" });
+    const ok = mayNotifyTicket(ticket as TicketForEmail, ownerIds.includes(who.user.id), Date.now());
+    if (!ok.ok) return json(ok.status, { error: ok.error });
+    const to = await emailOf(ticket.user_id);
+    if (!to) return json(200, { sent: 0 });
+    const r = await send(ticketReplyEmail(ticket as TicketForEmail, to, await langOf(ticket.user_id), APP_URL));
+    return r.ok ? json(200, { sent: 1 }) : json(502, { error: "send_failed", status: r.status });
+  }
+
   if ((body.type !== "registered" && body.type !== "reviewed") || typeof body.org_id !== "string") return json(400, { error: "bad_request" });
 
   const { data: org } = await admin
@@ -57,12 +75,8 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (!org) return json(404, { error: "not_found" });
 
-  const { data: owners } = await admin.from("platform_admins").select("user_id");
-  const ownerIds = (owners ?? []).map((o) => o.user_id as string);
   const decision = mayNotify(body.type, org as OrgForEmail, who.user.id, ownerIds.includes(who.user.id), Date.now());
   if (!decision.ok) return json(decision.status, { error: decision.error });
-
-  const emailOf = async (id: string | null) => (id ? ((await admin.auth.admin.getUserById(id)).data.user?.email ?? null) : null);
 
   let mail: Email;
   if (body.type === "registered") {
@@ -72,8 +86,7 @@ Deno.serve(async (req) => {
   } else {
     const to = await emailOf(org.created_by);
     if (!to) return json(200, { sent: 0 });
-    const { data: profile } = await admin.from("profiles").select("lang").eq("user_id", org.created_by).maybeSingle();
-    mail = decisionEmail(org as OrgForEmail, to, (profile?.lang as Lang) ?? "ms", APP_URL);
+    mail = decisionEmail(org as OrgForEmail, to, await langOf(org.created_by), APP_URL);
   }
   const r = await send(mail);
   return r.ok ? json(200, { sent: mail.to.length }) : json(502, { error: "send_failed", status: r.status });

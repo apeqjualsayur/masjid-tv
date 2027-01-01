@@ -273,7 +273,7 @@ function NoteForm({ org, toast, onSaved }: { org: OwnerOrg; toast: (k: ToastKind
 }
 
 /** Tukar akaun (transfer_org, migration 0006): add an account, or replace one admin with it. */
-function TransferForm({ org, toast, onDone }: { org: OwnerOrg; toast: (k: ToastKind, s: string) => void; onDone: () => Promise<void> }) {
+export function TransferForm({ org, toast, onDone }: { org: OwnerOrg; toast: (k: ToastKind, s: string) => void; onDone: () => Promise<void> }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");

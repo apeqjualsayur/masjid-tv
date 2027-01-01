@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   capLines,
+  ticketLine,
   fmtDuration,
   fmtSince,
   inDigestHour,
@@ -194,5 +195,19 @@ describe("weekly digest", () => {
     const d = weeklyDigest({ ...w, backups: { db: { ok: 5, fail: 2 }, media: { ok: 0, fail: 0 } }, outages: { count: 0, longestMin: 0, topOrgs: [] } }, "2026-12-28");
     expect(d.text).toContain("Pangkalan data: 5 berjaya, 2 gagal · Media: tiada laporan");
     expect(d.text).toContain("Gangguan TV (7 hari): Tiada");
+  });
+});
+
+describe("ticketLine", () => {
+  it("ref, masjid, BM category and the first 80 characters, escaped", () => {
+    const msg = "TV <tak> keluar  waktu\nsolat & skrin hitam sejak pagi tadi, sudah cuba tutup dan buka semula tetapi masih sama";
+    const line = ticketLine({ id: 123, category: "masalah_tv", message: msg, org: "Masjid A & B" });
+    expect(line.startsWith("🎫 MV-000123 · Masjid A &amp; B · Masalah TV · TV &lt;tak&gt; keluar waktu solat &amp; skrin")).toBe(true);
+    expect(line.endsWith("…")).toBe(true);
+    expect(stripHtml(line.split(" · ").slice(3).join(" · ")).replace("…", "").length).toBeLessThanOrEqual(80);
+  });
+  it("short message kept whole; no masjid; unknown category as is", () => {
+    expect(ticketLine({ id: 7, category: "soalan", message: "Bagaimana tukar tema?", org: null })).toBe("🎫 MV-000007 · Tiada masjid · Soalan · Bagaimana tukar tema?");
+    expect(ticketLine({ id: 8, category: "baru<x>", message: "abcdefghijk", org: "X" })).toBe("🎫 MV-000008 · X · baru&lt;x&gt; · abcdefghijk");
   });
 });

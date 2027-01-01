@@ -245,7 +245,8 @@
       "usage": "Penggunaan",
       "feedback": "Maklum balas",
       "takwim": "Takwim",
-      "badgePending": "{n} menunggu"
+      "badgePending": "{n} menunggu",
+      "skrin": "Skrin"
     },
     "statusTabs": "Status masjid",
     "ring": {
@@ -552,7 +553,6 @@
       "reload": "Muat semula semua TV",
       "reloadConfirm": "Hantar arahan muat semula kepada {n} TV {name}? Arahan tamat selepas 10 minit.",
       "reloadDone": "Arahan dihantar kepada {n} TV.",
-      "reloadHint": "TV mula mengikut arahan ini selepas kemas kini TV yang akan datang.",
       "delete": "Padam masjid",
       "deleteLater": "Akan datang, dengan langkah pengesahan.",
       "note": "Nota pemilik",
@@ -582,6 +582,89 @@
         "org_full": "Masjid ini sudah ada 2 admin. Pilih seorang untuk diganti.",
         "other": "Tidak berjaya: {message}"
       }
+    },
+    "skrin": {
+      "summary": "{online} dalam talian · {offline} luar talian · {old} app lama",
+      "updated": "Dikemas kini {time}",
+      "loadError": "Tidak dapat memuatkan senarai TV: {message}",
+      "filters": "Tapis TV",
+      "filter": {
+        "all": "Semua",
+        "offline": "Luar talian",
+        "quiet": "Senyap",
+        "oldApp": "App lama",
+        "browser": "Pelayar"
+      },
+      "state": "Negeri",
+      "allStates": "Semua negeri",
+      "search": "Cari masjid, skrin atau ID",
+      "showRevoked": "Tunjuk skrin yang dibatalkan",
+      "empty": "Tiada TV yang sepadan.",
+      "col": {
+        "status": "Status",
+        "org": "Masjid · Skrin",
+        "since": "Sejak",
+        "version": "Versi",
+        "theme": "Tema · Susun atur",
+        "outages": "Gangguan 7h",
+        "actions": "Tindakan"
+      },
+      "status": {
+        "online": "Dalam talian",
+        "quiet": "Senyap",
+        "offline": "Luar talian",
+        "never": "Belum pernah"
+      },
+      "ago": {
+        "never": "belum pernah",
+        "min": "{n} min lalu",
+        "hour": "{n} jam lalu",
+        "day": "{n} hari lalu"
+      },
+      "neverSeen": "Belum pernah dilihat",
+      "offlineSince": "luar talian sejak {ago}",
+      "app": "App TV {version}",
+      "browser": "Pelayar",
+      "updateAvailable": "Kemas kini tersedia ({version})",
+      "versions": {
+        "apk": "App TV (30 hari)",
+        "web": "Versi web (30 hari)",
+        "hint": "Hanya TV yang dilihat dalam 30 hari lepas dikira."
+      },
+      "revoked": "Dibatalkan",
+      "reload": "Muat semula TV",
+      "resync": "Segerak semula",
+      "history": "Sejarah gangguan",
+      "copyId": "Salin ID",
+      "copied": "ID skrin disalin.",
+      "copyFailed": "Tidak dapat menyalin. ID: {id}",
+      "cmdError": "Arahan tidak dihantar: {message}",
+      "cmdSent": {
+        "reload": "Arahan muat semula dihantar ke {name}.",
+        "resync": "Arahan segerak semula dihantar ke {name}."
+      },
+      "kind": {
+        "reload": "muat semula",
+        "resync": "segerak semula"
+      },
+      "cmd": {
+        "sent": "Arahan {kind} dihantar {time}",
+        "received": "Arahan {kind} {time} · Diterima"
+      },
+      "historyTitle": "Gangguan: {name} ({org})",
+      "noOutages": "Tiada gangguan direkodkan.",
+      "stillOffline": "Masih luar talian",
+      "closed": {
+        "online": "Kembali dalam talian",
+        "revoked": "Skrin dibatalkan",
+        "deleted": "Skrin dipadam",
+        "org_inactive": "Masjid tidak aktif"
+      },
+      "dur": {
+        "min": "{n} min",
+        "hour": "{h} j {m} min"
+      },
+      "tip": "Senarai dimuat semula setiap 2 minit. TV mengikut arahan dalam masa kira-kira seminit; arahan tamat selepas 10 minit. \"Diterima\" bermaksud TV telah menghubungi pelayan selepas arahan dihantar."
     }
   },
   "settings": {

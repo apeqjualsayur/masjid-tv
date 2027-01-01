@@ -9,6 +9,7 @@ import {
 import type { SlideView } from "@/templates";
 import { IMAGE_FIELD_KEYS } from "@/templates/schema";
 import { parseSlides, type RawSlide } from "./slides";
+import { parseTvCommand, type TvCommand } from "./tv-command";
 
 export interface BundleScreen {
   id: string;
@@ -143,8 +144,8 @@ export function bundleRoster(v: unknown): Roster {
 }
 
 export type BundleAnswer =
-  | { kind: "ok"; bundle: Bundle }
-  | { kind: "unchanged"; version: number }
+  | { kind: "ok"; bundle: Bundle; cmd?: TvCommand }
+  | { kind: "unchanged"; version: number; cmd?: TvCommand }
   | { kind: "revoked" }
   | { kind: "suspended" }
   | { kind: "invalid"; reason: string };
@@ -157,8 +158,11 @@ export function parseBundleAnswer(raw: unknown): BundleAnswer {
   if (!isObj(raw)) return { kind: "invalid", reason: "not an object" };
   if (raw.status === "revoked") return { kind: "revoked" };
   if (raw.status === "suspended") return { kind: "suspended" };
+  // An owner command (§7.5) rides on 'ok' and 'unchanged'; it is never stored with the bundle.
+  const cmd = parseTvCommand(raw.cmd);
+  const withCmd = cmd ? { cmd } : {};
   if (raw.status === "unchanged") {
-    return typeof raw.version === "number" ? { kind: "unchanged", version: raw.version } : { kind: "invalid", reason: "unchanged without version" };
+    return typeof raw.version === "number" ? { kind: "unchanged", version: raw.version, ...withCmd } : { kind: "invalid", reason: "unchanged without version" };
   }
   if (raw.status !== "ok") return { kind: "invalid", reason: `unknown status ${String(raw.status)}` };
   const { version, screen, org, settings, slides } = raw;
@@ -219,6 +223,7 @@ export function parseBundleAnswer(raw: unknown): BundleAnswer {
       kuliahSchedule: parseKuliahEntries(raw.kuliahSchedule),
       ...("islamicEvents" in raw && "roster" in raw && "kuliahSchedule" in raw ? {} : { lacksEnhancements: true as const }),
     },
+    ...withCmd,
   };
 }
 
@@ -372,6 +377,12 @@ export interface BundleSyncDeps {
   intervalMs?: number | (() => number | Promise<number>);
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (t: unknown) => void;
+  /** Owner commands (§7.5): true when this id should run now (createCommandGate). Missing → ignored. */
+  claimCommand?: (cmd: TvCommand) => boolean;
+  /** 'reload' command: reload the page (location.reload on the TV). */
+  reload?: () => void;
+  /** A command ran (debug overlay / monitoring). */
+  onCommand?: (cmd: TvCommand) => void;
 }
 
 export const BUNDLE_INTERVAL_MS = 60_000;
@@ -394,6 +405,8 @@ export function startBundleSync(d: BundleSyncDeps): { ready: Promise<void>; sync
   let busy = false;
   /** A bundle without islamicEvents/roster was re-asked in full once this run (see Bundle.lacksEnhancements). */
   let refetchedFull = false;
+  /** A 'resync' command: calls ask with since = 0 until a full bundle has arrived. */
+  let forceFull = false;
 
   const emit = (patch: Partial<BundleState>) => {
     state = { ...state, ...patch };
@@ -414,6 +427,7 @@ export function startBundleSync(d: BundleSyncDeps): { ready: Promise<void>; sync
   async function tick() {
     if (stopped || busy || state.status === "revoked") return;
     busy = true;
+    let again = false;
     try {
       let res: { data: unknown; error: { message: string } | null };
       try {
@@ -423,6 +437,7 @@ export function startBundleSync(d: BundleSyncDeps): { ready: Promise<void>; sync
         // (also a bundle stored before kuliahSchedule existed: it was parsed by an older app)
         const stale = state.bundle && (state.bundle.lacksEnhancements || !Array.isArray(state.bundle.kuliahSchedule));
         if (stale && !refetchedFull) since = 0;
+        if (forceFull) since = 0;
         if (since === 0) refetchedFull = true;
         res = await d.call(since);
       } catch (e) {
@@ -433,6 +448,7 @@ export function startBundleSync(d: BundleSyncDeps): { ready: Promise<void>; sync
       const a = parseBundleAnswer(res.data);
       const t = now();
       if (a.kind === "ok") {
+        forceFull = false;
         await d.store.put({ bundle: a.bundle, savedAt: t, suspended: false });
         emit({ bundle: a.bundle, from: "live", status: "ok", suspended: false, lastSync: t, error: null });
       } else if (a.kind === "unchanged") {
@@ -447,9 +463,21 @@ export function startBundleSync(d: BundleSyncDeps): { ready: Promise<void>; sync
       } else {
         emit({ status: "invalid", lastSync: t, error: a.reason });
       }
+      if ((a.kind === "ok" || a.kind === "unchanged") && a.cmd && d.claimCommand?.(a.cmd)) {
+        d.onCommand?.(a.cmd);
+        if (a.cmd.kind === "reload") {
+          d.reload?.();
+        } else {
+          // Ask for a full bundle now. It replaces the stored copy when it arrives; the stored copy is
+          // not deleted first, so a TV that is offline (or reboots) meanwhile never goes blank.
+          forceFull = true;
+          again = true;
+        }
+      }
     } finally {
       busy = false;
     }
+    if (again && !stopped) await tick();
   }
 
   const ready = (async () => {

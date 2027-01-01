@@ -3,7 +3,7 @@
 // Boots from the stored bundle at once; network errors never blank the screen.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { nowMs } from "@/core";
-import { bundleIntervalAt, bundleSlides, createFallbackLoader, createPrayerData, idbBundleStore, idbMonthStore, referencedMedia, startBundleSync, type BundleState } from "@/data";
+import { bundleIntervalAt, bundleSlides, createCommandGate, createFallbackLoader, createPrayerData, idbBundleStore, idbMonthStore, referencedMedia, startBundleSync, type BundleState } from "@/data";
 import { setMonitoringContext } from "@/lib/monitoring";
 import { getTvSupabase } from "@/lib/supabase";
 import { bundleToScreenConfig } from "../bundle-config";
@@ -44,6 +44,15 @@ export function BundleDisplay({ secret, onRevoked }: { secret: string; onRevoked
         return { data, error: error ? { message: error.message } : null };
       },
       store: idbBundleStore(),
+      // Owner commands (_specs/95 §7.5): each id runs once, remembered across reloads.
+      claimCommand: createCommandGate(() => {
+        try {
+          return window.localStorage;
+        } catch {
+          return undefined;
+        }
+      }),
+      reload: () => window.location.reload(),
       onState: (s) => {
         zone.current = s.bundle?.org.zone ?? zone.current;
         if (s.bundle) setMonitoringContext({ screen_id: s.bundle.screen.id, zone: s.bundle.org.zone });

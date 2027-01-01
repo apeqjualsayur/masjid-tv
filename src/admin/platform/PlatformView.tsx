@@ -13,6 +13,7 @@ import { useIsDesktop } from "../shell/useIsDesktop";
 import { UsageView } from "../usage/UsageView";
 import { PlatformFeedback } from "../feedback/PlatformFeedback";
 import { RingkasanView } from "./ringkasan/RingkasanView";
+import { SkrinView } from "./skrin/SkrinView";
 import { TakwimView } from "./TakwimView";
 import { ContactButton, PendingContext, StalePill } from "./masjid/Extras";
 import { JadualView } from "./masjid/JadualView";
@@ -283,6 +284,8 @@ export function PlatformView({ tabParam }: { tabParam: string | null }) {
 
       {top === "ringkasan" ? (
         <RingkasanView onOpen={go} />
+      ) : top === "skrin" ? (
+        <SkrinView onOpenOrg={setDrawerId} toast={toast} />
       ) : top === "usage" ? (
         <UsageView />
       ) : top === "feedback" ? (

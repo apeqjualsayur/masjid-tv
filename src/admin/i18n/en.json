@@ -245,7 +245,8 @@
       "usage": "Usage",
       "feedback": "Feedback",
       "takwim": "Calendar",
-      "badgePending": "{n} pending"
+      "badgePending": "{n} pending",
+      "skrin": "Screens"
     },
     "statusTabs": "Masjid status",
     "ring": {
@@ -552,7 +553,6 @@
       "reload": "Reload all TVs",
       "reloadConfirm": "Send a reload command to {n} TVs of {name}? The command expires after 10 minutes.",
       "reloadDone": "Command sent to {n} TVs.",
-      "reloadHint": "TVs start following this command after the coming TV update.",
       "delete": "Delete masjid",
       "deleteLater": "Coming soon, with a confirmation step.",
       "note": "Owner note",
@@ -582,6 +582,89 @@
         "org_full": "This masjid already has 2 admins. Pick one to replace.",
         "other": "Failed: {message}"
       }
+    },
+    "skrin": {
+      "summary": "{online} online · {offline} offline · {old} old app",
+      "updated": "Updated {time}",
+      "loadError": "Could not load the TV list: {message}",
+      "filters": "Filter TVs",
+      "filter": {
+        "all": "All",
+        "offline": "Offline",
+        "quiet": "Quiet",
+        "oldApp": "Old app",
+        "browser": "Browser"
+      },
+      "state": "State",
+      "allStates": "All states",
+      "search": "Search masjid, screen or ID",
+      "showRevoked": "Show revoked screens",
+      "empty": "No matching TVs.",
+      "col": {
+        "status": "Status",
+        "org": "Masjid · Screen",
+        "since": "Since",
+        "version": "Version",
+        "theme": "Theme · Layout",
+        "outages": "Outages 7d",
+        "actions": "Actions"
+      },
+      "status": {
+        "online": "Online",
+        "quiet": "Quiet",
+        "offline": "Offline",
+        "never": "Never"
+      },
+      "ago": {
+        "never": "never",
+        "min": "{n} min ago",
+        "hour": "{n} h ago",
+        "day": "{n} days ago"
+      },
+      "neverSeen": "Never seen",
+      "offlineSince": "offline since {ago}",
+      "app": "TV app {version}",
+      "browser": "Browser",
+      "updateAvailable": "Update available ({version})",
+      "versions": {
+        "apk": "TV app (30 days)",
+        "web": "Web version (30 days)",
+        "hint": "Only TVs seen in the last 30 days are counted."
+      },
+      "revoked": "Revoked",
+      "reload": "Reload TV",
+      "resync": "Resync",
+      "history": "Outage history",
+      "copyId": "Copy ID",
+      "copied": "Screen ID copied.",
+      "copyFailed": "Could not copy. ID: {id}",
+      "cmdError": "Command not sent: {message}",
+      "cmdSent": {
+        "reload": "Reload command sent to {name}.",
+        "resync": "Resync command sent to {name}."
+      },
+      "kind": {
+        "reload": "reload",
+        "resync": "resync"
+      },
+      "cmd": {
+        "sent": "Command sent ({kind}) {time}",
+        "received": "Command ({kind}) {time} · Received"
+      },
+      "historyTitle": "Outages: {name} ({org})",
+      "noOutages": "No outages recorded.",
+      "stillOffline": "Still offline",
+      "closed": {
+        "online": "Back online",
+        "revoked": "Screen revoked",
+        "deleted": "Screen deleted",
+        "org_inactive": "Masjid not active"
+      },
+      "dur": {
+        "min": "{n} min",
+        "hour": "{h} h {m} min"
+      },
+      "tip": "The list refreshes every 2 minutes. TVs follow a command within about a minute; commands expire after 10 minutes. \"Received\" means the TV contacted the server after the command was sent."
     }
   },
   "settings": {

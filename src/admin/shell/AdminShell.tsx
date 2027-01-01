@@ -91,11 +91,15 @@ export function GuideLink({ className, onClick }: { className: string; onClick?:
   );
 }
 
-/** The public status page (UptimeRobot, NEXT_PUBLIC_STATUS_URL) in a new tab; nothing until it is set. */
+/**
+ * The public status page (UptimeRobot, NEXT_PUBLIC_STATUS_URL) in a new tab. Platform owners only (owner's
+ * decision, 2027-01-01): masjid admins report problems through Lapor masalah instead. Nothing until it is set.
+ */
 export function StatusLink({ className, onClick }: { className: string; onClick?: () => void }) {
   const { t } = useT();
+  const { isPlatformAdmin } = useAdmin();
   const url = statusUrl();
-  if (!url) return null;
+  if (!url || !isPlatformAdmin) return null;
   return (
     <a href={url} target="_blank" rel="noopener" onClick={onClick} className={className}>
       <Icon d={ICON.status} size={20} />

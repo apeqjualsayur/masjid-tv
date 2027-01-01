@@ -49,7 +49,8 @@ export type AdminRoute = (typeof ROUTES)[keyof typeof ROUTES];
  * any active masjid → Utama; only pending/rejected/suspended → Menunggu;
  * no masjid → Platform for a platform owner, otherwise Daftar masjid.
  */
-export function routeAfterSignIn(p: { isPlatformAdmin: boolean; orgs: Membership[] }): AdminRoute {
+export function routeAfterSignIn(p: { isPlatformAdmin: boolean; orgs: Membership[]; viewAs?: Membership | null }): AdminRoute {
+  if (p.viewAs) return ROUTES.home; // "Lihat sebagai": the viewed masjid's pages
   if (p.orgs.some((o) => o.status === "active")) return ROUTES.home;
   if (p.orgs.length > 0) return ROUTES.pending;
   return p.isPlatformAdmin ? ROUTES.platform : ROUTES.register;
@@ -61,3 +62,25 @@ export function pickCurrentOrg(orgs: Membership[], savedId: string | null): Memb
   return active.find((o) => o.orgId === savedId) ?? active[0] ?? null;
 }
 
+
+// ---------------------------------------------------------------------------- Lihat sebagai (_specs/95 §8.5)
+
+export const VIEW_AS_PARAM = "lihat";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The masjid to view read-only from ?lihat=<org_id>: platform owners only, a valid id only. */
+export function viewAsTarget(search: string, isPlatformAdmin: boolean): string | null {
+  if (!isPlatformAdmin) return null;
+  const v = new URLSearchParams(search).get(VIEW_AS_PARAM)?.trim().toLowerCase() ?? "";
+  return UUID.test(v) ? v : null;
+}
+
+/** The search string with ?lihat= set (kept on internal links while the mode is on). */
+export function withViewAs(search: string, orgId: string): string {
+  const q = new URLSearchParams(search);
+  q.set(VIEW_AS_PARAM, orgId);
+  return `?${q.toString()}`;
+}
+
+/** Platform pages are the owner's own: entering them ends "Lihat sebagai". */
+export const endsViewAs = (path: string) => /^\/admin\/platform(\/|$)/.test(path);

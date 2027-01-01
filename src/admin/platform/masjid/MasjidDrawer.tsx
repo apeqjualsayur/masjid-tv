@@ -8,6 +8,7 @@ import { Dialog } from "../../shell/Dialog";
 import type { ToastKind } from "../../shell/Toast";
 import { fieldLabel, h2, hint, input, pill, primaryBtn } from "../../usage/ui";
 import { actionsFor, type PlatformOrg, type ReviewAction } from "../logic";
+import { ROUTES, withViewAs } from "../../routing";
 import { usePlatformData } from "../usePlatformData";
 import { ContactButton, PendingContext, StalePill } from "./Extras";
 import type { FleetScreen as ScreenRow } from "../skrin/model";
@@ -191,8 +192,11 @@ export function MasjidDrawer({
         <div className={section}>
           <h3 className={h2}>{t("platform.masjid.d.actions")}</h3>
           <div className="flex flex-col gap-2">
-            <button type="button" disabled className={secondaryBtn}>{t("platform.masjid.viewAs")}</button>
-            <p className={hint}>{t("platform.masjid.viewAsLater")}</p>
+            {/* A full page load (not client navigation): ?lihat= is in the URL before any page guard runs. */}
+            <a href={`${ROUTES.home}${withViewAs("", org.id)}`} className={`${secondaryBtn} flex items-center justify-center`}>
+              {t("platform.masjid.viewAs")}
+            </a>
+            <p className={hint}>{t("platform.masjid.viewAsHint")}</p>
 
             {confirm ? (
               <div role="group" aria-label={t(`platform.masjid.${confirm}`)} className="flex flex-col gap-2 rounded-xl bg-adm-ground p-3">
